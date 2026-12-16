@@ -8,7 +8,7 @@ import { contact, pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata("김선아 · Resume | ZIAN", "김선아의 웹 이력서, 기술 역량, 프로젝트 경험과 교육 이력.", "/resume/");
 
 export default function Resume() {
-  return <main id="main" className="shell subpage resume-page page-enter">
+  return <main id="main" className="shell subpage resume-page">
     <Link className="text-link back-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> 홈</Link>
     <SectionHeading label="FULL-STACK DEVELOPER" title="김선아" as="h1" />
     <p className="resume-handle">Zian / LuvZian</p>

@@ -58,7 +58,7 @@ export default async function ProjectDetail({ params }: Props) {
     </section>
   );
 
-  return <main id="main" className="shell subpage case-page page-enter">
+  return <main id="main" className="shell subpage case-page">
     <Link className="text-link back-link" href="/projects/"><ArrowLeft size={16} aria-hidden="true" /> Project Archive</Link>
     <header className="case-header">
       <p className="eyebrow ornament">CASE STUDY · {project.field}</p>

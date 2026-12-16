@@ -16,8 +16,8 @@ export function HeroArtwork() {
 
 export function FooterArtwork() {
   return <div className="footer-image">
-    <Image className="workspace-night" src={"/images/workspace/footer-midnight.webp"}
-      alt="조용한 작업실에서 오래된 책 위에 몸을 말고 잠든 검은 고양이" fill sizes="(max-width: 760px) 100vw, 82vw" />
-    <Image className="workspace-morning" src={"/images/workspace/footer-morning.webp"} alt="" fill sizes="(max-width: 760px) 100vw, 82vw" />
+    <Image className="workspace-night" src="/images/workspace/footer-midnight-compact.webp"
+      alt="오래된 책 위에 몸을 말고 잠든 검은 고양이" fill sizes="(max-width: 760px) 360px, 440px" />
+    <Image className="workspace-morning" src="/images/workspace/footer-morning-compact.webp" alt="" fill sizes="(max-width: 760px) 360px, 440px" />
   </div>;
 }

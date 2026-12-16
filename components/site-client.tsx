@@ -90,7 +90,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
         setQuery("");
         setSelection(0);
         palette?.showModal();
-        input.current?.focus();
+        input.current?.focus({ preventScroll: true });
       }
     }
     window.addEventListener("keydown", openFromKeyboard);
@@ -102,7 +102,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
     setQuery("");
     setSelection(0);
     dialog.current?.showModal();
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }
 
   function run(command: CommandItem) {

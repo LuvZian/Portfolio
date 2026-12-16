@@ -53,6 +53,6 @@ export function JournalFilters({ entries, initialCategory = "", initialTag = "" 
     </div>
     <p className="journal-total" role="status">{results.length}개 기록</p>
     {results.length ? <div className="journal-list">{results.map(entry => <JournalCard key={entry.slug} entry={entry} />)}</div> :
-      <p className="journal-empty">{entries.length ? "조건에 맞는 기록이 없습니다." : "아직 공개된 글이 없습니다."}</p>}
+      <p className="journal-empty">조건에 맞는 기록이 없습니다.</p>}
   </>;
 }

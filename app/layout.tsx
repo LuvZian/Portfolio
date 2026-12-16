@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header, Providers } from "@/components/site-client";
-import { Footer } from "@/components/presentation";
+import { Footer } from "@/components/footer";
+import { RouteScrollHistory } from "@/components/route-scroll-history";
 import { journalEntries } from "@/lib/content/journal";
 import { site } from "@/lib/site";
 import "@fontsource-variable/cormorant-garamond";
@@ -19,12 +20,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body id="top">
         <Providers>
+          <RouteScrollHistory />
           <a className="skip-link" href="#main">본문으로 건너뛰기</a>
           <Header noteCommands={journalEntries().map(note => ({ name: note.title, hint: `Journal · ${note.description}`, href: `/journal/${note.slug}/` }))} />
-          {children}
+          <div className="site-content">{children}</div>
           <Footer />
         </Providers>
       </body>

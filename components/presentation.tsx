@@ -1,8 +1,6 @@
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, GitFork, Mail } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, GitFork, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Reveal } from "@/components/motion";
-import { FooterArtwork } from "@/components/workspace-art";
 import type { Project } from "@/content/projects";
 import { contact, site } from "@/lib/site";
 
@@ -58,20 +56,4 @@ export function ContactLinks({ includeResume = true }: { includeResume?: boolean
     {contact.resumePdf && <a className="button button-outline" href={contact.resumePdf} download>이력서 PDF <ArrowDown size={16} aria-hidden="true" /></a>}
     {contact.portfolioPdf && <a className="button button-outline" href={contact.portfolioPdf}>포트폴리오 PDF <ArrowUpRight size={16} aria-hidden="true" /></a>}
   </div>;
-}
-
-export function Footer() {
-  return <footer className="site-footer">
-    <div className="shell">
-      <Reveal className="footer-layout">
-        <FooterArtwork />
-        <div className="footer-copy">
-          <span className="footer-monogram" aria-hidden="true">Z.</span>
-          <p lang="en">{site.tagline}</p>
-          <small lang="en">{site.motto}</small>
-        </div>
-      </Reveal>
-      <div className="footer-bottom"><span>© ZIAN · 김선아</span><a href="#top">Back to top <ArrowUp size={14} aria-hidden="true" /></a></div>
-    </div>
-  </footer>;
 }
