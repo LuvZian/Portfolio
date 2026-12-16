@@ -1,0 +1,78 @@
+# ZIAN — The Midnight Archive
+
+풀스택 개발자 김선아(LuvZian)의 개인 포트폴리오입니다. 기존 작업실의 검은 고양이와 슬로건을 이어받고, 미드나잇 네이비와 뮤트 라벤더를 바탕으로 프로젝트와 개발 경험을 열람하는 기록보관소로 구성했습니다.
+
+- 메인 포트폴리오와 전체 프로젝트 아카이브, PawMento·DevMozip 케이스 스터디, 웹 이력서
+- 시스템 아키텍처·ERD 확대 뷰어, 실제 화면 라이트박스, 스크롤 목차
+- Midnight Reverie·Morning Mist 테마, 검은 고양이 인터랙션, Ctrl/Cmd+K 팔레트, 모션 감소 지원
+- 공개 GitHub 기여 그래프와 개인 PR 링크
+
+## 기술 스택
+
+- Next.js 16.5.2 App Router, React 19, TypeScript strict, ESLint 9
+- Tailwind CSS 4.3.5, Motion 15.0.3, next-themes 0.4.6, Lucide React 1.93.0
+- GitHub Actions와 GitHub Pages 정적 호스팅
+
+## 로컬 실행
+
+Node.js 20.9 이상이 필요합니다. CI는 Node.js 24를 사용합니다.
+
+```sh
+npm ci
+npm run dev
+```
+
+개발 주소는 [http://localhost:3000/Portfolio/](http://localhost:3000/Portfolio/)입니다.
+
+## 정적 빌드 확인
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+preview_dir="$(mktemp -d)"
+ln -s "$PWD/out" "$preview_dir/Portfolio"
+python3 -m http.server 4173 --bind 127.0.0.1 --directory "$preview_dir"
+```
+
+[http://127.0.0.1:4173/Portfolio/](http://127.0.0.1:4173/Portfolio/)에서 확인합니다. GitHub Pages용 오류 문서 자체는 [/Portfolio/404.html](http://127.0.0.1:4173/Portfolio/404.html)에서 열 수 있습니다. Python 기본 서버는 존재하지 않는 URL에 자체 오류 페이지를 사용합니다.
+
+## GitHub Pages
+
+대상 저장소는 `LuvZian/Portfolio`이고, 배포 주소는 [https://luvzian.github.io/Portfolio/](https://luvzian.github.io/Portfolio/)입니다. 저장소 **Settings → Pages → Build and deployment → Source**에서 **GitHub Actions**를 선택합니다.
+
+`.github/workflows/deploy.yml`은 PR에서 의존성 설치, 린트, 타입 검사, 정적 빌드와 산출물 확인을 수행합니다. 대상 저장소의 `main` 푸시나 `main`에서 수동 실행하면 동일한 검사 후 Pages 아티팩트를 업로드하고 배포합니다. 배포 작업은 `github-pages` 환경을 사용합니다.
+
+정적 HTML은 `out/`에서 생성됩니다. `/Portfolio` 경로는 Next.js 내부 링크와 번들에 자동 적용됩니다. 이미지·PDF처럼 `public/`에 있는 파일은 `assetPath()`를 통해 참조합니다. Canonical, Open Graph, Twitter, sitemap URL은 운영 주소를 기본값으로 사용합니다. 환경을 바꿔야 할 때만 `.env.example`을 참고해 `NEXT_PUBLIC_SITE_URL`을 설정합니다.
+
+공개 기여 데이터는 [GitHub 프로필의 기여 그래프](https://github.com/LuvZian/LuvZian#-github-activity)에서 읽습니다. 배포 빌드와 `npm run activity`가 스냅샷을 갱신합니다. 조회 또는 파싱에 실패하면 버전 관리된 마지막 스냅샷을 사용합니다. 화면에는 집계 기준일을 표시합니다. 토큰은 필요하지 않습니다.
+
+## 콘텐츠 관리
+
+| 위치 | 역할 |
+| --- | --- |
+| `app/` | 메인, 프로젝트, 이력서, 오류 및 검색 노출 문서 |
+| `components/` | 탐색, 팔레트, 모션, 확대 뷰어 등 공통 UI |
+| `lib/projects.ts`, `lib/diagrams.ts` | 프로젝트 사례와 코드에 기반한 다이어그램 |
+| `lib/profile.ts`, `lib/site.ts` | 자기소개, 기술, 교육, 연락 수단, 사이트 정보 |
+| `public/images/` | 용도별 이미지와 공유 이미지 |
+| `scripts/update-activity.mjs` | 공개 활동 스냅샷 갱신 |
+
+프로젝트를 추가할 때 `lib/projects.ts`에 자료와 근거 링크를 추가하고 `lib/diagrams.ts`에 해당 프로젝트의 다이어그램을 연결합니다. 해당 슬러그는 프로젝트 목록, 정적 상세 경로와 sitemap에 포함됩니다. 메인에는 목록의 첫 두 프로젝트가 표시됩니다. 프로젝트 이미지는 실제 화면이나 발표 자료의 원본을 WebP로 압축해 저장합니다.
+
+공개 가능한 이메일이나 PDF가 생기면 `lib/site.ts`의 `contact`에 값을 추가합니다. PDF를 `public/documents/`에 넣고 `/documents/resume.pdf`와 같이 작성하면 열람·다운로드 기능이 나타납니다. 웹 이력서는 브라우저 인쇄를 지원합니다.
+
+메인·푸터 일러스트, 데스크톱·모바일 테마별 이미지, 창가 고양이 마스코트와 텍스처는 ImageGen으로 제작했습니다. 메인과 푸터의 색상은 자정의 달빛에서 옅은 라벤더빛 새벽으로 바뀝니다. PawMento의 발표 이미지와 모바일 캡처, DevMozip의 서비스 화면은 [GitHub 프로필 원본 에셋](https://github.com/LuvZian/LuvZian/tree/main/assets) 및 [DevMozip 배포 캡처](https://github.com/likelion-backendschool-9th/DevMozip/tree/develop/docs/assets/readme)를 사용했습니다.
+
+### 작업실 이미지
+
+| 에셋 | 적용 |
+| --- | --- |
+| `hero-midnight.webp`, `hero-morning.webp` | 16:9 데스크톱 히어로 |
+| `hero-midnight-mobile.webp`, `hero-morning-mobile.webp` | 9:16 모바일 전용 구도 |
+| `footer-midnight.webp`, `footer-morning.webp` | 3:1 푸터 |
+| `archivist-cat.png` | 고양이를 눌렀을 때 나타나는 투명 마스코트 |
+| `texture-midnight.webp`, `texture-morning.webp` | 테마별 배경 질감 |
+| `favicon.png`, `og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
+
+ImageGen 제작은 [GitHub 프로필의 검은 고양이](https://github.com/LuvZian/LuvZian)를 외형 참조로 사용했습니다. 아치 창, 앤티크 책상, 모니터와 청록색 눈의 고양이를 한 장면에 배치하고, 새벽 버전은 같은 구도에서 하늘과 조명을 바꿨습니다. 모바일은 고양이와 책상을 화면 아래쪽에 다시 배치했습니다. 푸터는 책 위에 잠든 고양이, 텍스처는 얕은 안개와 미세한 종이결, 파비콘은 달빛색 Z 모노그램을 중심으로 제작했습니다. 공유 이미지의 이름과 슬로건은 히어로 일러스트 위에 별도로 합성했습니다.

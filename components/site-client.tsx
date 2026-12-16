@@ -1,0 +1,188 @@
+"use client";
+
+import { assetPath } from "@/lib/paths";
+
+import { ThemeProvider, useTheme } from "next-themes";
+import { ArrowUpRight, Command, Menu, Moon, Search, Sun, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { contact, navigation, site } from "@/lib/site";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem storageKey="zian-theme">{children}</ThemeProvider>;
+}
+
+export function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState("");
+  const pathname = usePathname();
+  useEffect(() => {
+    const sections = ids.flatMap(id => {
+      const element = document.getElementById(id);
+      return element ? [element] : [];
+    });
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const threshold = Math.min(180, window.innerHeight * 0.32);
+        const reached = sections.findLast(section => section.getBoundingClientRect().top <= threshold);
+        const atEnd = window.scrollY > 0 &&
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+        setActive((atEnd ? sections.at(-1) : reached)?.id ?? "");
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [ids, pathname]);
+  return active;
+}
+
+const homeIds = navigation.map(section => section.id);
+
+const commands = [
+  { name: "Go to About", hint: "소개", href: "/#about" },
+  { name: "Open Project Archive", hint: "프로젝트 전체", href: "/projects/" },
+  { name: "Open PawMento", hint: "포멘토", href: "/projects/pawmento/" },
+  { name: "Open DevMozip", hint: "데브모집", href: "/projects/devmozip/" },
+  { name: "View Tech Stack", hint: "기술 스택", href: "/#stack" },
+  { name: "View Journey", hint: "교육 및 경험", href: "/#journey" },
+  { name: "Open GitHub", hint: "GitHub 프로필", href: site.github },
+  { name: "View Resume", hint: "웹 이력서", href: "/resume/" },
+  ...(contact.resumePdf ? [{ name: "Download Resume", hint: "PDF 다운로드", href: contact.resumePdf, download: true }] : []),
+  { name: "Toggle Theme", hint: "테마 변경" },
+  { name: "Back to Top", hint: "맨 위로" },
+] satisfies { name: string; hint: string; href?: string; download?: boolean }[];
+
+type CommandItem = { name: string; hint: string; href?: string; download?: boolean };
+
+export function Header() {
+  const path = usePathname();
+  const router = useRouter();
+  const active = useActiveSection(homeIds);
+  const { resolvedTheme, setTheme } = useTheme();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const [query, setQuery] = useState("");
+  const [selection, setSelection] = useState(0);
+  const results: CommandItem[] = commands.filter(command =>
+    `${command.name} ${command.hint}`.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
+
+  useEffect(() => {
+    const palette = dialog.current;
+    function openFromKeyboard(event: globalThis.KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      if (document.querySelector("dialog[open]") && !palette?.open) return;
+      event.preventDefault();
+      if (palette?.open) palette.close();
+      else {
+        setQuery("");
+        setSelection(0);
+        palette?.showModal();
+        input.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", openFromKeyboard);
+    return () => window.removeEventListener("keydown", openFromKeyboard);
+  }, []);
+
+  function openPalette() {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+    setQuery("");
+    setSelection(0);
+    dialog.current?.showModal();
+    input.current?.focus();
+  }
+
+  function run(command: CommandItem) {
+    dialog.current?.close();
+    if (command.download && command.href) {
+      const link = document.createElement("a");
+      link.href = assetPath(command.href);
+      link.download = "";
+      link.click();
+    } else if (command.href?.startsWith("https://")) {
+      window.open(command.href, "_blank", "noopener,noreferrer");
+    } else if (command.href) {
+      router.push(command.href);
+    } else if (command.name === "Toggle Theme") {
+      toggleTheme();
+    } else {
+      window.scrollTo({ top: 0 });
+    }
+  }
+
+  function handleKeys(event: KeyboardEvent<HTMLInputElement>) {
+    if (!results.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const offset = event.key === "ArrowDown" ? 1 : -1;
+      const index = (selection + offset + results.length) % results.length;
+      setSelection(index);
+      document.getElementById(`command-${index}`)?.scrollIntoView({ block: "nearest" });
+    } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      run(results[selection]);
+    }
+  }
+
+  const sectionLinks = (mobile: boolean) => navigation.map(({ id, label }) => {
+    const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive");
+    return <Link key={id} href={`/#${id}`} aria-current={current ? "location" : undefined}
+      onClick={mobile ? () => { if (mobileMenu.current) mobileMenu.current.open = false; } : undefined}>{label}</Link>;
+  });
+
+  return (
+    <header className="site-header">
+      <div className="shell topbar">
+        <Link className="brand" href="/" aria-label="ZIAN 홈"><span>Z<span>.</span></span><small>THE MIDNIGHT<br />ARCHIVE</small></Link>
+        <nav aria-label="주 메뉴" className="desktop-nav">{sectionLinks(false)}</nav>
+        <div className="header-actions">
+          <a className="header-github" href={site.github}>GitHub <ArrowUpRight size={14} /></a>
+          <button type="button" className="icon-button theme-button" aria-label="테마 전환" onClick={toggleTheme}>
+            <Sun className="light-icon" size={17} /><Moon className="dark-icon" size={17} />
+          </button>
+          <button type="button" className="icon-button command-launch" aria-label="커맨드 팔레트 열기" aria-keyshortcuts="Control+k Meta+k" onClick={openPalette}>
+            <Command size={15} /><span aria-hidden="true">K</span>
+          </button>
+          <details className="mobile-menu" ref={mobileMenu}>
+            <summary className="icon-button" aria-label="메뉴"><Menu size={19} /></summary>
+            <nav aria-label="모바일 메뉴">{sectionLinks(true)}<a href={site.github}>GitHub <ArrowUpRight size={14} /></a></nav>
+          </details>
+        </div>
+      </div>
+      <dialog ref={dialog} className="palette dialog-shell" aria-labelledby="palette-title"
+        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+        <div className="dialog-content">
+          <div className="palette-top">
+            <Search size={18} aria-hidden="true" /><h2 className="sr-only" id="palette-title">커맨드 팔레트</h2>
+            <input ref={input} id="command-input" type="text" value={query} placeholder="명령 검색…"
+              aria-label="명령 검색" role="combobox" aria-expanded="true" aria-controls="command-results"
+              aria-activedescendant={results.length ? `command-${selection}` : undefined} autoComplete="off"
+              onChange={event => { setQuery(event.target.value); setSelection(0); }} onKeyDown={handleKeys} />
+            <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="커맨드 팔레트 닫기"><X size={18} /></button>
+          </div>
+          <ul className="palette-results" id="command-results" role="listbox" aria-label="검색 결과">
+            {results.map((command, index) => (
+              <li id={`command-${index}`} key={command.name} role="option" aria-selected={selection === index}
+                onMouseDown={event => event.preventDefault()} onClick={() => run(command)}>
+                <span>{command.name}</span><small>{command.hint}</small>
+              </li>
+            ))}
+          </ul>
+          {!results.length && <p className="palette-empty" role="status">일치하는 명령이 없습니다.</p>}
+          <div className="palette-hints" aria-hidden="true"><span>↑ ↓ 이동</span><span>↵ 실행</span><span>Esc 닫기</span></div>
+        </div>
+      </dialog>
+    </header>
+  );
+}

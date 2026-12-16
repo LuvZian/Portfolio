@@ -1,0 +1,67 @@
+name: Validate and deploy Portfolio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Refresh public GitHub activity
+        if: github.event_name != 'pull_request'
+        run: npm run activity
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://luvzian.github.io/Portfolio/
+      - name: Verify the static export
+        run: |
+          test -s out/index.html
+          test -s out/projects/index.html
+          test -s out/projects/pawmento/index.html
+          test -s out/projects/devmozip/index.html
+          test -s out/resume/index.html
+          test -s out/404.html
+          test -s out/sitemap.xml
+          test -s out/robots.txt
+          test -d out/_next/static
+          test -s out/images/branding/og.jpg
+          touch out/.nojekyll
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/Portfolio'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/Portfolio'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
