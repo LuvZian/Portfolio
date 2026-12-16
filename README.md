@@ -60,20 +60,18 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory out
 
 공개 가능한 이메일이나 PDF가 생기면 `lib/site.ts`의 `contact`에 값을 추가합니다. PDF를 `public/documents/`에 넣고 `/documents/resume.pdf`와 같이 작성하면 열람·다운로드 기능이 나타납니다. 웹 이력서는 브라우저 인쇄를 지원합니다.
 
-메인·푸터 일러스트, 데스크톱·모바일 테마별 이미지, 창가 고양이 마스코트와 텍스처는 ImageGen으로 제작했습니다. 메인과 푸터의 색상은 자정의 달빛에서 옅은 라벤더빛 새벽으로 바뀝니다. PawMento의 발표 이미지와 모바일 캡처, DevMozip의 서비스 화면은 [GitHub 프로필 원본 에셋](https://github.com/LuvZian/LuvZian/tree/main/assets) 및 [DevMozip 배포 캡처](https://github.com/likelion-backendschool-9th/DevMozip/tree/develop/docs/assets/readme)를 사용했습니다.
+PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 원본 에셋](https://github.com/LuvZian/LuvZian/tree/main/assets) 및 [DevMozip 배포 캡처](https://github.com/likelion-backendschool-9th/DevMozip/tree/develop/docs/assets/readme)를 사용합니다.
 
 ### 작업실 이미지
 
 | 에셋 | 적용 |
 | --- | --- |
-| `velvet-hero-midnight.webp`, `velvet-hero-morning.webp` | 16:9 데스크톱 히어로 |
-| `velvet-hero-midnight-mobile.webp`, `velvet-hero-morning-mobile.webp` | 9:16 모바일 전용 구도 |
-| `cozy-footer-midnight.webp`, `cozy-footer-morning.webp` | 홈 푸터용 투명 일러스트 |
-| `archivist-cat.png` | 고양이를 눌렀을 때 나타나는 투명 마스코트 |
-| `texture-midnight.webp`, `texture-morning.webp` | 테마별 배경 질감 |
-| `favicon.png`, `og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
+| `public/images/storybook/workspace-night.webp`, `workspace-morning.webp` | 같은 작업실의 밤과 새벽 |
+| `workspace-night-small.webp`, `workspace-morning-small.webp` | 모바일용으로 축소한 동일 구도 |
+| `sleeping-cat.webp`, `journal.webp`, `cat.webp` | 홈 푸터, Dev Journal 빈 상태, 고양이 인사 |
+| `public/images/branding/storybook-cat.png`, `storybook-og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
 
-기본 ImageGen 편집에 직전 Hero를 참조로 사용했습니다. 아치 창, 개발 모니터, 책과 책상, 검은 고양이와 텍스트 여백을 유지하며 과슈와 수채화 질감, 자연스러운 호두나무와 종이, 벨벳처럼 부드러운 털을 더했습니다. 자정 장면은 깊은 자주색, 웜 라벤더와 크림빛 램프를, 새벽 장면은 진주빛과 라일락, 더스티 로즈 구름을 중심으로 편집했습니다. 모바일 구도는 책상과 고양이를 화면 아래에 둡니다. 푸터에는 같은 고양이가 낡은 책 위에서 잠든 모습을 두 조명의 투명 WebP로 제작했습니다. 공유 이미지의 이름과 슬로건은 별도로 합성했습니다. GitHub 링크의 마크는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다. [기존 캐릭터 참조](https://github.com/LuvZian/LuvZian)
+기본 ImageGen 도구에 첨부된 레퍼런스를 사용했습니다. 밤 작업실은 종이결이 있는 과슈·색연필 느낌과 차분한 인디고, 복숭아빛 별, 동그란 검은 고양이를 요청했습니다. 밤 그림과 같은 배치의 새벽 버전을 만들고, 같은 고양이를 기준으로 라벤더색 책 위에서 자는 모습, 노트와 고양이 발, 얼굴 장식을 제작했습니다. GitHub 링크에는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다.
 
 
 ## Dev Journal

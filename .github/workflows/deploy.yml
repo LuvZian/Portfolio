@@ -45,7 +45,9 @@ jobs:
           test -s out/sitemap.xml
           test -s out/robots.txt
           test -d out/_next/static
-          test -s out/images/branding/og.jpg
+          test -s out/images/branding/storybook-og.jpg
+          test -s out/images/storybook/workspace-night.webp
+          test -s out/images/storybook/workspace-morning.webp
           touch out/.nojekyll
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/luvzian.github.io'

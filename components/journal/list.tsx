@@ -23,21 +23,22 @@ export function JournalCard({ entry }: { entry: JournalEntry }) {
 }
 
 export function JournalFilters({ entries, initialCategory = "", initialTag = "" }: {
-  entries: JournalEntry[]; initialCategory?: string; initialTag?: string;
+  entries: (JournalEntry & { searchText: string })[]; initialCategory?: string; initialTag?: string;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(initialCategory);
   const [tag, setTag] = useState(initialTag);
   const [sort, setSort] = useState("new");
-  const search = query.trim().toLocaleLowerCase();
+  const terms = query.trim().normalize("NFKC").toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const results = entries.filter(entry => (!category || entry.category === category) &&
     (!tag || entry.tags.some(label => tagSlug(label) === tag)) &&
-    (!search || `${entry.title} ${entry.description}`.toLocaleLowerCase().includes(search)));
+    terms.every(term => entry.searchText.includes(term) ||
+      `${entry.title} ${entry.description}`.normalize("NFKC").toLocaleLowerCase().includes(term)));
   if (sort === "old") results.reverse();
   return <>
     <div className="journal-filters" id="journal-search" role="search" aria-label="Dev Journal 검색">
       <label className="journal-filter-search"><span>글 검색</span><span><Search size={16} aria-hidden="true" />
-        <input type="search" value={query} placeholder="제목 또는 요약" onChange={event => setQuery(event.target.value)} /></span></label>
+        <input type="search" value={query} placeholder="제목, 요약 또는 본문" onChange={event => setQuery(event.target.value)} /></span></label>
       <label>카테고리 <select value={category} onChange={event => setCategory(event.target.value)}>
         <option value="">전체</option>
         {Object.entries(categories).filter(([key]) => entries.some(entry => entry.category === key))

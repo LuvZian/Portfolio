@@ -17,7 +17,6 @@ export function Footer() {
       <div className="shell">
         <div className="footer-layout">
           <div className="footer-copy">
-            <span className="footer-monogram" aria-hidden="true">Z.</span>
             <p lang="en">{site.tagline}</p>
             <small lang="en">{site.motto}</small>
           </div>
@@ -38,7 +37,7 @@ export function Footer() {
         <span>© ZIAN · 김선아</span>
         <nav className="footer-nav" aria-label="하단 메뉴">
           <ActionLink href="/">Home</ActionLink>
-          <ActionLink href="/projects/">Archive</ActionLink>
+          <ActionLink href="/projects/">Projects</ActionLink>
           <ActionLink href="/journal/">Journal</ActionLink>
           <GitHubLink href={site.github} />
         </nav>

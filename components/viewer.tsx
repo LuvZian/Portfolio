@@ -57,8 +57,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
   }
 
   return <>
-    {diagram ? <button type="button" className="diagram-preview" onClick={event => openAt(0, event.currentTarget)}
-      aria-label={`${diagram.title} 확대`}>
+    {diagram ? <button type="button" className="diagram-preview" onClick={event => openAt(0, event.currentTarget)}>
       <DiagramArt diagram={diagram} id={diagram.title.includes("ERD") ? "erd-preview" : "architecture-preview"} />
       <span><Maximize size={15} aria-hidden="true" /> 확대하여 보기</span>
     </button> : <div className={featured ? "case-cover" : "gallery"}>

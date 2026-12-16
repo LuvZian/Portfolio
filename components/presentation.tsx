@@ -33,7 +33,7 @@ export function Showcase({ project }: { project: Project }) {
   return <article className="showcase" aria-labelledby={`title-${project.slug}`}>
     <Link className="showcase-art" href={href} aria-label={`${project.name} 상세 가기`}>
       <Image src={project.cover.src} alt={project.cover.alt} width={project.cover.width} height={project.cover.height}
-        sizes="(max-width: 760px) 100vw, 62vw" />
+        sizes="(max-width: 700px) 100vw, (max-width: 1250px) 48vw, 540px" />
     </Link>
     <div className="showcase-copy">
       <h3 id={`title-${project.slug}`}>{project.name}<span>{project.korean}</span></h3>

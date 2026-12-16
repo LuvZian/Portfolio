@@ -17,7 +17,7 @@ export function Activity() {
       <div><h3>Contribution Graph</h3><p>공개 기여 <strong>{numberFormat.format(total)}회</strong> · 최근 26주</p></div>
       <GitHubLink href={`${site.github}?tab=overview`}>GitHub Activity</GitHubLink>
     </div>
-    <div className="heatmap" aria-label={`${snapshot.days[0].date}부터 ${snapshot.through}까지 공개 기여 ${total}회`}>
+    <div className="heatmap" role="img" aria-label={`${snapshot.days[0].date}부터 ${snapshot.through}까지 공개 기여 ${total}회`}>
       <div className="heatmap-months" aria-hidden="true">
         {months.map(({ label, column }) => <span key={column} style={{ gridColumn: column + 1 }}>{label}</span>)}
       </div>

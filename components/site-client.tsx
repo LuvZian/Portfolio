@@ -2,7 +2,7 @@
 
 
 import { ThemeProvider, useTheme } from "next-themes";
-import { Command, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Command, Menu, Moon, Search, Sparkles, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -145,16 +145,24 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
     }
   }
 
-  const sectionLinks = (mobile: boolean) => navigation.map(({ id, label }) => {
-    const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive") || (path.startsWith("/journal") && id === "journal");
-    return <Link key={id} href={id === "journal" ? "/journal/" : `/#${id}`} aria-current={current ? "location" : undefined}
-      onClick={mobile ? () => { if (mobileMenu.current) mobileMenu.current.open = false; } : undefined}>{label}</Link>;
-  });
+  function closeMobileMenu() {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }
+
+  const sectionLinks = (mobile: boolean) => <>
+    <Link href="/" aria-current={path === "/" && !active ? "page" : undefined}
+      onClick={mobile ? closeMobileMenu : undefined}>Home</Link>
+    {navigation.map(({ id, label }) => {
+      const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive") || (path.startsWith("/journal") && id === "journal");
+      return <Link key={id} href={id === "journal" ? "/journal/" : `/#${id}`} aria-current={current ? "location" : undefined}
+        onClick={mobile ? closeMobileMenu : undefined}>{label}</Link>;
+    })}
+  </>;
 
   return (
     <header className="site-header">
       <div className="shell topbar">
-        <Link className="brand" href="/" aria-label="ZIAN 홈"><span>Z<span>.</span></span><small>THE MIDNIGHT<br />ARCHIVE</small></Link>
+        <Link className="brand" href="/"><span className="brand-glyph"><Sparkles size={20} aria-hidden="true" /></span><span>Zian <small>The Midnight Archive</small></span></Link>
         <nav aria-label="주 메뉴" className="desktop-nav">{sectionLinks(false)}</nav>
         <div className="header-actions">
           <GitHubLink className="header-github" href={site.github} />

@@ -4,8 +4,8 @@ import { Footer } from "@/components/footer";
 import { RouteScrollHistory } from "@/components/route-scroll-history";
 import { journalEntries } from "@/lib/content/journal";
 import { site } from "@/lib/site";
-import "@fontsource-variable/cormorant-garamond";
-import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: site.title,
   description: site.description,
   alternates: { types: { "application/rss+xml": "/journal/rss.xml" } },
-  icons: { icon: { url: "/images/branding/favicon.png", sizes: "64x64", type: "image/png" } },
+  icons: { icon: { url: "/images/branding/storybook-cat.png", sizes: "64x64", type: "image/png" } },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

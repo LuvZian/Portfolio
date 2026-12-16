@@ -1,8 +1,10 @@
-import { BookOpenText, Compass, PanelTop, Terminal } from "lucide-react";
+import { CodeXml, Compass, Database, Layers3, PanelTop, Server, Terminal } from "lucide-react";
 import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { JournalCard } from "@/components/journal/list";
 import { journalEntries } from "@/lib/content/journal";
 import { Activity } from "@/components/activity";
+import { CatMascot } from "@/components/workspace-art";
+import { JournalEmpty } from "@/components/journal/empty";
 import { HeroScene, Reveal } from "@/components/motion";
 import { ContactLinks, SectionHeading, Showcase, Tags } from "@/components/presentation";
 import { about, journey, stack, strengths } from "@/lib/profile";
@@ -12,35 +14,32 @@ import { pageMetadata, site } from "@/lib/site";
 export const metadata = pageMetadata("ZIAN — The Midnight Archive | 김선아 Full-Stack Developer Portfolio", site.description, "/");
 
 export default function Home() {
-  const icons = [Compass, PanelTop, Terminal];
+  const strengthIcons = [Compass, PanelTop, Terminal];
+  const stackIcons = [Server, CodeXml, Database, Layers3];
   const latestNotes = journalEntries().slice(0, 3);
   return (
-    <main id="main">
+    <main id="main" className="home-page">
       <div className="hero-surface">
         <HeroScene>
-          <p className="eyebrow ornament hero-studio" lang="en">A cozy corner beneath the stars.</p>
-          <h1 id="hero-name">ZIAN</h1>
-          <p className="hero-subtitle">THE MIDNIGHT ARCHIVE</p>
-          <div className="hero-rule" aria-hidden="true"><span /></div>
+          <p className="eyebrow ornament hero-studio" lang="en">The Midnight Archive</p>
+          <h1 id="hero-name" lang="en">Zian’s Cozy <em>Archive</em></h1>
           <p className="hero-identity">김선아 <span aria-hidden="true">/</span> LuvZian</p>
           <p className="hero-role">Full-Stack Developer</p>
           <p className="hero-motto" lang="en">{site.motto}</p>
-          <p className="hero-tagline" lang="en"><span aria-hidden="true">&gt; </span><span className="typed">{site.tagline}</span><span className="type-cursor" aria-hidden="true" /></p>
+          <p className="hero-tagline" lang="en">{site.tagline}</p>
           <div className="hero-actions">
-            <ActionLink href="#archive" variant="primary" arrow="right">Explore the Archive</ActionLink>
+            <ActionLink href="#archive" variant="primary" arrow="right">Explore Projects</ActionLink>
             <ResumeLink />
             <GitHubLink href={site.github} variant="secondary" />
           </div>
         </HeroScene>
-        <div className="shell hero-bottom"><ActionLink href="#about" arrow="down">SCROLL TO EXPLORE</ActionLink><span aria-hidden="true" /></div>
       </div>
 
       <section className="shell section about-section" id="about" aria-labelledby="about-title">
         <div className="about-grid">
-          <Reveal>
-            <p className="eyebrow ornament">KIM SUNA · LUVZIAN</p>
+          <Reveal className="about-title">
             <h2 id="about-title" className="display-title">About Me</h2>
-            <div className="section-heading-line" aria-hidden="true" />
+            <CatMascot />
           </Reveal>
           <Reveal className="about-copy">
             <p>{about[0]}</p><p>{about[1]}</p>
@@ -48,9 +47,9 @@ export default function Home() {
         </div>
         <div className="strengths">
           {strengths.map(({ name, description }, index) => {
-            const Icon = icons[index];
+            const Icon = strengthIcons[index];
             return <Reveal className="strength" key={name} delay={index * 0.06}>
-              <Icon size={22} aria-hidden="true" /><h3>{name}</h3><p>{description}</p>
+              <span className="section-icon"><Icon size={20} aria-hidden="true" /></span><h3>{name}</h3><p>{description}</p>
             </Reveal>;
           })}
         </div>
@@ -59,7 +58,7 @@ export default function Home() {
       <section className="archive-section" id="archive" aria-label="Project Archive">
         <div className="shell section">
           <Reveal className="section-top">
-            <SectionHeading label="SELECTED WORK" title="Project Archive" />
+            <SectionHeading title="Project Archive" />
             <ActionLink href="/projects/" arrow="right">All Projects</ActionLink>
           </Reveal>
           <div className="showcase-list">
@@ -71,9 +70,13 @@ export default function Home() {
       <section className="shell section" id="stack" aria-label="Tech Stack">
         <Reveal><SectionHeading label="DEVELOPER TOOLKIT" title="Tech Stack" /></Reveal>
         <div className="stack-panel">
-          {stack.map(({ name, items }, index) => <Reveal className="stack-row" key={name} delay={index * 0.055}>
-            <h3><span aria-hidden="true">&gt;</span> {name}</h3><Tags items={items} />
-          </Reveal>)}
+          {stack.map(({ name, items }, index) => {
+            const Icon = stackIcons[index];
+            return <Reveal className="stack-row" key={name} delay={index * 0.055}>
+              <h3><span className="section-icon"><Icon size={18} aria-hidden="true" /></span>{name}</h3>
+              <Tags items={items} />
+            </Reveal>;
+          })}
         </div>
       </section>
 
@@ -91,7 +94,7 @@ export default function Home() {
         </Reveal>
         <Reveal>
           {latestNotes.length ? <div className="journal-list">{latestNotes.map(entry => <JournalCard key={entry.slug} entry={entry} />)}</div> :
-            <p className="journal-empty"><BookOpenText size={20} aria-hidden="true" />아직 공개된 글이 없습니다.</p>}
+            <JournalEmpty />}
         </Reveal>
       </section>
 

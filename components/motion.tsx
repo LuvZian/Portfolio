@@ -3,8 +3,8 @@
 
 import { useAnimate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
-import { HeroArtwork } from "@/components/workspace-art";
+import { Sparkle } from "lucide-react";
+import { CatMascot, HeroArtwork } from "@/components/workspace-art";
 
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const [scope, animate] = useAnimate();
@@ -22,60 +22,23 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
 const quips = ["Still curious?", "One more commit?", "Welcome to my workspace."];
 
 export function HeroScene({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLElement>(null);
-  const [note, setNote] = useState(-1);
-  const [opening, setOpening] = useState(false);
+  const [greeting, setGreeting] = useState(0);
 
-  useEffect(() => {
-    const node = root.current;
-    if (!node) return;
-    const media = window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
-    let frame = 0;
-    const scroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        node.style.setProperty("--parallax", `${media.matches ? Math.min(25, window.scrollY * 0.065) : 0}px`);
-      });
-    };
-
-    let intro = 0;
-    try {
-      if (!sessionStorage.getItem("zian-opening")) {
-        intro = requestAnimationFrame(() => {
-          try { sessionStorage.setItem("zian-opening", "1"); } catch { /* Continue without persistence. */ }
-          setOpening(true);
-        });
-      }
-    } catch { /* The hero remains visible when session storage is unavailable. */ }
-
-    window.addEventListener("scroll", scroll, { passive: true });
-    media.addEventListener("change", scroll);
-    scroll();
-    return () => {
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(intro);
-      window.removeEventListener("scroll", scroll);
-      media.removeEventListener("change", scroll);
-    };
-  }, []);
-
-  return <section className={`hero ${opening ? "hero-opening" : ""}`} ref={root} aria-labelledby="hero-name">
+  return <section className="shell hero" aria-labelledby="hero-name">
+    <div className="hero-copy">{children}</div>
     <div className="hero-artwork">
       <div className="art-layer">
-        <div className="art-scene"><HeroArtwork /></div>
-        <span aria-hidden="true" className="cat-blink"><i /><i /></span>
+        <HeroArtwork />
+        <span className="hero-sky" aria-hidden="true"><i /><i /><i /></span>
+        <span className="cat-blink" aria-hidden="true"><i /><i /></span>
         <button type="button" className="cat-button" aria-label="검은 고양이에게 인사하기"
-          onClick={() => setNote(previous => (previous + 1) % quips.length)} />
+          onClick={() => setGreeting(count => count + 1)} />
+        {greeting > 0 && <Sparkle className="cat-spark" key={greeting} size={19} aria-hidden="true" />}
       </div>
+      <div className="cat-note" role="status">{greeting > 0 && <span>
+        <CatMascot />
+        {quips[(greeting - 1) % quips.length]}
+      </span>}</div>
     </div>
-    <div className="hero-vignette" aria-hidden="true" />
-    <div className="hero-glimmer" aria-hidden="true"><i /><i /><i /></div>
-    <div className="shell hero-inner">
-      <div className="hero-copy">{children}</div>
-    </div>
-    <div className="cat-note" role="status">{note >= 0 && <span>
-      <Image src={"/images/mascot/archivist-cat.png"} width={48} height={48} alt="" />
-      {quips[note]}
-    </span>}</div>
   </section>;
 }
