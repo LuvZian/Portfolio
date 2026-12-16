@@ -72,7 +72,6 @@ export function HeroScene({ children }: { children: ReactNode }) {
     <div className="hero-glimmer" aria-hidden="true"><i /><i /><i /></div>
     <div className="shell hero-inner">
       <div className="hero-copy">{children}</div>
-      <div className="hero-figure-credit" aria-hidden="true"><span /> THE ARCHIVIST</div>
     </div>
     <div className="cat-note" role="status">{note >= 0 && <span>
       <Image src={"/images/mascot/archivist-cat.png"} width={48} height={48} alt="" />

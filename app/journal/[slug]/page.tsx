@@ -1,6 +1,6 @@
+import { ActionLink } from "@/components/ui-links";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CaseNav } from "@/components/case-nav";
 import { compileJournal } from "@/components/journal/article-content";
@@ -37,7 +37,7 @@ export default async function Page(props: Props) {
     other.tags.some(tag => article.tags.includes(tag)))).slice(0, 3);
   const relatedProjects = projects.filter(project => article.relatedProjects.includes(project.slug));
   return <main id="main" className="shell subpage journal-page">
-    <Link className="text-link back-link" href="/journal/"><ArrowLeft size={16} /> Dev Journal</Link>
+    <ActionLink className="back-link" href="/journal/" arrow="left">Dev Journal</ActionLink>
     <header className="journal-header">
       <Link className="eyebrow" href={`/journal/category/${article.category}/`}>{categories[article.category]}</Link>
       <h1 className="display-title">{article.title}</h1>
@@ -53,15 +53,15 @@ export default async function Page(props: Props) {
       <article className="journal-prose">{rendered}</article>
     </div>
     {relatedNotes.length > 0 && <section className="case-block"><h2>관련 글</h2><ul className="evidence">
-      {relatedNotes.map(note => <li key={note.slug}><Link className="text-link" href={`/journal/${note.slug}/`}>{note.title}</Link></li>)}
+      {relatedNotes.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right">{note.title}</ActionLink></li>)}
     </ul></section>}
     {relatedProjects.length > 0 && <section className="case-block"><h2>관련 프로젝트</h2><ul className="evidence">
-      {relatedProjects.map(project => <li key={project.slug}><Link className="text-link" href={`/projects/${project.slug}/`}>{project.name}</Link></li>)}
+      {relatedProjects.map(project => <li key={project.slug}><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></li>)}
     </ul></section>}
     <nav className="project-pagination" aria-label="다른 글 탐색">
-      {articles[index + 1] && <Link href={`/journal/${articles[index + 1].slug}/`}><ArrowLeft size={16} /> 이전 · {articles[index + 1].title}</Link>}
-      <a href="#top">맨 위로 <ArrowUp size={16} /></a>
-      {articles[index - 1] && <Link href={`/journal/${articles[index - 1].slug}/`}>다음 · {articles[index - 1].title} <ArrowRight size={16} /></Link>}
+      {articles[index + 1] && <ActionLink href={`/journal/${articles[index + 1].slug}/`} arrow="left">이전 · {articles[index + 1].title}</ActionLink>}
+      <ActionLink href="#top" arrow="up">Back to top</ActionLink>
+      {articles[index - 1] && <ActionLink href={`/journal/${articles[index - 1].slug}/`} arrow="right">다음 · {articles[index - 1].title}</ActionLink>}
     </nav>
   </main>;
 }

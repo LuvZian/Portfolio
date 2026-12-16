@@ -1,8 +1,7 @@
-import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
-import Link from "next/link";
+import { ActionLink, ExternalLink } from "@/components/ui-links";
 import { notFound } from "next/navigation";
 import { CaseNav } from "@/components/case-nav";
-import { ExternalLink, ProjectActions, Tags } from "@/components/presentation";
+import { ProjectActions, Tags } from "@/components/presentation";
 import { Viewer } from "@/components/viewer";
 import { caseStudies } from "@/content/projects/case-studies";
 import { journalEntries } from "@/lib/content/journal";
@@ -59,7 +58,7 @@ export default async function ProjectDetail({ params }: Props) {
   );
 
   return <main id="main" className="shell subpage case-page">
-    <Link className="text-link back-link" href="/projects/"><ArrowLeft size={16} aria-hidden="true" /> Project Archive</Link>
+    <ActionLink className="back-link" href="/projects/" arrow="left">Project Archive</ActionLink>
     <header className="case-header">
       <p className="eyebrow ornament">CASE STUDY · {project.field}</p>
       <h1 className="display-title">{project.name}</h1>
@@ -95,7 +94,7 @@ export default async function ProjectDetail({ params }: Props) {
           {study.contribution.map(item => <div key={item.title}><h3>{item.title}</h3><p>{item.text}</p></div>)}
           <dl className="case-metrics">{study.metrics.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
           <p className="case-context">{study.metricsContext}</p>
-          <ExternalLink href={personalPullRequests(project)}>LuvZian 개인 PR 전체</ExternalLink>
+          <ExternalLink href={personalPullRequests(project)}>View PRs</ExternalLink>
         </>)}
         {block("features", <>
           <p className="eyebrow">팀 구현 범위</p>
@@ -136,14 +135,14 @@ export default async function ProjectDetail({ params }: Props) {
           <ul className="evidence">{project.evidence.map(({ label, path }) => <li key={path}><ExternalLink href={`${project.github}${path}`}>{label}</ExternalLink></li>)}</ul>
         </>)}
         {related.length > 0 && block("related-notes", <ul className="evidence">
-          {related.map(note => <li key={note.slug}><Link className="text-link" href={`/journal/${note.slug}/`}>{note.title}</Link></li>)}
+          {related.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right">{note.title}</ActionLink></li>)}
         </ul>)}
       </div>
     </div>
     <nav className="project-pagination" aria-label="다른 프로젝트 탐색">
-      {projects[index - 1] && <Link href={`/projects/${projects[index - 1].slug}/`}><ArrowLeft size={16} /> 이전 · {projects[index - 1].name}</Link>}
-      <a href="#top">맨 위로 <ArrowUp size={16} /></a>
-      {projects[index + 1] && <Link href={`/projects/${projects[index + 1].slug}/`}>다음 · {projects[index + 1].name} <ArrowRight size={16} /></Link>}
+      {projects[index - 1] && <ActionLink href={`/projects/${projects[index - 1].slug}/`} arrow="left">이전 · {projects[index - 1].name}</ActionLink>}
+      <ActionLink href="#top" arrow="up">Back to top</ActionLink>
+      {projects[index + 1] && <ActionLink href={`/projects/${projects[index + 1].slug}/`} arrow="right">다음 · {projects[index + 1].name}</ActionLink>}
     </nav>
   </main>;
 }

@@ -1,4 +1,5 @@
-import { ArrowUpRight, GitFork, GitPullRequest } from "lucide-react";
+import { GitPullRequest } from "lucide-react";
+import { ExternalLink, GitHubLink } from "@/components/ui-links";
 import snapshot from "@/lib/github-activity.json";
 import { personalPullRequests, projects } from "@/content/projects";
 import { site } from "@/lib/site";
@@ -14,7 +15,7 @@ export function Activity() {
   return <div className="activity-panel">
     <div className="activity-top">
       <div><h3>Contribution Graph</h3><p>공개 기여 <strong>{numberFormat.format(total)}회</strong> · 최근 26주</p></div>
-      <a className="text-link" href={`${site.github}?tab=overview`}>GitHub 활동 <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <GitHubLink href={`${site.github}?tab=overview`}>GitHub Activity</GitHubLink>
     </div>
     <div className="heatmap" aria-label={`${snapshot.days[0].date}부터 ${snapshot.through}까지 공개 기여 ${total}회`}>
       <div className="heatmap-months" aria-hidden="true">
@@ -30,8 +31,8 @@ export function Activity() {
     <p className="activity-date">공개 프로필 집계 기준일 <time dateTime={snapshot.through}>{snapshot.through}</time></p>
     <ul className="activity-repos">
       {projects.map(project => <li key={project.slug}>
-        <a href={project.github}><GitFork size={16} aria-hidden="true" />{project.name}<ArrowUpRight size={14} aria-hidden="true" /></a>
-        <a href={personalPullRequests(project)}><GitPullRequest size={15} aria-hidden="true" />개인 PR</a>
+        <GitHubLink href={project.github} aria-label={`${project.name} GitHub`}>{project.name}</GitHubLink>
+        <ExternalLink href={personalPullRequests(project)} icon={<GitPullRequest size={16} aria-hidden="true" />}>View PRs</ExternalLink>
       </li>)}
     </ul>
   </div>;

@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { FileText } from "lucide-react";
+import { ActionLink } from "@/components/ui-links";
 import { ContactLinks, SectionHeading, Tags } from "@/components/presentation";
 import { about, journey, stack } from "@/lib/profile";
 import { projects } from "@/content/projects";
@@ -9,7 +9,7 @@ export const metadata = pageMetadata("김선아 · Resume | ZIAN", "김선아의
 
 export default function Resume() {
   return <main id="main" className="shell subpage resume-page">
-    <Link className="text-link back-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> 홈</Link>
+    <ActionLink className="back-link" href="/" arrow="left">홈</ActionLink>
     <SectionHeading label="FULL-STACK DEVELOPER" title="김선아" as="h1" />
     <p className="resume-handle">Zian / LuvZian</p>
     <section className="resume-block"><h2>소개</h2>{about.map(text => <p key={text}>{text}</p>)}</section>
@@ -18,7 +18,7 @@ export default function Resume() {
     </div></section>
     <section className="resume-block"><h2>프로젝트 경험</h2>
       {projects.map(project => <article className="resume-project" key={project.slug}>
-        <h3><Link href={`/projects/${project.slug}/`}>{project.name} <ArrowUpRight size={15} aria-hidden="true" /></Link></h3>
+        <h3><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></h3>
         <p>{project.period} · {project.team} · {project.role}</p><p>{project.summary}</p>
         <ul className="case-list">{project.contributions.map(text => <li key={text}>{text}</li>)}</ul>
       </article>)}
@@ -32,7 +32,7 @@ export default function Resume() {
       <object className="resume-pdf" data={contact.resumePdf} type="application/pdf" aria-label="김선아 이력서 PDF">
         <a href={contact.resumePdf}>이력서 PDF 열기</a>
       </object>
-      <a className="text-link" href={contact.resumePdf} download>이력서 다운로드 <ArrowDown size={16} aria-hidden="true" /></a>
+      <ActionLink href={contact.resumePdf} variant="secondary" download arrow="down" icon={<FileText size={16} aria-hidden="true" />}>이력서 다운로드</ActionLink>
     </section>}
   </main>;
 }

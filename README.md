@@ -66,14 +66,14 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory out
 
 | 에셋 | 적용 |
 | --- | --- |
-| `cozy-hero-midnight.webp`, `cozy-hero-morning.webp` | 16:9 데스크톱 히어로 |
-| `cozy-hero-midnight-mobile.webp`, `cozy-hero-morning-mobile.webp` | 9:16 모바일 전용 구도 |
+| `pearl-hero-midnight.webp`, `pearl-hero-morning.webp` | 16:9 데스크톱 히어로 |
+| `pearl-hero-midnight-mobile.webp`, `pearl-hero-morning-mobile.webp` | 9:16 모바일 전용 구도 |
 | `cozy-footer-midnight.webp`, `cozy-footer-morning.webp` | 홈 푸터용 투명 일러스트 |
 | `archivist-cat.png` | 고양이를 눌렀을 때 나타나는 투명 마스코트 |
 | `texture-midnight.webp`, `texture-morning.webp` | 테마별 배경 질감 |
 | `favicon.png`, `og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
 
-기본 ImageGen 도구로 기존 아치 창, 책상, 모니터와 고양이의 구도를 살렸습니다. 자정 장면에는 차분한 별빛과 작은 앰버 책상 조명을, 새벽 장면에는 따뜻한 아이보리 햇빛과 라벤더 하늘을 더했습니다. 모바일 구도는 책상과 고양이를 화면 아래에 둡니다. 푸터에는 같은 고양이가 낡은 책 위에서 잠든 모습을 두 조명의 투명 WebP로 제작했습니다. 공유 이미지의 이름과 슬로건은 별도로 합성했습니다. [기존 캐릭터 참조](https://github.com/LuvZian/LuvZian)
+기본 ImageGen 도구로 기존 아치 창, 책상, 모니터와 고양이의 구도를 살렸습니다. 자정 장면의 앰버 조명을 진주빛 달빛과 차분한 라벤더로 바꾸고, 새벽 장면에 옅은 라일락과 더스티 로즈를 더했습니다. 모바일 구도는 책상과 고양이를 화면 아래에 둡니다. 푸터에는 같은 고양이가 낡은 책 위에서 잠든 모습을 두 조명의 투명 WebP로 제작했습니다. 공유 이미지의 이름과 슬로건은 별도로 합성했습니다. GitHub 링크의 마크는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다. [기존 캐릭터 참조](https://github.com/LuvZian/LuvZian)
 
 
 ## Dev Journal

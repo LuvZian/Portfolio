@@ -3,13 +3,13 @@ import Image from "next/image";
 export function HeroArtwork() {
   return <>
     <picture className="workspace-night">
-      <source media="(max-width: 760px)" srcSet={"/images/workspace/cozy-hero-midnight-mobile.webp"} />
-      <Image src={"/images/workspace/cozy-hero-midnight.webp"} fill sizes="100vw" loading="eager" fetchPriority="high"
+      <source media="(max-width: 760px)" srcSet={"/images/workspace/pearl-hero-midnight-mobile.webp"} />
+      <Image src={"/images/workspace/pearl-hero-midnight.webp"} fill sizes="100vw" loading="eager" fetchPriority="high"
         alt="커다란 아치형 창이 있는 서재에서 코드가 열린 모니터 옆에 청록색 눈의 검은 고양이가 앉아 있습니다." />
     </picture>
     <picture className="workspace-morning">
-      <source media="(max-width: 760px)" srcSet={"/images/workspace/cozy-hero-morning-mobile.webp"} />
-      <Image src={"/images/workspace/cozy-hero-morning.webp"} fill sizes="100vw" loading="eager" alt="" />
+      <source media="(max-width: 760px)" srcSet={"/images/workspace/pearl-hero-morning-mobile.webp"} />
+      <Image src={"/images/workspace/pearl-hero-morning.webp"} fill sizes="100vw" loading="eager" alt="" />
     </picture>
   </>;
 }

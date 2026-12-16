@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { ArrowLeft, BookOpenText, Rss } from "lucide-react";
+import { ActionLink } from "@/components/ui-links";
+import { BookOpenText, Rss } from "lucide-react";
 import { SectionHeading } from "@/components/presentation";
 import { JournalFilters } from "@/components/journal/list";
 import { journalEntries } from "@/lib/content/journal";
@@ -9,7 +9,7 @@ export function JournalIndex({ title = "Dev Journal", category, tag }: {
 }) {
   const entries = journalEntries();
   return <main id="main" className={`shell subpage journal-page${entries.length ? "" : " journal-page-empty"}`}>
-    {(category || tag) && <Link className="text-link back-link" href="/journal/"><ArrowLeft size={16} /> Dev Journal</Link>}
+    {(category || tag) && <ActionLink className="back-link" href="/journal/" arrow="left">Dev Journal</ActionLink>}
     <SectionHeading title={title} as="h1" />
     <p className="journal-intro">배움과 고민, 시행착오를 기록하는 개발 일지.</p>
     {entries.length

@@ -30,7 +30,9 @@ function codeBlock({ children }: ComponentProps<"pre">) {
 
 function anchor({ href, ...props }: ComponentProps<"a">) {
   const safeHref = href && /^(?:\/(?!\/)|#|https?:\/\/|mailto:)/i.test(href) ? href : undefined;
-  return <a {...props} href={safeHref} />;
+  const external = /^https?:\/\//i.test(safeHref ?? "");
+  return <a {...props} href={safeHref} target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined} />;
 }
 
 export async function compileJournal(article: JournalArticle) {

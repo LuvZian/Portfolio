@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowUp, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { ActionLink, GitHubLink } from "@/components/ui-links";
 import { usePathname } from "next/navigation";
 import { FooterArtwork } from "@/components/workspace-art";
 import { site } from "@/lib/site";
 
 function BackToTop() {
-  return <a className="footer-top-link" href="#top">Back to top <ArrowUp size={14} aria-hidden="true" /></a>;
+  return <ActionLink className="footer-top-link" href="#top" arrow="up">Back to top</ActionLink>;
 }
 
 export function Footer() {
@@ -38,10 +37,10 @@ export function Footer() {
       <div className="footer-bottom">
         <span>© ZIAN · 김선아</span>
         <nav className="footer-nav" aria-label="하단 메뉴">
-          <Link href="/">Home</Link>
-          <Link href="/projects/">Archive</Link>
-          <Link href="/journal/">Journal</Link>
-          <a href={site.github}>GitHub <ArrowUpRight size={12} aria-hidden="true" /></a>
+          <ActionLink href="/">Home</ActionLink>
+          <ActionLink href="/projects/">Archive</ActionLink>
+          <ActionLink href="/journal/">Journal</ActionLink>
+          <GitHubLink href={site.github} />
         </nav>
         <BackToTop />
       </div>

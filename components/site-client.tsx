@@ -2,10 +2,11 @@
 
 
 import { ThemeProvider, useTheme } from "next-themes";
-import { ArrowUpRight, Command, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Command, Menu, Moon, Search, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { GitHubLink } from "@/components/ui-links";
 import { contact, navigation, site } from "@/lib/site";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -130,7 +131,14 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
       const offset = event.key === "ArrowDown" ? 1 : -1;
       const index = (selection + offset + results.length) % results.length;
       setSelection(index);
-      document.getElementById(`command-${index}`)?.scrollIntoView({ block: "nearest" });
+      const item = document.getElementById(`command-${index}`);
+      const list = item?.parentElement;
+      if (item && list) {
+        const bounds = list.getBoundingClientRect();
+        const row = item.getBoundingClientRect();
+        if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+        if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+      }
     } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
       run(results[selection]);
@@ -149,7 +157,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
         <Link className="brand" href="/" aria-label="ZIAN 홈"><span>Z<span>.</span></span><small>THE MIDNIGHT<br />ARCHIVE</small></Link>
         <nav aria-label="주 메뉴" className="desktop-nav">{sectionLinks(false)}</nav>
         <div className="header-actions">
-          <a className="header-github" href={site.github}>GitHub <ArrowUpRight size={14} /></a>
+          <GitHubLink className="header-github" href={site.github} />
           <button type="button" className="icon-button theme-button" aria-label="테마 전환" onClick={toggleTheme}>
             <Sun className="light-icon" size={17} /><Moon className="dark-icon" size={17} />
           </button>
@@ -158,7 +166,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
           </button>
           <details className="mobile-menu" ref={mobileMenu}>
             <summary className="icon-button" aria-label="메뉴"><Menu size={19} /></summary>
-            <nav aria-label="모바일 메뉴">{sectionLinks(true)}<a href={site.github}>GitHub <ArrowUpRight size={14} /></a></nav>
+            <nav aria-label="모바일 메뉴">{sectionLinks(true)}<GitHubLink href={site.github} /></nav>
           </details>
         </div>
       </div>
