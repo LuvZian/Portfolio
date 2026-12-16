@@ -44,7 +44,7 @@ export const projects: Project[] = [
     korean: "포멘토",
     field: "Pet care · Digital memories",
     summary: "반려동물의 생애 전반을 기록하고 소중한 추억을 보존하는 AI 기반 반려동물 기록·추모 플랫폼",
-    period: "2026.11.12–12.10",
+    period: "2026.11.12 ~ (진행 중)",
     team: "5인 팀",
     role: "팀 리더 · 서비스 기획 · UI/UX · 풀스택 개발",
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript", "PWA"],

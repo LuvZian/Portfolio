@@ -24,7 +24,7 @@ export default function Resume() {
       </article>)}
     </section>
     <section className="resume-block"><h2>교육 이력</h2>
-      {journey.slice(0, 2).map(({ date, title, text }) => <p key={title}><strong>{title}</strong> · {date === "전공" ? date : `${date} · ${text}`}</p>)}
+      {journey.slice(0, 2).map(({ date, title, text }) => <p key={title}><strong>{title}</strong> · {date} · {text}</p>)}
     </section>
     <section className="resume-block"><h2>연락</h2><ContactLinks includeResume={false} /></section>
     {contact.resumePdf && <section className="resume-block">
