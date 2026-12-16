@@ -1,6 +1,5 @@
 "use client";
 
-import { assetPath } from "@/lib/paths";
 
 import { useAnimate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -15,7 +14,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
   useEffect(() => {
     if (!visible || reduce || played.current || !scope.current) return;
     played.current = true;
-    animate(scope.current, { opacity: [0.55, 1], y: [12, 0] }, { duration: 0.5, delay, ease: "easeOut" });
+    animate(scope.current, { opacity: [0.82, 1], y: [8, 0] }, { duration: 0.42, delay, ease: "easeOut" });
   }, [animate, delay, reduce, scope, visible]);
   return <div className={`reveal ${className}`} data-revealed={visible ? "" : undefined} ref={scope}>{children}</div>;
 }
@@ -76,7 +75,7 @@ export function HeroScene({ children }: { children: ReactNode }) {
       <div className="hero-figure-credit" aria-hidden="true"><span /> THE ARCHIVIST</div>
     </div>
     <div className="cat-note" role="status">{note >= 0 && <span>
-      <Image src={assetPath("/images/mascot/archivist-cat.png")} width={48} height={48} alt="" />
+      <Image src={"/images/mascot/archivist-cat.png"} width={48} height={48} alt="" />
       {quips[note]}
     </span>}</div>
   </section>;

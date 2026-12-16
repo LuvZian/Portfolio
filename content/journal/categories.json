@@ -1,0 +1,10 @@
+{
+  "backend": "Backend",
+  "frontend": "Frontend",
+  "database": "Database",
+  "architecture": "Architecture",
+  "devops": "Infrastructure & DevOps",
+  "troubleshooting": "Troubleshooting",
+  "cs": "Computer Science",
+  "retrospective": "Retrospective"
+}

@@ -31,7 +31,7 @@ jobs:
         run: npm run activity
       - run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://luvzian.github.io/Portfolio/
+          NEXT_PUBLIC_SITE_URL: https://luvzian.github.io/
       - name: Verify the static export
         run: |
           test -s out/index.html
@@ -39,6 +39,8 @@ jobs:
           test -s out/projects/pawmento/index.html
           test -s out/projects/devmozip/index.html
           test -s out/resume/index.html
+          test -s out/journal/index.html
+          test -s out/journal/rss.xml
           test -s out/404.html
           test -s out/sitemap.xml
           test -s out/robots.txt
@@ -46,13 +48,13 @@ jobs:
           test -s out/images/branding/og.jpg
           touch out/.nojekyll
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/Portfolio'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/luvzian.github.io'
         uses: actions/upload-pages-artifact@v4
         with:
           path: out
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/Portfolio'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/luvzian.github.io'
     needs: build
     runs-on: ubuntu-latest
     permissions:

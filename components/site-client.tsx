@@ -1,6 +1,5 @@
 "use client";
 
-import { assetPath } from "@/lib/paths";
 
 import { ThemeProvider, useTheme } from "next-themes";
 import { ArrowUpRight, Command, Menu, Moon, Search, Sun, X } from "lucide-react";
@@ -44,9 +43,12 @@ export function useActiveSection(ids: readonly string[]) {
   return active;
 }
 
-const homeIds = navigation.map(section => section.id);
+const homeIds = navigation.filter(section => section.id !== "journal").map(section => section.id);
 
 const commands = [
+  { name: "Open Dev Journal", hint: "개발 일지", href: "/journal/" },
+  { name: "Search Journal", hint: "게시글 검색", href: "/journal/#journal-search" },
+  { name: "View Latest Notes", hint: "최신 개발 일지", href: "/#latest-notes" },
   { name: "Go to About", hint: "소개", href: "/#about" },
   { name: "Open Project Archive", hint: "프로젝트 전체", href: "/projects/" },
   { name: "Open PawMento", hint: "포멘토", href: "/projects/pawmento/" },
@@ -62,7 +64,7 @@ const commands = [
 
 type CommandItem = { name: string; hint: string; href?: string; download?: boolean };
 
-export function Header() {
+export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   const path = usePathname();
   const router = useRouter();
   const active = useActiveSection(homeIds);
@@ -72,7 +74,7 @@ export function Header() {
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState(0);
-  const results: CommandItem[] = commands.filter(command =>
+  const results: CommandItem[] = [...commands, ...noteCommands].filter(command =>
     `${command.name} ${command.hint}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -107,7 +109,7 @@ export function Header() {
     dialog.current?.close();
     if (command.download && command.href) {
       const link = document.createElement("a");
-      link.href = assetPath(command.href);
+      link.href = command.href;
       link.download = "";
       link.click();
     } else if (command.href?.startsWith("https://")) {
@@ -136,8 +138,8 @@ export function Header() {
   }
 
   const sectionLinks = (mobile: boolean) => navigation.map(({ id, label }) => {
-    const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive");
-    return <Link key={id} href={`/#${id}`} aria-current={current ? "location" : undefined}
+    const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive") || (path.startsWith("/journal") && id === "journal");
+    return <Link key={id} href={id === "journal" ? "/journal/" : `/#${id}`} aria-current={current ? "location" : undefined}
       onClick={mobile ? () => { if (mobileMenu.current) mobileMenu.current.open = false; } : undefined}>{label}</Link>;
   });
 

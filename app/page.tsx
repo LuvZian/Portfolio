@@ -1,16 +1,19 @@
 import { ArrowDown, ArrowRight, Compass, GitFork, PanelTop, Terminal } from "lucide-react";
 import Link from "next/link";
+import { JournalCard } from "@/components/journal/list";
+import { journalEntries } from "@/lib/content/journal";
 import { Activity } from "@/components/activity";
 import { HeroScene, Reveal } from "@/components/motion";
 import { ContactLinks, ExternalLink, SectionHeading, Showcase, Tags } from "@/components/presentation";
 import { about, journey, stack, strengths } from "@/lib/profile";
-import { projects } from "@/lib/projects";
-import { contact, pageMetadata, site } from "@/lib/site";
+import { projects } from "@/content/projects";
+import { pageMetadata, site } from "@/lib/site";
 
 export const metadata = pageMetadata("ZIAN — The Midnight Archive | 김선아 Full-Stack Developer Portfolio", site.description, "/");
 
 export default function Home() {
   const icons = [Compass, PanelTop, Terminal];
+  const latestNotes = journalEntries().slice(0, 3);
   return (
     <main id="main">
       <div className="hero-surface">
@@ -25,8 +28,8 @@ export default function Home() {
           <p className="hero-tagline" lang="en"><span aria-hidden="true">&gt; </span><span className="typed">{site.tagline}</span><span className="type-cursor" aria-hidden="true" /></p>
           <div className="hero-actions">
             <a className="button button-primary" href="#archive">Explore the Archive <ArrowRight size={17} aria-hidden="true" /></a>
+            <Link className="button button-outline" href="/resume/">Resume <ArrowRight size={16} aria-hidden="true" /></Link>
             <ExternalLink href={site.github} className="button button-outline"><GitFork size={16} aria-hidden="true" /> GitHub</ExternalLink>
-            {contact.resumePdf && <Link className="button button-outline" href="/resume/">Resume <ArrowRight size={16} aria-hidden="true" /></Link>}
           </div>
         </HeroScene>
         <div className="shell hero-bottom"><a href="#about"><ArrowDown size={15} aria-hidden="true" /> SCROLL TO EXPLORE</a><span aria-hidden="true" /></div>
@@ -81,6 +84,17 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="shell section journal-section" id="latest-notes" aria-label="Dev Journal">
+        <Reveal className="section-top">
+          <SectionHeading title="Dev Journal" />
+          <Link className="text-link" href="/journal/">View All Notes <ArrowRight size={16} aria-hidden="true" /></Link>
+        </Reveal>
+        <Reveal>
+          {latestNotes.length ? <div className="journal-list">{latestNotes.map(entry => <JournalCard key={entry.slug} entry={entry} />)}</div> :
+            <p className="journal-empty">아직 공개된 글이 없습니다.</p>}
+        </Reveal>
+      </section>
+
       <section className="shell section" id="journey" aria-label="Journey">
         <div className="journey-grid">
           <Reveal><SectionHeading label="EDUCATION & EXPERIENCE" title="Journey" /></Reveal>
@@ -97,7 +111,7 @@ export default function Home() {
 
       <section className="contact-section" id="contact" aria-label="Contact">
         <div className="shell section contact-layout">
-          <Reveal><SectionHeading title="Contact" /></Reveal>
+          <Reveal><SectionHeading title="Resume & Links" /></Reveal>
           <Reveal><ContactLinks /></Reveal>
         </div>
       </section>

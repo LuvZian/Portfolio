@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { assetPath } from "@/lib/paths";
 
 export const site = {
   title: "ZIAN — The Midnight Archive",
@@ -8,7 +7,7 @@ export const site = {
   profile: "https://github.com/LuvZian/LuvZian",
   tagline: "A little curiosity, one more commit.",
   motto: "From curiosity to meaningful experiences.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://luvzian.github.io/Portfolio/",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://luvzian.github.io/",
 };
 
 export const contact: { email?: string; resumePdf?: string; portfolioPdf?: string } = {};
@@ -16,20 +15,21 @@ export const contact: { email?: string; resumePdf?: string; portfolioPdf?: strin
 export const navigation = [
   { id: "about", label: "About" },
   { id: "archive", label: "Archive" },
+  { id: "journal", label: "Journal" },
   { id: "stack", label: "Tech Stack" },
   { id: "journey", label: "Journey" },
   { id: "contact", label: "Contact" },
 ] as const;
 
 export function deployedUrl(path: string) {
-  return new URL(assetPath(path), site.url).href;
+  return new URL(path, site.url).href;
 }
 
 export function pageMetadata(title: string, description: string, path: string, image?: string): Metadata {
   const images = image ? [deployedUrl(image)] : [{ url: deployedUrl("/images/branding/og.jpg"), width: 1200, height: 630, alt: site.title }];
   return {
     title, description,
-    alternates: { canonical: deployedUrl(path) },
+    alternates: { canonical: deployedUrl(path), types: { "application/rss+xml": "/journal/rss.xml" } },
     openGraph: { type: "website", title, description, url: deployedUrl(path), images, locale: "ko_KR", siteName: site.title },
     twitter: { card: "summary_large_image", title, description, images },
   };

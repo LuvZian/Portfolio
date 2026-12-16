@@ -1,9 +1,8 @@
-import { assetPath } from "@/lib/paths";
 import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ContactLinks, SectionHeading, Tags } from "@/components/presentation";
 import { about, journey, stack } from "@/lib/profile";
-import { projects } from "@/lib/projects";
+import { projects } from "@/content/projects";
 import { contact, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata("김선아 · Resume | ZIAN", "김선아의 웹 이력서, 기술 역량, 프로젝트 경험과 교육 이력.", "/resume/");
@@ -30,10 +29,10 @@ export default function Resume() {
     <section className="resume-block"><h2>연락</h2><ContactLinks includeResume={false} /></section>
     {contact.resumePdf && <section className="resume-block">
       <h2>이력서 PDF</h2>
-      <object className="resume-pdf" data={assetPath(contact.resumePdf)} type="application/pdf" aria-label="김선아 이력서 PDF">
-        <a href={assetPath(contact.resumePdf)}>이력서 PDF 열기</a>
+      <object className="resume-pdf" data={contact.resumePdf} type="application/pdf" aria-label="김선아 이력서 PDF">
+        <a href={contact.resumePdf}>이력서 PDF 열기</a>
       </object>
-      <a className="text-link" href={assetPath(contact.resumePdf)} download>이력서 다운로드 <ArrowDown size={16} aria-hidden="true" /></a>
+      <a className="text-link" href={contact.resumePdf} download>이력서 다운로드 <ArrowDown size={16} aria-hidden="true" /></a>
     </section>}
   </main>;
 }

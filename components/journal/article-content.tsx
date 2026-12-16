@@ -1,0 +1,56 @@
+import type { ComponentProps, ReactElement } from "react";
+import type { Element, Root } from "hast";
+import { evaluate } from "@mdx-js/mdx";
+import * as runtime from "react/jsx-runtime";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import rehypeHighlight from "rehype-highlight";
+import rehypeSlug from "rehype-slug";
+import { visit } from "unist-util-visit";
+import { toString } from "hast-util-to-string";
+import { Viewer } from "@/components/viewer";
+import type { JournalArticle } from "@/lib/content/journal";
+import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
+
+type Heading = { id: string; title: string };
+
+function imageBlock({ src, alt }: ComponentProps<"img">) {
+  if (typeof src !== "string" || !src || !(src.startsWith("/") && !src.startsWith("//") || src.startsWith("https://"))) return null;
+  return <Viewer images={[{ src, alt: alt || "게시글 이미지", caption: alt || "게시글 이미지", width: 1200, height: 800 }]} />;
+}
+
+function codeBlock({ children }: ComponentProps<"pre">) {
+  const code = children as ReactElement<{ className?: string; children?: unknown }> | undefined;
+  if (code?.props?.className?.includes("language-mermaid") && typeof code.props.children === "string") {
+    return <JournalMermaid source={code.props.children} />;
+  }
+  return <CopyableCode>{children}</CopyableCode>;
+}
+
+function anchor({ href, ...props }: ComponentProps<"a">) {
+  const safeHref = href && /^(?:\/(?!\/)|#|https?:\/\/|mailto:)/i.test(href) ? href : undefined;
+  return <a {...props} href={safeHref} />;
+}
+
+export async function compileJournal(article: JournalArticle) {
+  const headings: Heading[] = [];
+  function journalStructure() {
+    return (tree: Root) => {
+      visit(tree, "element", (element: Element, index, parent) => {
+        if ((element.tagName === "h2" || element.tagName === "h3") && typeof element.properties.id === "string") {
+          headings.push({ id: element.properties.id, title: toString(element) });
+        }
+        const onlyChild = element.children[0];
+        if (element.tagName === "p" && element.children.length === 1 && onlyChild?.type === "element" &&
+            onlyChild.tagName === "img" && index !== undefined && parent) parent.children[index] = onlyChild;
+      });
+    };
+  }
+  const { default: Content } = await evaluate(article.body, {
+    ...runtime, format: article.format,
+    remarkPlugins: [remarkGfm, remarkMath],
+    rehypePlugins: [rehypeSlug, journalStructure, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
+  });
+  return { headings, rendered: <Content components={{ img: imageBlock, pre: codeBlock, a: anchor }} /> };
+}

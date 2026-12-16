@@ -1,10 +1,9 @@
-import { assetPath } from "@/lib/paths";
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, GitFork, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
 import { FooterArtwork } from "@/components/workspace-art";
-import type { Project } from "@/lib/projects";
+import type { Project } from "@/content/projects";
 import { contact, site } from "@/lib/site";
 
 export function SectionHeading({ label, title, as: Tag = "h2" }: { label?: string; title: string; as?: "h1" | "h2" }) {
@@ -26,7 +25,7 @@ export function Tags({ items }: { items: string[] }) {
 export function ProjectActions({ project }: { project: Project }) {
   return <div className="project-links">
     <ExternalLink href={project.github}>GitHub</ExternalLink>
-    {project.service ? <ExternalLink href={project.service}>서비스</ExternalLink> : <span className="deployment-status">배포 종료</span>}
+    {project.service ? <ExternalLink href={project.service}>{project.serviceLabel ?? "서비스"}</ExternalLink> : <span className="deployment-status">배포 종료</span>}
   </div>;
 }
 
@@ -34,7 +33,7 @@ export function Showcase({ project }: { project: Project }) {
   const href = `/projects/${project.slug}/`;
   return <article className="showcase" aria-labelledby={`title-${project.slug}`}>
     <Link className="showcase-art" href={href} aria-label={`${project.name} 상세 가기`}>
-      <Image src={assetPath(project.cover.src)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height}
+      <Image src={project.cover.src} alt={project.cover.alt} width={project.cover.width} height={project.cover.height}
         sizes="(max-width: 760px) 100vw, 62vw" />
     </Link>
     <div className="showcase-copy">
@@ -56,8 +55,8 @@ export function ContactLinks({ includeResume = true }: { includeResume?: boolean
     <ExternalLink href={site.github} className="button button-primary"><GitFork size={16} aria-hidden="true" /> GitHub</ExternalLink>
     {includeResume && <Link className="button button-outline" href="/resume/">웹 이력서 <ArrowRight size={16} aria-hidden="true" /></Link>}
     {contact.email && <a className="button button-outline" href={`mailto:${contact.email}`}><Mail size={16} aria-hidden="true" /> 이메일</a>}
-    {contact.resumePdf && <a className="button button-outline" href={assetPath(contact.resumePdf)} download>이력서 PDF <ArrowDown size={16} aria-hidden="true" /></a>}
-    {contact.portfolioPdf && <a className="button button-outline" href={assetPath(contact.portfolioPdf)}>포트폴리오 PDF <ArrowUpRight size={16} aria-hidden="true" /></a>}
+    {contact.resumePdf && <a className="button button-outline" href={contact.resumePdf} download>이력서 PDF <ArrowDown size={16} aria-hidden="true" /></a>}
+    {contact.portfolioPdf && <a className="button button-outline" href={contact.portfolioPdf}>포트폴리오 PDF <ArrowUpRight size={16} aria-hidden="true" /></a>}
   </div>;
 }
 

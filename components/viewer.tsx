@@ -1,11 +1,10 @@
 "use client";
 
-import { assetPath } from "@/lib/paths";
 
 import { ArrowLeft, ArrowRight, Maximize, Minus, Plus, X } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState, type PointerEvent } from "react";
-import type { ArchiveImage } from "@/lib/projects";
+import type { ArchiveImage } from "@/content/projects";
 import type { Diagram } from "@/lib/diagrams";
 import { DiagramArt } from "@/components/diagram";
 
@@ -65,7 +64,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
     </button> : <div className={featured ? "case-cover" : "gallery"}>
       {images?.map((image, i) => <figure key={image.src}>
         <button type="button" className="gallery-button" onClick={event => openAt(i, event.currentTarget)} aria-label={`${image.caption} 확대`}>
-          <Image src={assetPath(image.src)} alt={image.alt} width={image.width} height={image.height} preload={featured}
+          <Image src={image.src} alt={image.alt} width={image.width} height={image.height} preload={featured}
             sizes={featured ? "100vw" : "(max-width: 600px) 75vw, 32vw"} />
           <span className="image-expand"><Maximize size={16} aria-hidden="true" /></span>
         </button>
@@ -102,7 +101,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
             width: diagram ? `${zoom * 100}%` : `min(${zoom * 100}%, ${zoom * Math.min(current?.width ?? 900, 1000)}px, ${zoom * 65 * (current ? current.width / current.height : 1)}dvh)`,
           }}>
             {diagram ? <DiagramArt diagram={diagram} id="expanded-diagram" /> :
-              current && <Image src={assetPath(current.src)} alt={current.alt} width={current.width} height={current.height} draggable={false} />}
+              current && <Image src={current.src} alt={current.alt} width={current.width} height={current.height} draggable={false} />}
           </div>}
         </div>
       </div>

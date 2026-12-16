@@ -1,6 +1,6 @@
 import { ArrowUpRight, GitFork, GitPullRequest } from "lucide-react";
 import snapshot from "@/lib/github-activity.json";
-import { personalPullRequests, projects } from "@/lib/projects";
+import { personalPullRequests, projects } from "@/content/projects";
 import { site } from "@/lib/site";
 
 const monthFormat = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });

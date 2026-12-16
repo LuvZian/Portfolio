@@ -6,3 +6,7 @@ next-env.d.ts
 .env*
 !.env.example
 .DS_Store
+
+# Private source PDFs used for fact-checking project case studies
+PawMento_Portfolio_Detailed*.pdf
+DevMozip_Portfolio_final*.pdf

@@ -4,9 +4,9 @@ export const about = [
 ];
 
 export const strengths = [
-  { name: "Planning", description: "실제 경험과 사용자의 불편함에서 문제를 발견하고 서비스를 기획합니다." },
-  { name: "Design", description: "사용자 경험과 서비스의 전체 흐름을 고려해 UI/UX를 설계합니다." },
-  { name: "Development", description: "프론트엔드, 백엔드, 데이터 설계를 연결해 서비스를 구현합니다." },
+  { name: "Planning", description: "PawMento에서 사전 설문으로 기록과 추모의 어려움을 살피고, 팀과 제품 방향을 정했습니다." },
+  { name: "Design", description: "DevMozip에서 탐색부터 모집·지원까지 사용자 흐름을 설계하고, 인터랙티브 프로토타입으로 팀과 검토했습니다." },
+  { name: "Development", description: "프로젝트 화면과 API를 연결하고, PostgreSQL의 행 잠금과 스냅샷으로 지원 승인과 제출 이력을 관리했습니다." },
 ];
 
 export const stack = [

@@ -1,0 +1,30 @@
+import categories from "@/content/journal/categories.json";
+
+export { categories };
+export type JournalCategory = keyof typeof categories;
+
+export interface JournalEntry {
+  title: string;
+  slug: string;
+  description: string;
+  date: string;
+  updatedAt?: string;
+  category: JournalCategory;
+  tags: string[];
+  coverImage?: string;
+  relatedProjects: string[];
+  minutes: number;
+}
+
+export function tagSlug(value: string) {
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+}
+
+export function getJournalTags(entries: JournalEntry[]) {
+  return [...new Map(entries.flatMap(entry => entry.tags.map(tag => [tagSlug(tag), tag] as const))).entries()]
+    .map(([slug, label]) => ({ slug, label })).sort((a, b) => a.label.localeCompare(b.label));
+}
+
+export function tagHref(tag: string) {
+  return `/journal/tag/${encodeURIComponent(tagSlug(tag))}/`;
+}

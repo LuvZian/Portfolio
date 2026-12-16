@@ -38,16 +38,17 @@ const devArchitecture: Diagram = {
 
 const pawDatabase: Diagram = {
   title: "PawMento 핵심 ERD",
-  description: "pets에는 여러 가족 구성원, 일기, 미디어가 연결됩니다. 일기와 미디어는 첨부 테이블로 연결되며 일기는 최대 한 개의 위치를 갖습니다.",
-  height: 374,
+  description: "pets에는 여러 가족 구성원, 일기, 미디어와 산책이 연결됩니다. 일기와 미디어는 첨부 테이블로 연결되며 일기는 최대 한 개의 위치를 갖습니다.",
+  height: 425,
   nodes: [
     ["pet", "pets", "PK id", 18, 147], ["family", "pet_family_members", "FK pet_id · member_id", 232, 25],
-    ["diary", "diary_entries", "PK id · FK pet_id", 232, 147], ["media", "media_assets", "PK id · FK pet_id", 232, 272],
+    ["diary", "diary_entries", "PK id · FK pet_id", 232, 147], ["media", "media_assets", "PK id · FK pet_id", 232, 249],
+    ["walks", "walks", "PK id · pet_id", 232, 340],
     ["location", "diary_location", "FK diary_id · pet_id", 502, 69], ["attachments", "diary_attachments", "FK diary_id · asset_id", 502, 213],
   ],
   edges: [
-    ["M178 174H199V52H231"], ["M178 174H231", "1 : N", 205, 162], ["M178 174H199V299H231"],
-    ["M392 174H441V96H501", "1 : 0..1", 466, 85], ["M392 174H441V240H501", "1 : N", 465, 229], ["M392 299H465V240H501"],
+    ["M178 174H199V52H231"], ["M178 174H231", "1 : N", 205, 162], ["M178 174H199V276H231"], ["M178 174H199V367H231"],
+    ["M392 174H441V96H501", "1 : 0..1", 466, 85], ["M392 174H441V240H501", "1 : N", 465, 229], ["M392 276H465V240H501"],
   ],
 };
 
