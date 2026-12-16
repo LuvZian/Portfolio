@@ -18,7 +18,7 @@ export default function Home() {
     <main id="main">
       <div className="hero-surface">
         <HeroScene>
-          <p className="eyebrow ornament hero-studio">ZIAN’S WORKSPACE</p>
+          <p className="eyebrow ornament hero-studio" lang="en">A cozy corner beneath the stars.</p>
           <h1 id="hero-name">ZIAN</h1>
           <p className="hero-subtitle">THE MIDNIGHT ARCHIVE</p>
           <div className="hero-rule" aria-hidden="true"><span /></div>

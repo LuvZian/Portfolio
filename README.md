@@ -66,14 +66,14 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory out
 
 | 에셋 | 적용 |
 | --- | --- |
-| `hero-midnight.webp`, `hero-morning.webp` | 16:9 데스크톱 히어로 |
-| `hero-midnight-mobile.webp`, `hero-morning-mobile.webp` | 9:16 모바일 전용 구도 |
-| `footer-midnight.webp`, `footer-morning.webp` | 3:1 푸터 |
+| `cozy-hero-midnight.webp`, `cozy-hero-morning.webp` | 16:9 데스크톱 히어로 |
+| `cozy-hero-midnight-mobile.webp`, `cozy-hero-morning-mobile.webp` | 9:16 모바일 전용 구도 |
+| `cozy-footer-midnight.webp`, `cozy-footer-morning.webp` | 홈 푸터용 투명 일러스트 |
 | `archivist-cat.png` | 고양이를 눌렀을 때 나타나는 투명 마스코트 |
 | `texture-midnight.webp`, `texture-morning.webp` | 테마별 배경 질감 |
 | `favicon.png`, `og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
 
-ImageGen 제작은 [GitHub 프로필의 검은 고양이](https://github.com/LuvZian/LuvZian)를 외형 참조로 사용했습니다. 아치 창, 앤티크 책상, 모니터와 청록색 눈의 고양이를 한 장면에 배치하고, 새벽 버전은 같은 구도에서 하늘과 조명을 바꿨습니다. 모바일은 고양이와 책상을 화면 아래쪽에 다시 배치했습니다. 푸터는 책 위에 잠든 고양이, 텍스처는 얕은 안개와 미세한 종이결, 파비콘은 달빛색 Z 모노그램을 중심으로 제작했습니다. 공유 이미지의 이름과 슬로건은 히어로 일러스트 위에 별도로 합성했습니다.
+기본 ImageGen 도구로 기존 아치 창, 책상, 모니터와 고양이의 구도를 살렸습니다. 자정 장면에는 차분한 별빛과 작은 앰버 책상 조명을, 새벽 장면에는 따뜻한 아이보리 햇빛과 라벤더 하늘을 더했습니다. 모바일 구도는 책상과 고양이를 화면 아래에 둡니다. 푸터에는 같은 고양이가 낡은 책 위에서 잠든 모습을 두 조명의 투명 WebP로 제작했습니다. 공유 이미지의 이름과 슬로건은 별도로 합성했습니다. [기존 캐릭터 참조](https://github.com/LuvZian/LuvZian)
 
 
 ## Dev Journal
