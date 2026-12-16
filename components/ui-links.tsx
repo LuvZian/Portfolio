@@ -20,7 +20,7 @@ export function ActionLink({ href, children, className, variant = "text", arrow,
   const indicator = (arrow || external) && <Arrow size={16} aria-hidden="true" />;
   const content = <>{icon}{arrow === "left" && indicator}{children}{arrow !== "left" && indicator}</>;
 
-  if (external || download || !href.startsWith("/")) {
+  if (external || download || !/^[/#]/.test(href)) {
     return <a href={href} className={classes} download={download} {...props}
       target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{content}</a>;
   }

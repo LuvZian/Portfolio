@@ -8,6 +8,8 @@ const scrollKey = "zianScrollEntry";
 function currentEntryKey() {
   const state = window.history.state;
   if (typeof state?.[scrollKey] === "string") return state[scrollKey] as string;
+  // Keep native fragment entries, such as the skip link, recognizable to the router.
+  if (state === null) return window.location.href;
   const key = window.crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
   window.history.replaceState({ ...state, [scrollKey]: key }, "");
   return key;

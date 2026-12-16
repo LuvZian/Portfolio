@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentProps, ReactElement } from "react";
 import type { Element, Root } from "hast";
 import { evaluate } from "@mdx-js/mdx";
@@ -30,6 +31,9 @@ function codeBlock({ children }: ComponentProps<"pre">) {
 
 function anchor({ href, ...props }: ComponentProps<"a">) {
   const safeHref = href && /^(?:\/(?!\/)|#|https?:\/\/|mailto:)/i.test(href) ? href : undefined;
+  if (safeHref?.startsWith("#")) {
+    return <Link {...props} href={safeHref} />;
+  }
   const external = /^https?:\/\//i.test(safeHref ?? "");
   return <a {...props} href={safeHref} target={external ? "_blank" : undefined}
     rel={external ? "noopener noreferrer" : undefined} />;
