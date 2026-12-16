@@ -158,8 +158,15 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
         <nav aria-label="주 메뉴" className="desktop-nav">{sectionLinks(false)}</nav>
         <div className="header-actions">
           <GitHubLink className="header-github" href={site.github} />
-          <button type="button" className="icon-button theme-button" aria-label="테마 전환" onClick={toggleTheme}>
-            <Sun className="light-icon" size={17} /><Moon className="dark-icon" size={17} />
+          <button type="button" className="icon-button theme-button" aria-label="테마 전환"
+            onMouseDown={event => {
+              if (event.button !== 0) return;
+              // Focusing a sticky control must not scroll the document below it.
+              event.preventDefault();
+              event.currentTarget.focus({ preventScroll: true });
+            }}
+            onClick={toggleTheme}>
+            <Sun className="light-icon" size={17} aria-hidden="true" /><Moon className="dark-icon" size={17} aria-hidden="true" />
           </button>
           <button type="button" className="icon-button command-launch" aria-label="커맨드 팔레트 열기" aria-keyshortcuts="Control+k Meta+k" onClick={openPalette}>
             <Command size={15} /><span aria-hidden="true">K</span>
