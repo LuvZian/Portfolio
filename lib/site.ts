@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const site = {
-  title: "ZIAN — The Midnight Archive",
-  description: "풀스택 개발자 김선아의 프로젝트와 개발 경험을 담은 자정의 기록보관소.",
+  title: "Zian's Workspace",
+  description: "풀스택 개발자 김선아의 프로젝트와 개발 경험을 담은 작업실.",
   github: "https://github.com/LuvZian",
   profile: "https://github.com/LuvZian/LuvZian",
   tagline: "A little curiosity, one more commit.",
@@ -26,7 +26,7 @@ export function deployedUrl(path: string) {
 }
 
 export function pageMetadata(title: string, description: string, path: string, image?: string): Metadata {
-  const images = image ? [deployedUrl(image)] : [{ url: deployedUrl("/images/branding/storybook-og.jpg"), width: 1200, height: 630, alt: site.title }];
+  const images = image ? [deployedUrl(image)] : [{ url: deployedUrl("/images/branding/dreamcore-og.jpg"), width: 1200, height: 630, alt: site.title }];
   return {
     title, description,
     alternates: { canonical: deployedUrl(path), types: { "application/rss+xml": "/journal/rss.xml" } },

@@ -2,8 +2,9 @@
 
 
 import { ThemeProvider, useTheme } from "next-themes";
-import { Command, Menu, Moon, Search, Sparkles, Sun, X } from "lucide-react";
+import { Command, Menu, Moon, Search, Sun, X } from "lucide-react";
 import Link from "next/link";
+import { CatMascot } from "@/components/workspace-art";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { GitHubLink } from "@/components/ui-links";
@@ -162,7 +163,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   return (
     <header className="site-header">
       <div className="shell topbar">
-        <Link className="brand" href="/"><span className="brand-glyph"><Sparkles size={20} aria-hidden="true" /></span><span>Zian <small>The Midnight Archive</small></span></Link>
+        <Link className="brand" href="/"><CatMascot /><span>{site.title}</span></Link>
         <nav aria-label="주 메뉴" className="desktop-nav">{sectionLinks(false)}</nav>
         <div className="header-actions">
           <GitHubLink className="header-github" href={site.github} />

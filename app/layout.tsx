@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: site.title,
   description: site.description,
   alternates: { types: { "application/rss+xml": "/journal/rss.xml" } },
-  icons: { icon: { url: "/images/branding/storybook-cat.png", sizes: "64x64", type: "image/png" } },
+  icons: { icon: { url: "/images/branding/dreamcore-cat.png", sizes: "64x64", type: "image/png" } },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

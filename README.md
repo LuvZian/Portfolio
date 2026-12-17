@@ -1,4 +1,4 @@
-# ZIAN — The Midnight Archive
+# Zian's Workspace
 
 풀스택 개발자 김선아(LuvZian)의 개인 포트폴리오입니다. 기존 작업실의 검은 고양이와 슬로건을 이어받고, 미드나잇 네이비와 뮤트 라벤더를 바탕으로 프로젝트와 개발 경험을 열람하는 기록보관소로 구성했습니다.
 
@@ -66,12 +66,12 @@ PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 �
 
 | 에셋 | 적용 |
 | --- | --- |
-| `public/images/storybook/workspace-night.webp`, `workspace-morning.webp` | 같은 작업실의 밤과 새벽 |
+| `public/images/dreamcore/workspace-night.webp`, `workspace-morning.webp` | 같은 작업실의 밤과 새벽 |
 | `workspace-night-small.webp`, `workspace-morning-small.webp` | 모바일용으로 축소한 동일 구도 |
-| `sleeping-cat.webp`, `journal.webp`, `cat.webp` | 홈 푸터, Dev Journal 빈 상태, 고양이 인사 |
-| `public/images/branding/storybook-cat.png`, `storybook-og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
+| `reading-cat.webp`, `sleeping-cat.webp`, `journal.webp`, `cat.webp` | 자기소개, 홈 푸터, Dev Journal, 브랜드와 고양이 인사 |
+| `public/images/branding/dreamcore-cat.png`, `dreamcore-og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
 
-기본 ImageGen 도구에 첨부된 레퍼런스를 사용했습니다. 밤 작업실은 종이결이 있는 과슈·색연필 느낌과 차분한 인디고, 복숭아빛 별, 동그란 검은 고양이를 요청했습니다. 밤 그림과 같은 배치의 새벽 버전을 만들고, 같은 고양이를 기준으로 라벤더색 책 위에서 자는 모습, 노트와 고양이 발, 얼굴 장식을 제작했습니다. GitHub 링크에는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다.
+기본 ImageGen 도구로 사용자가 첨부한 최신 창가 그림을 참고했습니다. 솜사탕처럼 부푼 분홍 구름, 보랏빛 하늘, 초승달과 창밖을 바라보는 검은 고양이를 단순한 2D 셀 채색으로 표현했습니다. 밤과 아침은 같은 그림의 구도를 공유합니다. 같은 캐릭터의 책, 쿠션, 노트 장식은 투명 WebP로 최적화했습니다. GitHub 링크에는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다.
 
 
 ## Dev Journal

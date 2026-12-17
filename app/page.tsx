@@ -3,7 +3,7 @@ import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { JournalCard } from "@/components/journal/list";
 import { journalEntries } from "@/lib/content/journal";
 import { Activity } from "@/components/activity";
-import { CatMascot } from "@/components/workspace-art";
+import { AboutArtwork } from "@/components/workspace-art";
 import { JournalEmpty } from "@/components/journal/empty";
 import { HeroScene, Reveal } from "@/components/motion";
 import { ContactLinks, SectionHeading, Showcase, Tags } from "@/components/presentation";
@@ -11,7 +11,7 @@ import { about, journey, stack, strengths } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { pageMetadata, site } from "@/lib/site";
 
-export const metadata = pageMetadata("ZIAN — The Midnight Archive | 김선아 Full-Stack Developer Portfolio", site.description, "/");
+export const metadata = pageMetadata(`${site.title} | 김선아 Full-Stack Developer Portfolio`, site.description, "/");
 
 export default function Home() {
   const strengthIcons = [Compass, PanelTop, Terminal];
@@ -19,29 +19,24 @@ export default function Home() {
   const latestNotes = journalEntries().slice(0, 3);
   return (
     <main id="main" className="home-page">
-      <div className="hero-surface">
-        <HeroScene>
-          <p className="eyebrow ornament hero-studio" lang="en">The Midnight Archive</p>
-          <h1 id="hero-name" lang="en">Zian’s Cozy <em>Archive</em></h1>
-          <p className="hero-identity">김선아 <span aria-hidden="true">/</span> LuvZian</p>
-          <p className="hero-role">Full-Stack Developer</p>
-          <p className="hero-motto" lang="en">{site.motto}</p>
-          <p className="hero-tagline" lang="en">{site.tagline}</p>
-          <div className="hero-actions">
-            <ActionLink href="#archive" variant="primary" arrow="right">Explore Projects</ActionLink>
-            <ResumeLink />
-            <GitHubLink href={site.github} variant="secondary" />
-          </div>
-        </HeroScene>
-      </div>
+      <HeroScene>
+        <h1 id="hero-name" lang="en">{site.title}</h1>
+        <p className="hero-identity">김선아 <span aria-hidden="true">/</span> LuvZian</p>
+        <p className="hero-role">Full-Stack Developer</p>
+        <p className="hero-motto" lang="en">{site.motto}</p>
+        <p className="hero-tagline" lang="en">{site.tagline}</p>
+        <div className="hero-actions">
+          <ActionLink href="#archive" variant="primary" arrow="right">Explore Projects</ActionLink>
+          <ResumeLink />
+          <GitHubLink href={site.github} variant="secondary" />
+        </div>
+      </HeroScene>
 
       <section className="shell section about-section" id="about" aria-labelledby="about-title">
         <div className="about-grid">
-          <Reveal className="about-title">
-            <h2 id="about-title" className="display-title">About Me</h2>
-            <CatMascot />
-          </Reveal>
+          <Reveal className="about-art"><AboutArtwork /></Reveal>
           <Reveal className="about-copy">
+            <h2 id="about-title" className="display-title">About Me</h2>
             <p>{about[0]}</p><p>{about[1]}</p>
           </Reveal>
         </div>

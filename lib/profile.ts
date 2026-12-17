@@ -21,5 +21,5 @@ export const journey = [
   { date: "2026.07–12", title: "멋쟁이사자처럼 백엔드 부트캠프 26기", text: "Java · Spring 과정 수료" },
   { date: "2026.10.29–11.11", title: "DevMozip", text: "4인 팀 · 프로젝트 모집·협업 기능 개발", slug: "devmozip" },
   { date: "2026.11.12 ~", title: "PawMento", text: "5인 팀 · 팀 리더 · 진행 중", slug: "pawmento" },
-  { date: "현재", title: "The Midnight Archive", text: "개인 포트폴리오를 만들며 디자인과 프론트엔드 구현을 실험하고 있습니다." },
+  { date: "현재", title: "Zian's Workspace", text: "개인 포트폴리오를 만들며 디자인과 프론트엔드 구현을 실험하고 있습니다." },
 ];

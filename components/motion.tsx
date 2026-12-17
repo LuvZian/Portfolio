@@ -24,13 +24,13 @@ const quips = ["Still curious?", "One more commit?", "Welcome to my workspace."]
 export function HeroScene({ children }: { children: ReactNode }) {
   const [greeting, setGreeting] = useState(0);
 
-  return <section className="shell hero" aria-labelledby="hero-name">
-    <div className="hero-copy">{children}</div>
+  return <section className="hero" aria-labelledby="hero-name">
+    <div className="shell hero-inner"><div className="hero-copy">{children}</div></div>
     <div className="hero-artwork">
       <div className="art-layer">
         <HeroArtwork />
         <span className="hero-sky" aria-hidden="true"><i /><i /><i /></span>
-        <span className="cat-blink" aria-hidden="true"><i /><i /></span>
+        <span className="cat-eye" aria-hidden="true" />
         <button type="button" className="cat-button" aria-label="검은 고양이에게 인사하기"
           onClick={() => setGreeting(count => count + 1)} />
         {greeting > 0 && <Sparkle className="cat-spark" key={greeting} size={19} aria-hidden="true" />}
