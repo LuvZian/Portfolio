@@ -2,7 +2,7 @@ import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { FileText } from "lucide-react";
 import { AwardsList, EducationList, ExperienceList } from "@/components/experience";
 import { ProjectPhases } from "@/components/project-phases";
-import { PreviousProjectList } from "@/components/previous-projects";
+import { OtherProjectList } from "@/components/other-projects";
 import { ActionLink, GitHubLink } from "@/components/ui-links";
 import { ContactLinks, DeploymentStatus, ProjectMeta, ProjectDevelopment, ResumePrintButton, SectionHeading, Tags } from "@/components/presentation";
 import { about, stack } from "@/lib/profile";
@@ -44,7 +44,7 @@ export default function Resume() {
         {project.phases?.length ? <ProjectPhases phases={project.phases} /> : null}
       </article>)}
     </section>
-    <section className="resume-block"><h2><Text value="이전 프로젝트" /></h2><PreviousProjectList /></section>
+    <section className="resume-block"><h2><Text value="기타 프로젝트" /></h2><OtherProjectList /></section>
     <section className="resume-block"><h2><Text value="경험" /></h2><ExperienceList /></section>
     <section className="resume-block"><h2><Text value="학력" /></h2><EducationList type="education" /></section>
     <section className="resume-block"><h2><Text value="교육 이력" /></h2><EducationList type="training" /></section>

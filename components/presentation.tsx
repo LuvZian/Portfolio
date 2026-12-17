@@ -63,7 +63,7 @@ export function ProjectPeriod({ period }: { period: Project["period"] }) {
   return formatProjectPeriod(period, useLocale());
 }
 
-export function ProjectMeta({ project, compact = false }: { project: Project; compact?: boolean }) {
+export function ProjectMeta({ project, compact = false }: { project: Pick<Project, "period" | "team" | "role">; compact?: boolean }) {
   const t = useT();
   return <dl className="project-meta">
     <div><dt>{t("기간")}</dt><dd><ProjectPeriod period={project.period} /></dd></div>

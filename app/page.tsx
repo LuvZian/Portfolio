@@ -2,7 +2,7 @@ import { CodeXml, Compass, Database, Layers3, PanelTop, Server, Terminal } from 
 import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { ExperienceGroups } from "@/components/experience-groups";
-import { PreviousProjectList } from "@/components/previous-projects";
+import { OtherProjectList } from "@/components/other-projects";
 import { AboutArtwork } from "@/components/workspace-art";
 import { HeroScene, Reveal } from "@/components/motion";
 import { ContactDirectory, SectionHeading, Showcase, Tags } from "@/components/presentation";
@@ -66,16 +66,16 @@ export default function Home() {
       <Labelled className="archive-section" id="archive" label="프로젝트">
         <div className="shell section">
           <Reveal className="section-top">
-            <SectionHeading title="대표 프로젝트" />
+            <SectionHeading title="주요 프로젝트" />
             <ActionLink href="/projects/" arrow="right"><Text value="전체 프로젝트" /></ActionLink>
           </Reveal>
           <div className="showcase-list">
             {projects.slice(0, 2).map((project, index) => <Reveal className="showcase-reveal" key={project.slug} delay={index * 0.06}><Showcase project={project} /></Reveal>)}
           </div>
-          <section className="previous-projects" aria-labelledby="previous-projects-heading">
+          <section className="other-projects" aria-labelledby="previous-projects-heading">
             <Reveal delay={0.06}>
-              <h3 id="previous-projects-heading" className="background-heading"><Text value="이전 프로젝트" /></h3>
-              <PreviousProjectList />
+              <h3 id="previous-projects-heading" className="background-heading"><Text value="기타 프로젝트" /></h3>
+              <OtherProjectList as="h4" />
             </Reveal>
           </section>
         </div>

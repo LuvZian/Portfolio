@@ -11,7 +11,7 @@ const ui = {
   "상단 고정": "Pinned", "인프라": "Infrastructure", "오늘 배운 것": "TIL",
 
   "홈": "Home", "소개": "About", "프로젝트": "Projects", "기술 스택": "Tech Stack",
-  "대표 프로젝트": "Featured Projects", "이전 프로젝트": "Previous Projects",
+  "주요 프로젝트": "Featured Projects", "기타 프로젝트": "Other Projects",
   "경험 및 성과": "Experience & Achievements", "인턴 및 실무 경험": "Experience", "교육 과정": "Training",
   "경험": "Experience", "인턴": "Internship", "교육": "Training",
   "개발 단계": "Development phases", "초기 서비스 개발": "Initial Development",
