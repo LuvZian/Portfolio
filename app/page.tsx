@@ -1,11 +1,12 @@
 import { CodeXml, Compass, Database, Layers3, PanelTop, Server, Terminal } from "lucide-react";
 import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
-import { Activity } from "@/components/activity";
+import { AwardsList, EducationList, ExperienceList } from "@/components/experience";
+import { PreviousProjectList } from "@/components/previous-projects";
 import { AboutArtwork } from "@/components/workspace-art";
 import { HeroScene, Reveal } from "@/components/motion";
-import { ContactDirectory, ProjectPeriod, SectionHeading, Showcase, Tags } from "@/components/presentation";
-import { about, journey, stack, strengths } from "@/lib/profile";
+import { ContactDirectory, SectionHeading, Showcase, Tags } from "@/components/presentation";
+import { about, stack, strengths } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { pageMetadata, site } from "@/lib/site";
 
@@ -49,18 +50,6 @@ export default function Home() {
         </div>
       </section>
 
-      <Labelled className="archive-section" id="archive" label="Project Archive">
-        <div className="shell section">
-          <Reveal className="section-top">
-            <SectionHeading title="Project Archive" />
-            <ActionLink href="/projects/" arrow="right"><Text value="전체 프로젝트" /></ActionLink>
-          </Reveal>
-          <div className="showcase-list">
-            {projects.slice(0, 2).map((project, index) => <Reveal className="showcase-reveal" key={project.slug} delay={index * 0.06}><Showcase project={project} /></Reveal>)}
-          </div>
-        </div>
-      </Labelled>
-
       <Labelled className="shell section" id="stack" label="Tech Stack">
         <Reveal><SectionHeading title="Tech Stack" /></Reveal>
         <div className="stack-panel">
@@ -74,27 +63,48 @@ export default function Home() {
         </div>
       </Labelled>
 
-      <Labelled className="section activity-section" id="activity" label="GitHub Activity">
-        <div className="shell">
-          <Reveal><SectionHeading title="GitHub Activity" /></Reveal>
-          <Reveal><Activity /></Reveal>
+      <Labelled className="archive-section" id="archive" label="프로젝트">
+        <div className="shell section">
+          <Reveal className="section-top">
+            <SectionHeading title="대표 프로젝트" />
+            <ActionLink href="/projects/" arrow="right"><Text value="전체 프로젝트" /></ActionLink>
+          </Reveal>
+          <div className="showcase-list">
+            {projects.slice(0, 2).map((project, index) => <Reveal className="showcase-reveal" key={project.slug} delay={index * 0.06}><Showcase project={project} /></Reveal>)}
+          </div>
+          <section className="previous-projects" aria-labelledby="previous-projects-heading">
+            <Reveal delay={0.06}>
+              <h3 id="previous-projects-heading" className="background-heading"><Text value="이전 프로젝트" /></h3>
+              <PreviousProjectList />
+            </Reveal>
+          </section>
         </div>
       </Labelled>
 
-      <Labelled className="shell section" id="journey" label="Journey">
-        <div className="journey-grid">
-          <Reveal><SectionHeading title="Journey" /></Reveal>
-          <Reveal>
-            <ol className="timeline">
-              {journey.map(({ date, title, text, slug }) => {
-                const project = projects.find(item => item.slug === slug);
-                return <li key={title}>
-                  <span className="timeline-date">{project ? <ProjectPeriod period={project.period} /> : date && <Text value={date} />}</span>
-                  <div><h3>{slug ? <ActionLink href={`/projects/${slug}/`} arrow="right"><Text value={title} /></ActionLink> : <Text value={title} />}</h3><p><Text value={text} /></p></div>
-                </li>;
-              })}
-            </ol>
-          </Reveal>
+      <Labelled className="shell section" id="experience" label="경험 및 성과">
+        <span id="journey" className="section-anchor" aria-hidden="true" />
+        <Reveal><SectionHeading title="경험 및 성과" /></Reveal>
+        <div className="background-grid">
+          <div className="background-primary">
+            <section aria-labelledby="experience-heading">
+              <Reveal>
+                <h3 id="experience-heading" className="background-heading"><Text value="경험" /></h3>
+                <ExperienceList />
+              </Reveal>
+            </section>
+            <section aria-labelledby="education-heading">
+              <Reveal delay={0.05}>
+                <h3 id="education-heading" className="background-heading"><Text value="학력" /></h3>
+                <EducationList />
+              </Reveal>
+            </section>
+          </div>
+          <section aria-labelledby="awards-heading">
+            <Reveal delay={0.1}>
+              <h3 id="awards-heading" className="background-heading"><Text value="수상" /></h3>
+              <AwardsList />
+            </Reveal>
+          </section>
         </div>
       </Labelled>
 

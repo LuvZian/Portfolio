@@ -1,8 +1,10 @@
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { FileText } from "lucide-react";
+import { AwardsList, EducationList, ExperienceList } from "@/components/experience";
+import { PreviousProjectList } from "@/components/previous-projects";
 import { ActionLink, GitHubLink } from "@/components/ui-links";
 import { ContactLinks, DeploymentStatus, ProjectMeta, ResumePrintButton, SectionHeading, Tags } from "@/components/presentation";
-import { about, education, stack } from "@/lib/profile";
+import { about, stack } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { contact, pageMetadata, site } from "@/lib/site";
 
@@ -39,9 +41,10 @@ export default function Resume() {
         <ul className="case-list">{project.contributions.map(text => <li key={text}><Text value={text} /></li>)}</ul>
       </article>)}
     </section>
-    <section className="resume-block"><h2><Text value="교육 이력" /></h2>
-      {education.map(({ date, title, text }) => <p key={title}><strong><Text value={title} /></strong> · <Text value={date} /> · <Text value={text} /></p>)}
-    </section>
+    <section className="resume-block"><h2><Text value="이전 프로젝트" /></h2><PreviousProjectList /></section>
+    <section className="resume-block"><h2><Text value="경험" /></h2><ExperienceList /></section>
+    <section className="resume-block"><h2><Text value="교육 이력" /></h2><EducationList /></section>
+    <section className="resume-block"><h2><Text value="수상" /></h2><AwardsList /></section>
     <section id="resume-contact" className="resume-block">
       <h2><Text value="연락" /></h2>
       <div className="resume-screen-links"><ContactLinks includeResume={false} /></div>

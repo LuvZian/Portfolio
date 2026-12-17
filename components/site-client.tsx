@@ -30,7 +30,7 @@ const commands: CommandItem[] = [
   { name: "Open PawMento", hint: "포멘토", href: "/projects/pawmento/" },
   { name: "Open DevMozip", hint: "데브모집", href: "/projects/devmozip/" },
   { name: "View Tech Stack", hint: "기술 스택", href: "/#stack" },
-  { name: "View Journey", hint: "교육 및 경험", href: "/#journey" },
+  { name: "View Experience & Achievements", hint: "경험 및 성과 보기", href: "/#experience" },
   { name: "Open GitHub", hint: "GitHub 프로필", href: site.github },
   { name: "View Resume", hint: "웹 이력서", href: "/resume/" },
   ...(contact.resumePdf ? [{ name: "Download Resume", hint: "PDF 파일", href: contact.resumePdf, download: true }] : []),

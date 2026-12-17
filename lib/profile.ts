@@ -15,18 +15,3 @@ export const stack = [
   { name: "Database & Infrastructure", items: ["PostgreSQL", "Docker", "Docker Compose"] },
   { name: "Design & Collaboration", items: ["Git", "GitHub", "Figma"] },
 ];
-
-export const education = [
-  { date: "2020.03–2025.02", title: "소프트웨어공학", text: "졸업" },
-  { date: "2026.07–12", title: "멋쟁이사자처럼 백엔드 부트캠프 26기", text: "Java · Spring 과정 수료" },
-];
-
-type JourneyItem = { title: string; text: string } &
-  ({ date: string; slug?: never } | { date?: never; slug: string });
-
-export const journey: JourneyItem[] = [
-  ...education,
-  { title: "DevMozip", text: "4인 팀 · 프로젝트 모집·협업 기능 개발", slug: "devmozip" },
-  { title: "PawMento", text: "5인 팀 · 팀 리더 · 진행 중", slug: "pawmento" },
-  { date: "현재", title: "Zian's Workspace", text: "개인 포트폴리오를 만들며 디자인과 프론트엔드 구현을 실험하고 있습니다." },
-];

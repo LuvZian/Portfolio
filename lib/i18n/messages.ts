@@ -11,6 +11,10 @@ const ui = {
   "상단 고정": "Pinned", "인프라": "Infrastructure", "오늘 배운 것": "TIL",
 
   "홈": "Home", "소개": "About", "프로젝트": "Projects", "기술 스택": "Tech Stack", "성장 과정": "Journey",
+  "대표 프로젝트": "Featured Projects", "이전 프로젝트": "Previous Projects",
+  "경험": "Experience", "경험 및 성과": "Experience & Achievements",
+  "경험 및 성과 보기": "View Experience & Achievements", "수상": "Awards",
+  "수상 프로젝트": "Awarded project", "프로젝트 진행 기간": "Project period",
   "연락처": "Contact", "개발일지": "Journal", "주 메뉴": "Main navigation", "모바일 메뉴": "Mobile navigation",
   "메뉴": "Menu", "언어 선택": "Language", "테마 전환": "Toggle theme", "하단 메뉴": "Footer navigation",
   "본문으로 건너뛰기": "Skip to content", "커맨드 팔레트 열기": "Open command palette",
