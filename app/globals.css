@@ -367,51 +367,30 @@ section[id], main[id] { scroll-margin-top: 24px; }
 .previous-project-copy > p { margin-bottom: 10px; color: var(--muted); line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
 .previous-project-heading strong { font: 600 clamp(1.23rem, 1.65vw, 1.5rem)/1.25 var(--font-serif); }
 .previous-project-heading > p + p { margin-top: 3px; }
-.journey-archive { margin-top: var(--section-content-gap); }
-.journey-year {
-  display: grid; grid-template-columns: clamp(156px, 16vw, 192px) minmax(0, 52rem);
-  gap: clamp(24px, 3vw, 40px); align-items: start;
-  padding-block: clamp(18px, 1.7vw, 24px);
+.experience-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+  gap: clamp(28px, 3.2vw, 44px) clamp(28px, 5vw, 68px);
+  margin-top: var(--section-content-gap);
 }
-.journey-year:first-child { padding-block-start: 0; }
-.journey-year:last-child { padding-block-end: 0; }
-.journey-year + .journey-year { border-top: 1px solid var(--border); }
-.journey-year-title {
-  color: color-mix(in srgb, var(--ink) 83%, var(--rule));
-  font: 580 clamp(2.5rem, 3.5vw, 3rem)/1.08 var(--font-serif); letter-spacing: -.04em; white-space: nowrap;
+.experience-group { min-width: 0; }
+.experience-group-heading {
+  display: flex; align-items: center; gap: 9px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
 }
-.journey-year-title[data-range] { font-size: clamp(2.15rem, 3.1vw, 2.65rem); }
-.journey-entries, .journey-related { margin: 0; padding: 0; list-style: none; min-width: 0; }
-.journey-entries { display: grid; gap: clamp(25px, 3vw, 32px); }
-.journey-archive .journey-date { margin-bottom: 6px; font-size: .81rem; overflow-wrap: anywhere; }
-.journey-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; }
-.journey-heading :is(h4, h5) { min-width: 0; line-height: 1.35; font-weight: 690; word-break: keep-all; overflow-wrap: anywhere; }
-.journey-heading h4 { font-size: clamp(1.15rem, 1.8vw, 1.35rem); }
-.journey-heading h5 { font-size: clamp(1rem, 1.4vw, 1.13rem); }
-.journey-heading .text-link { min-height: 28px; font: inherit; }
-.journey-type {
-  padding: 2px 7px; border: 1px solid var(--border); border-radius: var(--tag-radius);
-  color: var(--muted); font: 540 .68rem/1.35 var(--font-mono);
-}
-.journey-description, .journey-role, .journey-subtitle {
-  margin-top: 8px; color: var(--muted); max-width: 70ch; overflow-wrap: anywhere; word-break: keep-all;
-}
-.journey-role { font-size: .86rem; margin-top: 4px; }
-.journey-subtitle { color: var(--text); font-size: .92rem; }
-.journey-entries .background-responsibilities { max-width: 70ch; }
-.journey-related {
-  margin-top: 14px; padding: clamp(13px, 2.2vw, 20px); border-radius: var(--button-radius);
-  background: color-mix(in srgb, var(--surface) 27%, var(--background));
-}
-.journey-related > li + li { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
-.journey-award {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px;
-  margin-top: 12px; font-size: .88rem; color: var(--text); overflow-wrap: anywhere; word-break: keep-all;
-}
-.journey-award svg { flex: none; stroke-width: 1.65; color: var(--award-ink); }
-.journey-award-distinction { color: var(--award-ink); border-color: color-mix(in srgb, var(--award-ink) 38%, var(--border)); }
+.experience-group-heading svg { flex: none; color: var(--ink); stroke-width: 1.65; }
+.experience-group .background-list { margin-top: 13px; }
+.experience-group .background-list > li:first-child { border-top: 0; padding-top: 0; }
+.experience-group .background-title strong { font-size: 1.05rem; }
+.experience-group .background-date { font-size: .81rem; overflow-wrap: anywhere; }
+.experience-group .background-title + .background-date { margin-top: 4px; }
+.experience-group .award-title { display: block; }
+.experience-summary { margin-top: 8px; max-width: 65ch; color: var(--muted); font-size: .92rem; word-break: keep-all; overflow-wrap: anywhere; }
+.training-projects { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 5px; font-size: .86rem; }
+.training-projects > p { color: var(--muted); }
+.training-projects > ul { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding: 0; list-style: none; }
+.training-projects .text-link { min-height: 32px; gap: 4px; font: inherit; }
 @media (pointer: coarse), (max-width: 760px) {
-  .journey-heading .text-link { min-height: 44px; }
+  .training-projects .text-link { min-height: 44px; }
 }
 .background-list { margin: 9px 0 0; }
 .background-list > li { border-top: 1px solid var(--border); padding-top: 10px; }
@@ -640,8 +619,7 @@ section[id], main[id] { scroll-margin-top: 24px; }
   :root { --header-height: 62px; --page-gutter: 17px; --section-padding: clamp(24px, 4.5vw, 34px); }
   .hero-pictures { --hero-dark-source: var(--hero-dark-small); --hero-light-source: var(--hero-light-small); }
   .hero-sky i:nth-child(3) { display: none; }
-  .journey-year { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .journey-year-title, .journey-year-title[data-range] { font-size: clamp(1.95rem, 7vw, 2.35rem); }
+  .experience-grid { grid-template-columns: minmax(0, 1fr); }
   .footer-layout { grid-template-columns: 1.15fr minmax(85px, 1fr); gap: 9px; }
   .footer-image { width: min(100%, 190px); height: clamp(95px, 24vw, 133px); }
   .contact-layout { grid-template-columns: 1fr; }

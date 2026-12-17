@@ -5,6 +5,7 @@ export const experience: {
   role: string;
   period: { start: string; end?: string };
   responsibilities: string[];
+  summary?: string;
 }[] = [
   {
     id: "data-labeling-intern",
@@ -12,6 +13,7 @@ export const experience: {
     company: "이투온",
     role: "데이터 라벨링 인턴",
     period: { start: "2023-12-27", end: "2024-02-23" },
+    summary: "이상행동·도난 탐지와 산업현장 사고 예방에 쓰이는 AI 이미지에 라벨을 지정하고 안전장비 미착용 여부를 분류했습니다. 실무 멘토링을 통해 C언어 기반 게임 개발을 경험했습니다.",
     responsibilities: [
       "이상행동·도난 탐지와 산업현장 안전사고 예방을 위한 AI 이미지 데이터를 라벨링하고, 안전장비 미착용 여부를 분류했습니다.",
       "실무 멘토링을 통해 C언어 기반 게임 개발을 경험했습니다.",
