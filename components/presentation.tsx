@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
-import { CatMascot } from "@/components/workspace-art";
 import { EmailCopy } from "@/components/email-copy";
 import { contact, site } from "@/lib/site";
 
@@ -94,15 +93,32 @@ export function ContactLinks({ includeResume = true }: { includeResume?: boolean
   </div>;
 }
 
-export function ContactCard() {
+export function ContactDirectory() {
   const t = useT();
-  return <div className="contact-card">
-    <CatMascot />
-    <div>
-      <p className="contact-name">{t("김선아")} / LuvZian</p>
-      <p className="contact-role" lang="en">Full-Stack Developer</p>
-      <p>{t("프로젝트와 협업에 관한 이야기를 환영합니다.")}</p>
-      <ContactLinks />
-    </div>
-  </div>;
+
+  function rowLabel(title: string, detail?: string) {
+    return <span className="contact-row-label">
+      <span>{t(title)}</span>
+      {detail && <small>{detail}</small>}
+    </span>;
+  }
+
+  return <nav aria-label={t("연락 및 링크")}>
+    <ul className="contact-directory">
+      <li><GitHubLink href={site.github} className="contact-row">{rowLabel("GitHub", "@LuvZian")}</GitHubLink></li>
+      <li><ActionLink href="/resume/" arrow="right" className="contact-row" icon={<FileText size={19} aria-hidden="true" />}>
+        {rowLabel("웹 이력서", t("경력 및 기술 · 인쇄 가능"))}
+      </ActionLink></li>
+      {contact.email && <li>
+        <ActionLink href={`mailto:${contact.email}`} arrow="right" className="contact-row" icon={<Mail size={19} aria-hidden="true" />}>
+          {rowLabel("이메일", contact.email)}
+        </ActionLink>
+        <EmailCopy address={contact.email} />
+      </li>}
+      {contact.resumePdf && <li><ActionLink href={contact.resumePdf} download arrow="down" className="contact-row"
+        icon={<FileText size={19} aria-hidden="true" />}>{rowLabel("이력서 PDF")}</ActionLink></li>}
+      {contact.portfolioPdf && <li><ActionLink href={contact.portfolioPdf} arrow="right" className="contact-row"
+        icon={<FileText size={19} aria-hidden="true" />}>{rowLabel("포트폴리오 PDF")}</ActionLink></li>}
+    </ul>
+  </nav>;
 }

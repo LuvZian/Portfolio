@@ -4,7 +4,7 @@ import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { Activity } from "@/components/activity";
 import { AboutArtwork } from "@/components/workspace-art";
 import { HeroScene, Reveal } from "@/components/motion";
-import { ContactCard, SectionHeading, Showcase, Tags } from "@/components/presentation";
+import { ContactDirectory, SectionHeading, Showcase, Tags } from "@/components/presentation";
 import { about, journey, stack, strengths } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { pageMetadata, site } from "@/lib/site";
@@ -97,8 +97,13 @@ export default function Home() {
 
       <Labelled className="contact-section" id="contact" label="Contact">
         <div className="shell section contact-layout">
-          <Reveal><SectionHeading title="연락처" /></Reveal>
-          <Reveal><ContactCard /></Reveal>
+          <Reveal className="contact-intro">
+            <SectionHeading title="연락처" />
+            <p className="contact-lead"><Text value="함께 만들어 나가고 싶습니다." /></p>
+            <p className="contact-message"><Text value="프로젝트와 새로운 협업에 관한 이야기를 환영합니다." /></p>
+            <p className="contact-identity"><strong><Text value="김선아" /></strong><span><Text value="풀스택 개발자" /></span></p>
+          </Reveal>
+          <Reveal><ContactDirectory /></Reveal>
         </div>
       </Labelled>
     </main>
