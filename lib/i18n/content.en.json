@@ -1,8 +1,11 @@
 {
+  "SW 인재양성 과정": "SW Talent Development Program",
+  "PawMento 1차 개발": "PawMento – Initial Development",
+  "PawMento 서비스 고도화": "PawMento – Continued Development",
+  "부트캠프 교육 과정 종료 이후에도 서비스의 완성도를 높이기 위한 후속 개발을 지속하고 있습니다.": "Development continues after the bootcamp to refine the service.",
   "핫스팟": "",
   "SW 인재양성 프로젝트": "SW Talent Development Project",
   "사용자 위치와 관심사를 기반으로 맞춤형 핫플레이스를 추천하고, 장소 정보와 방문 리뷰를 제공하는 웹 서비스.": "A web service that recommends local spots based on a user’s location and interests, with place details and visitor reviews.",
-  "위치와 관심사를 바탕으로 장소를 추천하는 웹 서비스": "A web service that recommends places by location and interests.",
   "데이터 라벨링 인턴": "Data Labeling Intern",
   "이상행동 탐지와 산업현장 안전사고 예방을 위한 AI 학습 데이터에 라벨을 지정했습니다.": "Labeled AI training data for abnormal behavior detection and workplace accident prevention.",
   "도난 탐지와 안전장비 미착용 판별에 사용할 이미지 데이터를 분류했습니다.": "Classified images for theft detection and for identifying when safety equipment was not worn.",

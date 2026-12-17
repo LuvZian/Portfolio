@@ -6,6 +6,18 @@ export interface ArchiveImage {
   caption: string;
 }
 
+export type DevelopmentStatus = "initial-complete" | "ongoing";
+
+export interface ProjectPhase {
+  id: string;
+  title: string;
+  journeyTitle: string;
+  period: { start: string; end?: string };
+  status: DevelopmentStatus;
+  trainingId?: string;
+  description?: string;
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -13,6 +25,8 @@ export interface Project {
   field: string;
   summary: string;
   period: { start: string; end?: string };
+  trainingId?: string;
+  phases?: readonly ProjectPhase[];
   team: string;
   role: string;
   journey?: { summary: string; role: string };
@@ -38,6 +52,25 @@ const organization = "https://github.com/likelion-backendschool-9th";
 const image = (name: string, width: number, height: number, caption: string, alt: string): ArchiveImage =>
   ({ src: `/images/projects/${name.split("-")[0]}/${name}.webp`, width, height, caption, alt });
 
+const pawmentoPhases: readonly [ProjectPhase, ...ProjectPhase[]] = [
+  {
+    id: "initial-development",
+    title: "초기 서비스 개발",
+    journeyTitle: "PawMento 1차 개발",
+    period: { start: "2026-11-12", end: "2026-12-10" },
+    status: "initial-complete",
+    trainingId: "likelion-cohort-26",
+  },
+  {
+    id: "continued-development",
+    title: "서비스 고도화",
+    journeyTitle: "PawMento 서비스 고도화",
+    period: { start: "2026-12-11" },
+    status: "ongoing",
+    description: "부트캠프 교육 과정 종료 이후에도 서비스의 완성도를 높이기 위한 후속 개발을 지속하고 있습니다.",
+  },
+];
+
 export const projects: Project[] = [
   {
     slug: "pawmento",
@@ -45,7 +78,8 @@ export const projects: Project[] = [
     korean: "포멘토",
     field: "Pet care · Digital memories",
     summary: "반려동물의 생애 전반을 기록하고 소중한 추억을 보존하는 AI 기반 반려동물 기록·추모 플랫폼",
-    period: { start: "2026-11-12" },
+    period: { start: pawmentoPhases[0].period.start, end: pawmentoPhases.at(-1)?.period.end },
+    phases: pawmentoPhases,
     team: "5인 팀",
     role: "팀 리더 · 서비스 기획 · UI/UX · 풀스택 개발",
     journey: {
@@ -98,6 +132,7 @@ export const projects: Project[] = [
     field: "Collaboration · Developer network",
     summary: "AI 맞춤형 개발자 매칭과 프로젝트 모집, 개발자 SNS를 결합한 통합 협업 플랫폼",
     period: { start: "2026-10-29", end: "2026-11-11" },
+    trainingId: "likelion-cohort-26",
     team: "4인 팀",
     role: "초기 기획 · UI/UX · 풀스택 개발",
     journey: {

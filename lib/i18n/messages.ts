@@ -13,6 +13,8 @@ const ui = {
   "홈": "Home", "소개": "About", "프로젝트": "Projects", "기술 스택": "Tech Stack", "성장 과정": "Journey",
   "대표 프로젝트": "Featured Projects", "이전 프로젝트": "Previous Projects",
   "경험": "Experience", "인턴": "Internship", "교육": "Training",
+  "개발 단계": "Development phases", "초기 서비스 개발": "Initial Development",
+  "서비스 고도화": "Continued Development", "1차 개발 완료": "Initial development complete",
   "수상": "Award", "수상 이력": "Awards", "진행 중": "In progress", "수료": "Completed",
   "수상 프로젝트": "Awarded project", "프로젝트 진행 기간": "Project period",
   "연락처": "Contact", "개발일지": "Journal", "주 메뉴": "Main navigation", "모바일 메뉴": "Mobile navigation",

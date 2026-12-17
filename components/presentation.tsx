@@ -4,7 +4,7 @@ import { useLocale, useT } from "@/components/locale";
 import { FileText, Globe, Mail, Printer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Project } from "@/content/projects";
+import type { DevelopmentStatus, Project } from "@/content/projects";
 import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { EmailCopy } from "@/components/email-copy";
 import { formatProjectPeriod } from "@/lib/i18n/public-date";
@@ -36,10 +36,25 @@ export function ProjectActions({ project }: { project: Project }) {
   </div>;
 }
 
-export function DeploymentStatus({ project }: { project: Project }) {
+function DeploymentStatus({ project }: { project: Project }) {
   const t = useT();
   return <span className="deployment-status" data-deployment={project.deployment}>
     {t(project.deployment === "development" ? "개발 서버 운영 중" : "배포 종료")}
+  </span>;
+}
+
+export function DevelopmentBadge({ status }: { status: DevelopmentStatus }) {
+  const t = useT();
+  return <span className="development-status" data-development={status}>
+    {t(status === "initial-complete" ? "1차 개발 완료" : "진행 중")}
+  </span>;
+}
+
+export function ProjectStatuses({ project }: { project: Project }) {
+  const development = project.phases?.at(-1)?.status;
+  return <span className="project-statuses">
+    {development && <DevelopmentBadge status={development} />}
+    <DeploymentStatus project={project} />
   </span>;
 }
 
@@ -68,7 +83,7 @@ export function Showcase({ project, as: Heading = "h3" }: { project: Project; as
         sizes="(max-width: 700px) 100vw, (max-width: 1250px) 48vw, 540px" />
     </Link>
     <div className="showcase-copy">
-      <div className="project-title"><Heading id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</Heading><DeploymentStatus project={project} /></div>
+      <div className="project-title"><Heading id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</Heading><ProjectStatuses project={project} /></div>
       <p>{t(project.summary)}</p>
       <ProjectMeta project={project} compact />
       <Tags items={project.stack} />

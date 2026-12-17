@@ -3,8 +3,9 @@ import { ActionLink, ExternalLink } from "@/components/ui-links";
 import { notFound } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
-import { DeploymentStatus, ProjectActions, ProjectMeta, Tags } from "@/components/presentation";
+import { ProjectActions, ProjectMeta, ProjectStatuses, Tags } from "@/components/presentation";
 import { Viewer } from "@/components/viewer";
+import { ProjectPhases } from "@/components/project-phases";
 import { caseStudies } from "@/content/projects/case-studies";
 import { JournalTitle } from "@/components/journal/list";
 import { journalEntries } from "@/lib/content/journal";
@@ -14,6 +15,7 @@ import { pageMetadata } from "@/lib/site";
 
 const sections = [
   { id: "overview", title: "Overview" },
+  { id: "development-phases", title: "개발 단계" },
   { id: "background", title: "Background & Problem" },
   { id: "research", title: "User Research" },
   { id: "contribution", title: "My Contribution" },
@@ -52,9 +54,12 @@ export default async function ProjectDetail({ params }: Props) {
   const study = caseStudies[slug];
   const related = journalEntries().filter(note => note.relatedProjects.includes(slug));
   const navigation = sections
-    .filter(section => (section.id !== "research" || study.survey || study.benchmarks) && (section.id !== "related-notes" || related.length > 0))
+    .filter(section => (section.id !== "research" || study.survey || study.benchmarks) &&
+      (section.id !== "related-notes" || related.length > 0) &&
+      (section.id !== "development-phases" || project.phases?.length))
     .map(section => section.id === "research" && study.benchmarks ? { ...section, title: "Benchmarking" } : section);
   const subsections: Record<string, SectionHeadingLink[]> = {
+    "development-phases": project.phases?.map(phase => ({ id: phase.id, title: phase.title, level: 3 })) ?? [],
     contribution: study.contribution.map((item, index) => ({ id: `contribution-${index + 1}`, title: item.title, level: 3 })),
     architecture: [{ id: "architecture-decisions", title: "기술 선택과 설계", level: 3 }],
     troubleshooting: study.cases.map((item, index) => ({ id: `troubleshooting-${index + 1}`, title: item.title, level: 3 })),
@@ -72,7 +77,7 @@ export default async function ProjectDetail({ params }: Props) {
     <DetailLayout headings={headings} index={{ href: "/projects/", label: "프로젝트 아카이브" }}>
       <header className="detail-header case-header">
         <p className="eyebrow ornament"><Text value="케이스 스터디" /> · <Text value={project.field} /></p>
-        <div className="project-title"><h1 className="display-title">{project.name}</h1><DeploymentStatus project={project} /></div>
+        <div className="project-title"><h1 className="display-title">{project.name}</h1><ProjectStatuses project={project} /></div>
         <p className="case-summary"><Text value={project.summary} /></p>
         <ProjectMeta project={project} />
         <Tags items={project.stack} />
@@ -87,6 +92,7 @@ export default async function ProjectDetail({ params }: Props) {
       <Viewer images={[project.cover]} featured />
       <div className="case-content">
         {block("overview", <p><Text value={study.overview} /></p>)}
+        {project.phases?.length ? block("development-phases", <ProjectPhases phases={project.phases} anchored />) : null}
         {block("background", <p><Text value={project.problem} /></p>)}
         {study.survey && block("research", <>
           <p><Text value="2026.11.20–25 · 전체 참여 33명. 현재 보호자 문항은 21명, 알림 경험자 문항은 10명이 응답했습니다. 소규모 편의표본으로, 모집단 전체의 특성을 추정하는 데 사용하지 않았습니다." /></p>
