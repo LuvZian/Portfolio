@@ -102,6 +102,8 @@ const ui = {
 const ko: Record<string, string> = {
   ...Object.fromEntries(Object.entries(ui).map(([key, value]) => [value, key])),
   Project: "프로젝트",
+  DevMozip: "DevMozip",
+  PawMento: "PawMento",
 };
 const en: Record<string, string> = { ...content, ...ui };
 
