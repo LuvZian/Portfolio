@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next";
 import { Header, Providers } from "@/components/site-client";
 import { DocumentLocale, Text } from "@/components/locale";
@@ -10,6 +11,8 @@ import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
+
+const analyticsToken = process.env.NEXT_PUBLIC_CLOUDFLARE_BEACON;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -31,6 +34,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="site-content">{children}</div>
           <Footer />
         </Providers>
+        {analyticsToken && /^[a-f0-9]{32}$/i.test(analyticsToken) && (
+          <Script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: analyticsToken })} strategy="afterInteractive" />
+        )}
       </body>
     </html>
   );

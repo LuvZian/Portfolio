@@ -53,6 +53,11 @@ export function repoClient(token, repository, branch) {
       return new Set(tree.tree.filter(item => item.type === "blob").map(item => item.path));
     },
     read,
+    async history(path) {
+      const query = new URLSearchParams({ path, sha: branch, per_page: "30" });
+      const commits = await github(token, `/repos/${repository}/commits?${query}`);
+      return commits.map(item => ({ sha: item.sha, date: item.commit.committer.date, message: item.commit.message.split("\n")[0] }));
+    },
     async json(path, ref, missing = false) {
       const bytes = await read(path, ref, missing);
       return bytes ? JSON.parse(new TextDecoder().decode(bytes)) : null;

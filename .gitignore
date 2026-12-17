@@ -17,3 +17,4 @@ DevMozip_Portfolio_final*.pdf
 .dev.vars*
 !.dev.vars.example
 studio/assets/fonts/
+studio/assets/vendor/

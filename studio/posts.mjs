@@ -1,7 +1,9 @@
 import defaultCategories from "../content/journal/categories.json" with { type: "json" };
 import { PUBLIC_BRANCH, PUBLIC_REPO, SITE, deployment, repoClient } from "./github.mjs";
+import { activeCategories, defaultCategory, defaultLabel, libraryPath, projectMetadata, updateLibrary } from "./library.mjs";
 import { Problem } from "./security.mjs";
 import { availableSlug, hasContent, reservedSlugs, slugBase, slugPattern } from "./assets/editor-model.mjs";
+import { markdownFile } from "./assets/workspace-data.mjs";
 import { mediaName, publicMarkdown, validateWebp } from "./markdown.mjs";
 
 const indexPath = "journal/index.json";
@@ -89,9 +91,12 @@ export function journalStore(token, env) {
 
   async function snapshot() {
     const head = await draft.head();
-    const [index, edits] = await Promise.all([draft.json(indexPath, head, true), draft.json(categoryPath, head, true)]);
-    const categories = { ...defaultCategories, ...edits };
-    return { head, entries: index ?? {}, categories, edits: edits ?? {} };
+    const [index, categoryEdits, libraryEdits] = await Promise.all([
+      draft.json(indexPath, head, true), draft.json(categoryPath, head, true), draft.json(libraryPath, head, true),
+    ]);
+    const library = libraryEdits ?? {};
+    const edits = categoryEdits ?? {};
+    return { head, entries: index ?? {}, categories: activeCategories(defaultCategories, edits, library), edits, library };
   }
 
   async function requireUnlocked(id, ref) {
@@ -126,10 +131,10 @@ export function journalStore(token, env) {
     }
   }
 
-  async function saveRecord({ head, entries }, post, action) {
+  async function saveRecord({ head, entries }, post, action, extra = {}) {
     entries[post.id] = summary(post);
     await draft.commit(head, `journal: ${action} ${post.id}`,
-      { [indexPath]: serialize(entries), [docPath(post.id)]: serialize(post) });
+      { ...extra, [indexPath]: serialize(entries), [docPath(post.id)]: serialize(post) });
     return post;
   }
 
@@ -152,7 +157,95 @@ export function journalStore(token, env) {
     return { marker };
   }
 
+  async function version(id, sha) {
+    const records = await draft.history(docPath(id));
+    if (!records.some(record => record.sha === sha)) throw new Problem(404, "missing");
+    const entry = await draft.json(docPath(id), sha, true);
+    if (!entry || entry.id !== id) throw new Problem(404, "missing");
+    return entry;
+  }
+
+  async function slugAvailability(id) {
+    const [state, remote] = await Promise.all([snapshot(), publicState(id)]);
+    const taken = new Set(Object.values(state.entries).filter(item => item.id !== id).map(item => item.slug));
+    for (const path of remote.tree) {
+      const parts = path.match(articlePath);
+      if (parts && !remote.owned(path)) taken.add(parts[2]);
+    }
+    return taken;
+  }
+
   return {
+    async library() { return (await snapshot()).library; },
+    async editLibrary(input) {
+      const state = await snapshot();
+      const next = updateLibrary(input, state.library, state.categories, Object.values(state.entries));
+      await draft.commit(state.head, "journal: update library", { [libraryPath]: serialize(next) });
+      return next;
+    },
+    async export(id, scope) {
+      if (scope === "public") {
+        const state = await publicState(id);
+        if (!state.record) throw new Problem(404, "missing");
+        const files = [];
+        for (const path of [...state.tree].filter(state.owned)) {
+          if (path.startsWith(publicImages(id))) {
+            const name = path.slice(publicImages(id).length);
+            if (mediaName.test(name)) files.push({ path: "images/" + name, href: `/studio/api/images/${id}/${name}?scope=public` });
+          } else if (articlePath.test(path)) {
+            const content = new TextDecoder().decode(await published.read(path, state.head));
+            files.push({ path: path.split("/").at(-1), text: content.replaceAll(`/images/journal/${id}/`, "images/") });
+          }
+        }
+        return { slug: state.record.slug, files };
+      }
+      if (scope !== "private") throw problem("invalid");
+      const state = await snapshot();
+      const post = await draft.json(docPath(id), state.head, true);
+      if (!post) throw new Problem(404, "missing");
+      const tree = await draft.tree(state.head);
+      const name = post.slug || "draft";
+      const files = [{ path: name + ".md", text: markdownFile(post, post.body, "images/") }];
+      if (post.translation) {
+        const language = post.language === "ko" ? "en" : "ko";
+        files.push({ path: `${name}.${language}.md`, text: markdownFile({ ...post, ...post.translation, language }, post.translation.body, "images/") });
+      }
+      for (const path of tree) if (path.startsWith(imageRoot(id))) {
+        const media = path.slice(imageRoot(id).length);
+        if (mediaName.test(media)) files.push({ path: "images/" + media, href: `/studio/api/images/${id}/${media}` });
+      }
+      return { slug: name, files };
+    },
+    async history(id) { return draft.history(docPath(id)); },
+    version,
+    async restoreVersion(id, sha, revision) {
+      const [state, previous] = await Promise.all([snapshot(), version(id, sha)]);
+      const current = await draft.json(docPath(id), state.head, true);
+      if (!current || current.deletedAt) throw new Problem(404, "missing");
+      requireRevision(current, revision);
+      await requireUnlocked(id, state.head);
+      const restored = normalize({ ...projectMetadata(previous, state.library), slug: current.slug, status: "draft" }, current, state.categories);
+      const savedImages = await draft.tree(state.head);
+      const names = new Set([restored.coverImage, ...[restored.body, restored.translation?.body ?? ""].flatMap(body =>
+        [...body.matchAll(/studio-image:([a-f0-9]{24}\.webp)/g)].map(match => match[1]))].filter(Boolean));
+      const extra = {};
+      for (const name of names) {
+        const path = imageRoot(id) + name;
+        if (savedImages.has(path)) continue;
+        const bytes = await draft.read(path, sha, true);
+        if (!bytes) throw problem("image-reference");
+        validateWebp(bytes);
+        extra[path] = bytes;
+      }
+      if (Object.keys(extra).length + [...savedImages].filter(path => path.startsWith(imageRoot(id))).length > 6 ||
+          Object.values(extra).reduce((size, bytes) => size + bytes.length, 0) > 3900000) throw problem("image-limit");
+      return saveRecord(state, restored, "restore revision", extra);
+    },
+    async checkSlug(id, slug, automatic) {
+      if (!slug || slug.length > 90 || !slugPattern.test(slug) || reservedSlugs.has(slug)) throw problem("slug");
+      const taken = await slugAvailability(id);
+      return { slug: automatic ? availableSlug(slug.slice(0, 75).replace(/-$/, ""), taken) : slug, available: automatic || !taken.has(slug) };
+    },
     async categories() {
       return (await snapshot()).categories;
     },
@@ -163,7 +256,8 @@ export function journalStore(token, env) {
       const en = field(input.en, 60).trim();
       if (!ko || !en || typeof create !== "boolean") throw problem("category-labels");
       const state = await snapshot();
-      if (Object.hasOwn(state.categories, key) === create) throw problem(create ? "category-taken" : "missing");
+      if (create && (Object.hasOwn(state.categories, key) || Object.hasOwn(state.library.archived ?? {}, key))) throw problem("category-taken");
+      if (!create && !Object.hasOwn(state.categories, key)) throw problem("missing");
       const edits = { ...state.edits, [key]: { ko, en } };
       await draft.commit(state.head, `journal: update category ${key}`, { [categoryPath]: serialize(edits) });
       return { key, label: edits[key] };
@@ -171,16 +265,16 @@ export function journalStore(token, env) {
     async list() {
       const [data, publicHead] = await Promise.all([snapshot(), published.head()]);
       const tree = await published.tree(publicHead);
-      return Object.values(data.entries).map(item => ({ ...item, public: tree.has(markerPath(item.id)) }))
+      return Object.values(data.entries).map(item => ({ ...projectMetadata(item, data.library), public: tree.has(markerPath(item.id)) }))
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
     async get(id) {
-      const [{ head }, publicHead] = await Promise.all([snapshot(), published.head()]);
+      const [{ head, library }, publicHead] = await Promise.all([snapshot(), published.head()]);
       const [post, tree, record] = await Promise.all([
         draft.json(docPath(id), head, true), draft.tree(head), published.json(markerPath(id), publicHead, true),
       ]);
       if (!post) throw new Problem(404, "missing");
-      return { post, public: record, images: [...tree].filter(path => path.startsWith(imageRoot(id)))
+      return { post: projectMetadata(post, library), public: record, images: [...tree].filter(path => path.startsWith(imageRoot(id)))
         .map(path => path.slice(imageRoot(id).length)).filter(name => mediaName.test(name)) };
     },
     async save(input) {
@@ -190,7 +284,8 @@ export function journalStore(token, env) {
       requireRevision(current, input.revision);
       await requireUnlocked(id, state.head);
       if (current?.deletedAt) throw problem("trashed");
-      const post = normalize(input, current, state.categories);
+      const incoming = normalize(input, current, { ...state.categories, ...Object.fromEntries(Object.keys(state.library.archived ?? {}).map(key => [key, true])) });
+      const post = projectMetadata(incoming, state.library);
       if (input.slugAutomatic !== undefined && typeof input.slugAutomatic !== "boolean") throw problem("slug");
       if (input.slugAutomatic || !current || current.slug !== post.slug) {
         const publicStateForPost = await publicState(id);
@@ -202,6 +297,12 @@ export function journalStore(token, env) {
         if (input.slugAutomatic && post.title) {
           post.slug = availableSlug(slugBase(post.title, `post-${id.slice(0, 8)}`), taken);
         } else if (post.slug && taken.has(post.slug)) throw problem("slug-taken");
+      }
+      if (current) {
+        const existing = await draft.json(docPath(id), state.head);
+        const comparable = ({ title, body, summary, slug, category, tags, language, status, pinned, coverImage, translation }) =>
+          ({ title, body, summary, slug, category, tags, language, status, pinned, coverImage, translation });
+        if (JSON.stringify(comparable(post)) === JSON.stringify(comparable(existing))) return existing;
       }
       return saveRecord(state, post, "save");
     },
@@ -226,18 +327,22 @@ export function journalStore(token, env) {
         return { post: saved };
       });
     },
-    async upload(id, bytes) {
+    async upload(id, bytes, replace = null) {
       validateWebp(bytes);
       const state = await snapshot();
       const current = state.entries[id];
       if (!current || current.deletedAt) throw problem("save-first");
       await requireUnlocked(id, state.head);
       const tree = await draft.tree(state.head);
-      if ([...tree].filter(path => path.startsWith(imageRoot(id))).length >= 6) throw problem("image-limit");
+      if (replace && (!mediaName.test(replace) || !tree.has(imageRoot(id) + replace))) throw problem("image-reference");
       const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
       const name = `${[...digest.slice(0, 12)].map(value => value.toString(16).padStart(2, "0")).join("")}.webp`;
       const path = imageRoot(id) + name;
-      if (!tree.has(path)) await draft.commit(state.head, `journal: add image ${id}`, { [path]: bytes });
+      if (!tree.has(path)) {
+        const imageCount = [...tree].filter(path => path.startsWith(imageRoot(id))).length;
+        if (imageCount >= (replace ? 7 : 6)) throw problem("image-limit");
+        await draft.commit(state.head, `journal: add image ${id}`, { [path]: bytes });
+      }
       return { name };
     },
     async removeImage(id, name, revision) {
@@ -252,7 +357,16 @@ export function journalStore(token, env) {
       if (tree.has(path)) await draft.commit(head, `journal: remove image ${id}`, {}, [path]);
       return { name };
     },
-    async image(id, name) {
+    async image(id, name, scope, revision) {
+      if (revision) {
+        await version(id, revision);
+        return draft.read(imageRoot(id) + name, revision);
+      }
+      if (scope === "public") {
+        const state = await publicState(id);
+        if (!state.record || !state.tree.has(publicImages(id) + name)) throw new Problem(404, "missing");
+        return published.read(publicImages(id) + name, state.head);
+      }
       return draft.read(imageRoot(id) + name, await draft.head());
     },
     async removePublic(id, revision) {
@@ -262,8 +376,9 @@ export function journalStore(token, env) {
       });
     },
     async publish(id, revision) {
-      return publicOperation(id, revision, async ({ head: draftHead, edits }) => {
-        const post = await draft.json(docPath(id), draftHead, true);
+      return publicOperation(id, revision, async ({ head: draftHead, edits, library }) => {
+        const saved = await draft.json(docPath(id), draftHead, true);
+        const post = saved && projectMetadata(saved, library);
         if (!post || post.deletedAt) throw problem("save-first");
         requireRevision(post, revision);
         if (!post.slug || !post.title || !post.summary || !post.body.trim() ||
@@ -297,8 +412,8 @@ export function journalStore(token, env) {
         if (Object.values(files).reduce((size, value) => size + (typeof value === "string" ? encoder.encode(value).length : value.length), 0) > 4400000) {
           throw problem("image-limit");
         }
-        if (Object.hasOwn(edits, post.category)) {
-          files[`${contentRoot}/${post.category}/category.json`] = serialize(edits[post.category]);
+        if (Object.hasOwn(edits, post.category) || post.category === defaultCategory) {
+          files[`${contentRoot}/${post.category}/category.json`] = serialize(edits[post.category] ?? defaultLabel);
         }
         const updatedAt = new Date().toISOString();
         files[state.marker] = serialize({ id, slug: post.slug, category: post.category, publishedAt, requestedAt: updatedAt, revision });

@@ -1,3 +1,5 @@
+import { visitorAnalytics } from "./analytics.mjs";
+import { importMarkdown } from "./transfer.mjs";
 import { PUBLIC_REPO, github, verifyAccess } from "./github.mjs";
 import { mediaName, previewMarkdown } from "./markdown.mjs";
 import { journalStore, validId } from "./posts.mjs";
@@ -125,6 +127,18 @@ async function apiRequest(request, env, url) {
       await verifyAccess(session.token, env);
       return json(method === "GET" ? await store.categories() : await store.category(await jsonBody(request, 2048)));
     }
+    if (path[0] === "library" && (method === "GET" || method === "PUT")) {
+      await verifyAccess(session.token, env);
+      return json(method === "GET" ? await store.library() : await store.editLibrary(await jsonBody(request, 60000)));
+    }
+    if (path[0] === "analytics" && method === "GET") {
+      await verifyAccess(session.token, env);
+      return json(await visitorAnalytics(env, Number(url.searchParams.get("days") ?? 30)));
+    }
+    if (path[0] === "import" && method === "POST") {
+      await verifyAccess(session.token, env);
+      return json(importMarkdown((await jsonBody(request, 380000)).source));
+    }
     if (path[0] === "deployment" && method === "GET") {
       const id = url.searchParams.get("id");
       return json(await store.status(id && validId(id)));
@@ -135,6 +149,27 @@ async function apiRequest(request, env, url) {
     if (path.length === 2 && method === "GET") {
       await verifyAccess(session.token, env);
       return json(await store.get(id));
+    }
+    if (path.length === 3 && path[2] === "export" && method === "GET") {
+      await verifyAccess(session.token, env);
+      return json(await store.export(id, url.searchParams.get("scope")));
+    }
+    if (path.length === 3 && path[2] === "slug" && method === "GET") {
+      await verifyAccess(session.token, env);
+      return json(await store.checkSlug(id, url.searchParams.get("value") ?? "", url.searchParams.get("auto") === "1"));
+    }
+    if (path[2] === "history" && (method === "GET" || method === "POST")) {
+      await verifyAccess(session.token, env);
+      if (path.length === 3 && method === "GET") return json(await store.history(id));
+      if (path.length === 4 && /^[a-f0-9]{40}$/.test(path[3])) {
+        if (method === "GET") {
+          const prior = await store.version(id, path[3]);
+          return json({ ...prior, rendered: previewMarkdown(prior.body, id, path[3]) });
+        }
+        const { revision, confirm } = await jsonBody(request, 2048);
+        if (confirm !== true) throw new Problem(422, "confirmation");
+        return json(await store.restoreVersion(id, path[3], revision));
+      }
     }
     if (path.length === 3 && path[2] === "preview" && method === "POST") {
       const { markdown } = await jsonBody(request, 165000);
@@ -159,12 +194,14 @@ async function apiRequest(request, env, url) {
     if (path.length === 2 && method === "POST") {
       await verifyAccess(session.token, env);
       if (request.headers.get("Content-Type") !== "image/webp") throw new Problem(415, "image-type");
-      return json(await store.upload(id, await boundedBody(request, 650000)), 201);
+      return json(await store.upload(id, await boundedBody(request, 650000), url.searchParams.get("replace")), 201);
     }
     if (path.length === 3 && mediaName.test(path[2])) {
       if (method === "GET") {
         await verifyAccess(session.token, env);
-        return new Response(await store.image(id, path[2]), { headers: { "Content-Type": "image/webp" } });
+        const revision = url.searchParams.get("revision");
+        if (revision && !/^[a-f0-9]{40}$/.test(revision)) throw new Problem(422, "invalid");
+        return new Response(await store.image(id, path[2], url.searchParams.get("scope"), revision), { headers: { "Content-Type": "image/webp" } });
       }
       if (method === "DELETE") {
         await verifyAccess(session.token, env);
@@ -186,7 +223,7 @@ async function handle(request, env) {
     if (url.pathname === studio) return env.ASSETS.fetch(new URL("/index.html", url));
     if (url.pathname.startsWith(`${studio}assets/`)) {
       const asset = url.pathname.slice(`${studio}assets/`.length);
-      if (["studio.css", "studio.mjs", "editor-model.mjs", "icons.mjs", "messages.mjs", "cat.webp", "fonts/pretendard.woff2", "fonts/fraunces.woff2"].includes(asset)) return env.ASSETS.fetch(new URL(`/${asset}`, url));
+      if (["studio.css", "studio.mjs", "editor-model.mjs", "icons.mjs", "messages.mjs", "workspace-tools.mjs", "templates.mjs", "workspace-data.mjs", "vendor/fflate.mjs", "cat.webp", "fonts/pretendard.woff2", "fonts/fraunces.woff2"].includes(asset)) return env.ASSETS.fetch(new URL(`/${asset}`, url));
     }
     if (url.pathname === `${oauth}login` || url.pathname === `${oauth}callback`) {
       await limit(env.AUTH_LIMIT, request.headers.get("CF-Connecting-IP") ?? "local");

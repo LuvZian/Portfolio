@@ -36,16 +36,30 @@
         <h1 data-t="posts">개발일지</h1>
         <button type="button" id="new" class="primary" data-icon="plus"><span data-t="newPost">새 글</span></button>
       </div>
+      <nav class="studio-nav" data-label="dashboardNav">
+        <button type="button" id="journal-tab" data-icon="list"><span data-t="posts">개발일지</span></button>
+        <button type="button" id="library-tab" data-icon="settings"><span data-t="taxonomy">카테고리 및 태그</span></button>
+        <button type="button" id="templates-tab" data-icon="table"><span data-t="templates">템플릿</span></button>
+        <button type="button" id="stats-tab" data-icon="chart"><span data-t="stats">학습 및 방문 통계</span></button>
+        <button type="button" id="backup-tab" data-icon="download"><span data-t="backup">백업</span></button>
+      </nav>
       <div class="counts" id="counts" role="group" data-label="postStatus"></div>
       <div class="filter-bar">
         <label class="search-field"><span class="sr-only" data-t="search">글 검색</span><span data-icon="search"></span>
           <input type="search" id="search" data-placeholder="search"></label>
         <label><span data-t="category">카테고리</span><select id="category-filter"></select></label>
         <label><span data-t="postStatus">게시글 상태</span><select id="view-filter"></select></label>
+        <label><span data-t="tags">태그</span><select id="tag-filter"></select></label>
+        <label><span data-t="sortPosts">정렬</span><select id="sort-posts"></select></label>
         <button type="button" id="category-manager" class="icon-button" data-icon="settings" data-label="manageCategories"></button>
         <button type="button" id="trash-filter" class="icon-button" data-icon="trash" data-label="trashed" aria-pressed="false"></button>
       </div>
       <ul class="posts" id="posts"></ul>
+      <nav class="pagination" data-label="pagination" id="pagination" hidden>
+        <button type="button" id="page-prev" data-t="previous">이전</button>
+        <span id="page-number" role="status"></span>
+        <button type="button" id="page-next" data-t="next">다음</button>
+      </nav>
       <section class="deployment-line" aria-labelledby="deploy-heading">
         <h2 id="deploy-heading" data-t="latestDeployment">사이트 최근 배포</h2>
         <div id="deployment" class="deployment-content"></div>
@@ -57,17 +71,31 @@
         <div class="editor-navigation">
           <button type="button" id="back" class="quiet" data-icon="back"><span data-t="back">목록으로</span></button>
           <span id="save-state" class="save-state" role="status"></span>
+          <time id="save-time" class="save-state"></time>
         </div>
         <div class="actions editor-actions">
+          <details class="row-menu editor-menu">
+            <summary class="icon-button" data-icon="more" data-label="more"></summary>
+            <div class="menu-window">
+              <button type="button" id="editor-template" data-t="applyTemplate">템플릿 적용</button>
+              <button type="button" id="markdown-import" data-t="importMarkdown">Markdown 가져오기</button>
+              <button type="button" id="markdown-export" data-t="exportMarkdown">Markdown 다운로드</button>
+              <button type="button" id="history-open" data-t="history">수정 이력</button>
+              <button type="button" id="fullscreen" data-t="fullscreen">전체 화면 작성</button>
+              <button type="button" id="shortcuts" data-t="shortcuts">키보드 단축키</button>
+            </div>
+          </details>
+          <input id="markdown-file" type="file" accept=".md,text/markdown,text/plain" hidden>
           <button type="button" id="focus" class="icon-button" aria-pressed="false" data-icon="focus" data-label="focus"></button>
           <button type="button" id="settings-toggle" class="icon-button" aria-expanded="false" aria-controls="settings" data-icon="settings" data-label="settings"></button>
-          <button type="button" id="save"><span data-t="savePrivate">GitHub에 저장</span></button>
+          <button type="button" id="save"><span data-t="saveDraft">임시 저장</span></button>
           <button type="button" id="publish" class="primary"><span data-t="publish">공개 발행</span></button>
         </div>
       </div>
       <h1 class="sr-only" data-t="editor">글 편집</h1>
-      <label class="title-field"><span class="sr-only" data-t="title">제목</span>
-        <input id="title" maxlength="140" data-placeholder="titlePlaceholder"></label>
+      <label class="title-field"><span data-t="postTitle">게시글 제목</span>
+        <textarea id="title" maxlength="140" rows="1" data-placeholder="titlePlaceholder"></textarea></label>
+      <ul class="tags editor-meta" id="editor-meta"></ul>
       <section class="deployment-line article-deployment" aria-labelledby="post-deploy-heading">
         <h2 id="post-deploy-heading" data-t="postDeployment">이 글의 공개 상태</h2>
         <div id="post-deployment" class="deployment-content"></div>
@@ -95,11 +123,11 @@
           </div>
           <p id="word-count" class="word-count"></p>
         </div>
-        <aside class="panel settings" id="settings" aria-labelledby="settings-title" hidden>
+        <dialog class="panel settings settings-drawer" id="settings" aria-labelledby="settings-title" hidden>
           <div class="row"><h2 id="settings-title" data-t="settings" tabindex="-1">글 설정</h2>
             <button type="button" id="settings-close" class="icon-button" data-icon="close" data-label="close"></button></div>
+          <fieldset class="settings-group"><legend data-t="basics">기본 정보</legend>
           <label><span data-t="summary">요약</span><textarea id="summary" maxlength="400" rows="3"></textarea></label>
-          <label><span data-t="slug">URL 슬러그</span><input id="slug" maxlength="90" placeholder="spring-transactions" spellcheck="false"></label>
           <div class="category-field"><label><span data-t="category">카테고리</span><select id="category"></select></label>
             <button type="button" id="edit-category" class="icon-button" data-label="manageCategories" data-icon="settings"></button></div>
           <div class="tag-field"><label for="tags" data-t="tags">태그</label>
@@ -108,30 +136,40 @@
               <button type="button" id="add-tag" class="icon-button" data-icon="plus" data-label="addTag"></button></div>
           </div>
           <label><span data-t="originalLanguage">원문 언어</span><select id="language"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label>
+          </fieldset>
+          <fieldset class="settings-group"><legend data-t="media">이미지</legend>
+          <label><span data-t="cover">대표 이미지</span><select id="cover"></select></label>
+          <div class="media-box" id="upload-zone">
+            <button type="button" id="upload-button" class="quiet" data-icon="upload"><span data-t="addImage">이미지 추가</span></button>
+            <p data-t="dropImages">끌어 놓거나 파일을 선택하세요.</p>
+            <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          </div>
+          <ul id="images" class="images"></ul>
+          </fieldset>
+          <fieldset class="settings-group"><legend data-t="advanced">고급 설정</legend>
+          <label><span data-t="slug">URL 슬러그</span><input id="slug" maxlength="90" placeholder="spring-transactions" spellcheck="false"></label>
           <label class="check"><input id="translation-enabled" type="checkbox"><span data-t="addTranslation">작성한 번역본 추가</span></label>
           <div class="translation" id="translation-settings" hidden>
             <label><span data-t="translatedTitle">번역 제목</span><input id="translated-title" maxlength="140"></label>
             <label><span data-t="translatedSummary">번역 요약</span><textarea id="translated-summary" maxlength="400" rows="2"></textarea></label>
           </div>
-          <label><span data-t="visibility">저장 상태</span><select id="visibility"></select></label>
           <label class="check"><input id="pinned" type="checkbox"><span data-t="pin">상단 고정</span></label>
-          <label><span data-t="cover">대표 이미지</span><select id="cover"></select></label>
-          <div class="media-box" id="upload-zone">
-            <button type="button" id="upload-button" class="quiet" data-icon="upload"><span data-t="addImage">이미지 추가</span></button>
-            <p data-t="dropImages">끌어 놓거나 파일을 선택하세요.</p>
-            <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
-          </div>
-          <ul id="images" class="images"></ul>
+          </fieldset>
+          <fieldset class="settings-group"><legend data-t="managePost">게시글 관리</legend>
+          <label><span data-t="visibility">저장 상태</span><select id="visibility"></select></label>
+          </fieldset>
+          <button type="button" id="settings-save" data-t="saveDraft">임시 저장</button>
           <div class="actions danger-zone">
             <button type="button" id="unpublish" data-t="unpublish" hidden>공개 내리기</button>
             <button type="button" id="trash" data-icon="trash"><span data-t="trash">휴지통으로 이동</span></button>
             <button type="button" id="restore" data-icon="restore" hidden><span data-t="restore">복구</span></button>
           </div>
-        </aside>
+        </dialog>
       </div>
     </section>
     <div id="toast" class="toast" hidden>
       <p id="status" role="status"></p>
+      <button type="button" id="toast-close" class="icon-button quiet" data-icon="close" data-label="close"></button>
       <button type="button" id="retry-save" class="quiet" data-t="retrySave" hidden>다시 저장</button>
     </div>
   </main>
@@ -152,7 +190,36 @@
       <label><span data-t="englishLabel">영어 이름</span><input id="category-en" maxlength="60" required></label>
       <p class="muted" data-t="categoryVisibility">카테고리 이름은 해당 글을 공개할 때 공개 사이트에 반영됩니다.</p>
       <p id="category-error" role="status"></p>
-      <button id="category-submit" type="submit" class="primary" data-t="saveCategory">카테고리 저장</button>
+      <div class="actions">
+        <button id="category-submit" type="submit" class="primary" data-t="saveCategory">카테고리 저장</button>
+        <button id="category-up" type="button" data-t="moveUp">앞으로 이동</button>
+      </div>
+      <label id="category-target-label"><span data-t="categoryTarget">이동할 카테고리</span><select id="category-target"></select></label>
+      <button id="category-remove" type="button" data-t="deleteCategory">카테고리 삭제</button>
+    </form>
+  </dialog>
+  <dialog id="workspace-dialog" class="workspace-dialog" aria-labelledby="workspace-title">
+    <div class="row"><h2 id="workspace-title" tabindex="-1"></h2>
+      <button type="button" id="workspace-close" class="icon-button" data-icon="close" data-label="close"></button></div>
+    <p id="workspace-notice" role="status"></p>
+    <div id="workspace-content"></div>
+  </dialog>
+  <dialog id="publish-dialog" class="workspace-dialog" aria-labelledby="publish-title">
+    <form id="publish-form">
+      <div class="row"><h2 id="publish-title" data-t="publishSettings">공개 발행 설정</h2>
+        <button type="button" id="publish-close" class="icon-button" data-icon="close" data-label="close"></button></div>
+      <div class="publish-grid">
+        <label><span data-t="postTitle">게시글 제목</span><input required maxlength="140" id="pub-title"></label>
+        <label><span data-t="summary">요약</span><textarea required maxlength="400" id="pub-summary" rows="3"></textarea></label>
+        <label><span data-t="category">카테고리</span><select id="pub-category"></select></label>
+        <label><span data-t="tags">태그</span><input maxlength="500" id="pub-tags"></label>
+        <label><span data-t="cover">대표 이미지</span><select id="pub-cover"></select></label>
+        <label><span data-t="slug">URL 슬러그</span><input required maxlength="90" pattern="[a-z0-9]+(-[a-z0-9]+)*" id="pub-slug"></label>
+        <label><span data-t="visibility">저장 상태</span><select id="pub-visibility"></select></label>
+      </div>
+      <p id="publish-notice" role="status"></p>
+      <p class="muted" data-t="publishConfirm"></p>
+      <button id="publish-submit" type="submit" class="primary" data-t="continue">계속</button>
     </form>
   </dialog>
 </body>

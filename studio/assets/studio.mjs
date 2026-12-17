@@ -1,8 +1,11 @@
 import { availableSlug, hasContent, reservedSlugs, slugBase, slugPattern } from "./editor-model.mjs";
 import { icon } from "./icons.mjs";
+import { workspaceTools } from "./workspace-tools.mjs";
 
 import { strings } from "./messages.mjs";
-let categories = {};
+let categories = {}, library = {}, page = 1;
+let browserSavedAt, originalSignature, mediaFailure;
+const editHistory = new WeakMap();
 let tags = [];
 const $ = id => document.getElementById(id);
 const mainFields = ["title", "body", "summary", "slug", "category", "tags", "language", "visibility", "pinned", "cover", "translation-enabled",
@@ -15,6 +18,10 @@ let message = "", warning = null, dashboardDeployment = null, articleDeployment 
 let saveState = "", toastTimer, retrySave = false, slugAutomatic = false;
 let localTimer, previewTimer, previewGeneration = 0, previewTarget = "body", routeGeneration = 0, autosaveAfter = 0;
 const t = key => strings[key]?.[language === "en" ? 1 : 0] ?? key;
+const tools = workspaceTools({ $, t, api, element, say, confirm, language: () => language,
+  current: () => post && readForm(), items: () => items, category: key => categoryLabel(categories[key], key),
+  reload: loadDashboard, openCategories: () => manageCategories(false), applyTemplate, restoreRevision, import: applyImport });
+
 
 function read(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -35,6 +42,10 @@ function setSaveState(key) {
   saveState = key;
   $("save-state").textContent = t(key);
   $("save-state").dataset.state = key;
+  const timestamp = key === "local" ? browserSavedAt : post?.revision ? post.updatedAt : "";
+  if (timestamp) $("save-time").dateTime = timestamp;
+  else $("save-time").removeAttribute("datetime");
+  $("save-time").textContent = timestamp ? `${t("lastSave")} ${displayDate(timestamp, true)}` : "";
 }
 function say(key, setWarning = null, canRetry = false) {
   clearTimeout(toastTimer);
@@ -43,19 +54,23 @@ function say(key, setWarning = null, canRetry = false) {
   retrySave = canRetry;
   $("status").textContent = [message, warning].filter(Boolean).map(t).join(" ");
   $("retry-save").hidden = !canRetry;
+  $("retry-save").textContent = t(canRetry && mediaFailure ? "uploadRetry" : "retrySave");
   $("toast").hidden = !key;
-  if (key && !canRetry) toastTimer = setTimeout(() => say(""), setWarning || key === "conflict" ? 8500 : 4200);
+  if (key && !canRetry && !["github","conflict","saveError","uploadRetry","upload","deploy-failed","analytics-error","import-invalid","import-metadata","localError","publish-required","slug-taken","forbidden","repository"].includes(key)) toastTimer = setTimeout(() => say(""), setWarning || key === "conflict" ? 8500 : 4200);
 }
 const categoryLabel = (label, key) => typeof label === "object" && label ? label[language] : t(key);
 function categoryOptions() {
+  const order = library.order ?? [];
+  const rank = key => order.includes(key) ? order.indexOf(key) : order.length;
   return Object.entries(categories).map(([key, label]) => [key, categoryLabel(label, key)])
-    .sort((a, b) => a[1].localeCompare(b[1], language));
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].localeCompare(b[1], language));
 }
 function refreshCategoryOptions() {
   const options = categoryOptions();
   selected("category", options, true);
   selected("category-filter", [["", t("all")], ...options], true);
   selected("category-choice", [["", t("newCategory")], ...options], true);
+  refreshTagFilter();
 }
 function selected(id, options, literal = false) {
   const select = $(id);
@@ -82,10 +97,13 @@ function applyLanguage() {
   selected("version", [["body", "original"], ["translated-body", "translation"]]);
   selected("view-filter", [["", "all"], ...["draft", "private", "public", "trashed"].map(key => [key, key])]);
   selected("visibility", [["draft", "draft"], ["private", "private"]]);
+  selected("sort-posts", [["updated", "recentEdit"], ["created", "recentCreate"], ["title", "titleSort"]]);
   renderToolbar();
   if (csrf) renderList();
   renderImages();
   renderTags();
+  renderEditorMeta();
+  tools.translate();
   countWords();
   setSaveState(saveState);
   renderDeployment("deployment", dashboardDeployment);
@@ -117,6 +135,17 @@ function show(page) {
 function resetSession() {
   post = null;
   publicPost = null;
+  library = {};
+  mediaFailure = null;
+  originalSignature = null;
+  browserSavedAt = null;
+  articleDeployment = null;
+  dashboardDeployment = null;
+  for (const id of ["body","translated-body"]) editHistory.delete($(id));
+  $("publish-form").reset();
+  tools.cleanup();
+  $("publish-dialog").close();
+  setSettings(false);
   images = [];
   items = [];
   categories = {};
@@ -134,7 +163,7 @@ function resetSession() {
 }
 function protectEditor() {
   const trashed = !!post?.deletedAt;
-  for (const id of [...mainFields, "file", "save", "publish", "add-tag", "upload-button", "edit-category"]) $(id).disabled = working || trashed;
+  for (const id of [...mainFields, "file", "save", "publish", "add-tag", "upload-button", "edit-category", "settings-save"]) $(id).disabled = working || trashed;
   for (const id of ["back", "logout", "unpublish", "trash", "restore"]) $(id).disabled = working;
   renderTags();
   $("trash").hidden = trashed;
@@ -178,20 +207,29 @@ function readForm() {
       title: $("translated-title").value, summary: $("translated-summary").value, body: $("translated-body").value,
     } : null };
 }
+function signature(data) {
+  const { title, body, summary, category, slug, tags, language, status, pinned, coverImage, translation } = data;
+  return JSON.stringify([title, body, summary, category, slug, tags, language, status, pinned, coverImage, translation]);
+}
 function persist() {
   clearTimeout(localTimer);
   if (post && dirty && !post.deletedAt) {
     const value = readForm();
     if (!post.revision && !hasContent(value)) { clear(localPrefix + post.id); return true; }
-    return store(localPrefix + post.id, JSON.stringify(value));
+    browserSavedAt = new Date().toISOString();
+    return store(localPrefix + post.id, JSON.stringify({ ...value, browserSavedAt }));
   }
   return true;
 }
 function changed() {
-  dirty = true;
+  if (!post) return;
+  dirty = signature(readForm()) !== originalSignature;
+  autosaveAfter = Date.now() + 40000;
+  if (!dirty) clear(localPrefix + post.id);
+  renderEditorMeta();
   clearTimeout(localTimer);
-  setSaveState("modifiedLocally");
-  localTimer = setTimeout(() => {
+  setSaveState(dirty ? "modifiedLocally" : post.revision ? "saved" : "");
+  if (dirty) localTimer = setTimeout(() => {
     const local = persist();
     if (!working && saveState !== "saveError") setSaveState(local ? "local" : "modifiedLocally");
     if (!local) say("localError");
@@ -202,7 +240,7 @@ function changed() {
 }
 function newPost() {
   return { id: crypto.randomUUID(), revision: null, title: "", body: "", summary: "", slug: "", tags: [], coverImage: "",
-    language, category: "backend", status: "draft", pinned: false, translation: null, updatedAt: new Date().toISOString() };
+    language, category: Object.hasOwn(categories, "backend") ? "backend" : "uncategorized", status: "draft", pinned: false, translation: null, updatedAt: new Date().toISOString() };
 }
 function populate(value) {
   for (const id of ["title", "body", "summary", "slug", "category", "language"]) $(id).value = value[id];
@@ -215,10 +253,14 @@ function populate(value) {
   updateVersion();
   for (const id of ["title", "summary", "body"]) $("translated-" + id).value = value.translation?.[id] ?? "";
   renderImages(value.coverImage);
+  renderEditorMeta();
+  for (const id of ["body", "translated-body"]) editHistory.delete($(id));
   countWords();
 }
 function edit(value, remote = null, attachments = [], pending = false) {
   post = value;
+  browserSavedAt = value.browserSavedAt;
+  mediaFailure = null;
   publicPost = remote;
   images = attachments;
   dirty = pending;
@@ -234,6 +276,8 @@ function edit(value, remote = null, attachments = [], pending = false) {
   routeGeneration++;
   show("editor");
   populate(value);
+  originalSignature = pending ? null : signature(readForm());
+  setSaveState(pending ? "local" : value.revision ? "saved" : "");
   protectEditor();
   renderDeployment("post-deployment", publicPost ? { state: "requested" } : null);
   $("title").focus({ preventScroll: true });
@@ -247,10 +291,12 @@ async function openPost(item) {
     return;
   }
   const entry = await api(`posts/${item.id}`);
-  edit(recovered && !entry.post.deletedAt ? recovered : entry.post, entry.public, entry.images,
-    !!recovered && !entry.post.deletedAt);
-  conflict = !!recovered && dirty && recovered.revision !== entry.post.revision;
-  say(conflict ? "conflict" : dirty ? "recovered" : "");
+  const restore = recovered && !entry.post.deletedAt && await confirm("recoverDraft", "recoverQuestion");
+  if (recovered && !restore && !entry.post.deletedAt) clear(localPrefix + item.id);
+  edit(restore ? recovered : entry.post, entry.public, entry.images, !!restore);
+  conflict = !!restore && recovered.revision !== entry.post.revision;
+  say(conflict ? "conflict" : restore ? "recovered" : "");
+  if (conflict) renderDeployment("post-deployment", articleDeployment);
 }
 async function save(force = false) {
   if (!post || post.deletedAt || (!dirty && !force)) return;
@@ -280,6 +326,8 @@ async function save(force = false) {
   clear(localPrefix + post.id);
   $("title").value = post.title;
   $("slug").value = post.slug;
+  tags = [...post.tags];
+  originalSignature = signature(readForm());
   setSaveState("saved");
   if (force) say("saved");
 }
@@ -292,6 +340,7 @@ function displayDate(value, clock = false) {
   return new Intl.DateTimeFormat(language, { dateStyle: "medium", ...(clock ? { timeStyle: "short" } : {}) }).format(date);
 }
 function setFilter(value) {
+  page = 1;
   $("view-filter").value = value;
   renderList();
 }
@@ -317,12 +366,22 @@ function renderList() {
   $("counts").replaceChildren(...counts);
   const query = $("search").value.trim().toLowerCase().normalize("NFKC");
   const category = $("category-filter").value;
+  const activeTag = $("tag-filter").value;
+  const sort = $("sort-posts").value;
   const visible = entries.filter(item => (view ? status(item) === view : !item.deletedAt) &&
-    (!category || item.category === category) &&
-    [item.title, item.slug, ...item.tags].join(" ").normalize("NFKC").toLowerCase().includes(query));
-  const rows = visible.map(item => {
+    (!category || item.category === category) && (!activeTag || item.tags.includes(activeTag)) &&
+    [item.title, item.slug, categoryLabel(categories[item.category], item.category), ...item.tags].join(" ").normalize("NFKC").toLowerCase().includes(query));
+  visible.sort((a, b) => Number(b.pinned) - Number(a.pinned) || (sort === "title"
+    ? a.title.localeCompare(b.title, language) : (b[sort === "created" ? "createdAt" : "updatedAt"] ?? "").localeCompare(a[sort === "created" ? "createdAt" : "updatedAt"] ?? "")));
+  const pages = Math.max(1, Math.ceil(visible.length / 15));
+  page = Math.min(page, pages);
+  $("pagination").hidden = pages === 1;
+  $("page-number").textContent = `${page} / ${pages}`;
+  $("page-prev").disabled = page === 1;
+  $("page-next").disabled = page === pages;
+  const rows = visible.slice((page - 1) * 15, page * 15).map(item => {
     const row = element("li", "", { class: "post-row" });
-    const title = item.title || t("untitled");
+    const title = (item.pinned ? "★ " : "") + (item.title || t("untitled"));
     const open = () => work(() => openPost(item));
     const titleButton = element("button", title, { type: "button", class: "row-title quiet" });
     titleButton.onclick = open;
@@ -355,10 +414,23 @@ function renderList() {
     actions.append(editButton, menu);
     const modified = item.updatedAt ?? "";
     row.append(titleButton, element("span", categoryLabel(categories[item.category], item.category), { class: "post-category" }),
-      stateBadge(t(status(item)), status(item)), element("time", displayDate(modified), { class: "post-date", datetime: modified, title: t("modified") }), actions);
+      stateBadge(t(item.local ? "local" : status(item)), status(item)), element("time", displayDate(modified), { class: "post-date", datetime: modified, title: t("modified") }), actions);
     return row;
   });
-  $("posts").replaceChildren(...(rows.length ? rows : [element("li", t("empty"), { class: "empty" })]));
+  if (rows.length) { $("posts").replaceChildren(...rows); return; }
+  const empty = element("li", "", { class: "empty empty-state" });
+  const cat = element("img", "", { src: "/studio/assets/cat.webp", width: 72, height: 72, alt: "" });
+  const block = element("div");
+  const filtered = !!(query || category || activeTag || view && view !== "trashed");
+  block.append(element("p", t(filtered ? "emptySearch" : view === "trashed" ? "emptyTrash" : "noPosts")));
+  if (!filtered && view !== "trashed") block.append(element("p", t("startWriting")));
+  if (filtered || view !== "trashed") {
+    const action = element("button", t(filtered ? "clearFilters" : "newPost"), { type:"button" });
+    action.onclick = filtered ? resetFilters : () => tools.templates("new");
+    block.append(action);
+  }
+  empty.append(cat, block);
+  $("posts").replaceChildren(empty);
 }
 async function dashboard() {
   persist();
@@ -366,9 +438,7 @@ async function dashboard() {
   setFocusMode(false);
   routeGeneration++;
   show("dashboard");
-  [items, categories] = await Promise.all([api("posts"), api("categories")]);
-  refreshCategoryOptions();
-  renderList();
+  await loadDashboard();
   reportDeployment();
 }
 function renderDeployment(id, result) {
@@ -408,7 +478,9 @@ function renderDeployment(id, result) {
       persist();
       say("restoredCopy");
     };
-    box.append(copy);
+    const compare = element("button", t("compareConflict"), { type: "button" });
+    compare.onclick = () => tools.history(true);
+    box.append(compare, copy);
   }
 }
 async function reportDeployment(id) {
@@ -416,8 +488,13 @@ async function reportDeployment(id) {
   try {
     const result = await api(`deployment${id ? `?id=${id}` : ""}`);
     if (seen !== routeGeneration) return;
+    const old = id ? articleDeployment : dashboardDeployment;
     if (id) articleDeployment = result;
     else dashboardDeployment = result;
+    if (id && result.revision === post?.revision && !dirty && result.state !== old?.state) {
+      if (result.state === "deployed") say("publicationComplete");
+      if (result.state === "deploy-failed") say("deploy-failed");
+    }
     renderDeployment(id ? "post-deployment" : "deployment", result);
   } catch (error) {
     if (seen === routeGeneration && !working) say(strings[error.message] ? error.message : "github");
@@ -432,30 +509,71 @@ function confirm(title, detail) {
   dialog.showModal();
   return new Promise(resolve => dialog.addEventListener("close", () => resolve(dialog.returnValue === "approve"), { once: true }));
 }
-async function publish() {
-  if (working || !post) return;
+function publish() {
+  if (working || !post || post.deletedAt) return;
   const data = readForm();
-  if (!data.title.trim() || !data.body.trim() || !data.summary.trim() || !data.slug.trim() ||
-      data.translation && !Object.values(data.translation).every(value => value.trim())) {
-    setSettings(true);
-    say("publish-required");
-    return;
-  }
-  if (!slugPattern.test(data.slug) || reservedSlugs.has(data.slug)) {
-    setSettings(true);
-    $("slug").focus();
-    say("slugInvalid");
-    return;
-  }
-  if (!await confirm("publish", "publishConfirm")) return;
-  work(async () => {
-    await save(!post.revision);
-    const result = await api(`posts/${post.id}/publish`, { method: "POST", data: { revision: post.revision, confirm: true } });
-    publicPost = result;
-    articleDeployment = result;
-    renderDeployment("post-deployment", result);
-    say("requested");
-  });
+  $("pub-title").value = data.title;
+  $("pub-summary").value = data.summary || data.body.replace(/^\s*(?:[#>*-]+|\d+[.)])\s*/gm, "").replace(/\s+/g, " ").trim().slice(0, 170);
+  selected("pub-category", categoryOptions(), true);
+  $("pub-category").value = data.category;
+  selected("pub-cover", [["", t("noCover")], ...images.map((name, i) => [name, `${t("image")} ${i+1}`])], true);
+  $("pub-cover").value = data.coverImage;
+  $("pub-tags").value = data.tags.join(", ");
+  $("pub-slug").value = data.slug;
+  $("pub-slug").dataset.manual = "";
+  selected("pub-visibility", [["public", "publishVisibility"], ["draft", "keepPrivate"]]);
+  $("pub-visibility").value = "public";
+  $("pub-visibility").onchange();
+  showSlugImpact();
+  $("publish-dialog").showModal();
+}
+function showSlugImpact() {
+  $("publish-notice").textContent = publicPost?.slug && $("pub-slug").value !== publicPost.slug ? t("slugImpact") : "";
+}
+async function submitPublication(event) {
+  event.preventDefault();
+  const submit = $("publish-submit");
+  const publishLive = $("pub-visibility").value === "public";
+  submit.disabled = true;
+  try {
+    const data = readForm();
+    const title = $("pub-title").value.trim(), summary = $("pub-summary").value.trim();
+    let slug = $("pub-slug").value.trim();
+    if (publishLive && (!title || !summary || !data.body.trim() ||
+        data.translation && !Object.values(data.translation).every(value => value.trim()))) throw new Error("publish-required");
+    if (slug || publishLive) {
+      if (!slugPattern.test(slug) || reservedSlugs.has(slug)) throw new Error("slugInvalid");
+      const check = await api(`posts/${post.id}/slug?value=${encodeURIComponent(slug)}&auto=${slugAutomatic && !$("pub-slug").dataset.manual ? 1 : 0}`);
+      if (!check.available) throw new Error("slug-taken");
+      slug = check.slug;
+      $("pub-slug").value = slug;
+    }
+    const proposedTags = [...new Set($("pub-tags").value.split(",").map(tag => tag.trim()).filter(Boolean))];
+    if (proposedTags.length > 12 || proposedTags.some(tag => tag.length > 40 || !/[\p{L}\p{N}]/u.test(tag))) throw new Error("tagLimit");
+    if (publishLive && !await confirm("publish", "publishConfirm")) return;
+    $("title").value = title;
+    $("summary").value = summary;
+    $("category").value = $("pub-category").value;
+    $("cover").value = $("pub-cover").value;
+    $("slug").value = slug;
+    tags = proposedTags;
+    $("tags").value = "";
+    if (!publishLive) $("visibility").value = "draft";
+    slugAutomatic = false;
+    changed();
+    $("publish-dialog").close();
+    await work(async () => {
+      await save(true);
+      if (!publishLive || !post?.revision || dirty) return;
+      const result = await api(`posts/${post.id}/publish`, { method: "POST", data: { revision: post.revision, confirm: true } });
+      publicPost = { ...result, slug };
+      articleDeployment = result;
+      renderDeployment("post-deployment", result);
+      say("requested");
+    });
+  } catch (error) {
+    $("publish-notice").textContent = t(error.message);
+  } finally { submit.disabled = false; }
 }
 function activeBody() {
   return $(previewTarget === "translated-body" && $("translation-enabled").checked ? "translated-body" : "body");
@@ -465,24 +583,79 @@ function insert(before, after = "", fallback = "", replace = false) {
   if (node.disabled) return;
   if ($("editor").dataset.mode === "preview") setMode("write");
   const value = replace ? fallback : node.value.slice(node.selectionStart, node.selectionEnd) || fallback;
-  node.setRangeText(before + value + after, node.selectionStart, node.selectionEnd, "end");
+  remember(node);
+  const start = node.selectionStart;
+  node.setRangeText(before + value + after, start, node.selectionEnd, "end");
+  if (!replace) node.setSelectionRange(start + before.length, start + before.length + value.length);
   node.focus();
+  changed();
+}
+function historyState(node) {
+  if (!editHistory.has(node)) editHistory.set(node, { undo: [], redo: [], last: 0, kind: "" });
+  return editHistory.get(node);
+}
+function capture(node) { return { value: node.value, start: node.selectionStart, end: node.selectionEnd }; }
+function remember(node, kind = "") {
+  const history = historyState(node);
+  const now = Date.now();
+  if (!kind || kind !== history.kind || now - history.last > 750) {
+    history.undo.push(capture(node));
+    if (history.undo.length > 35) history.undo.shift();
+  }
+  history.last = now;
+  history.kind = kind;
+  history.redo.length = 0;
+}
+function undoEditor(redo = false) {
+  const node = activeBody();
+  if (node.disabled) return;
+  const history = historyState(node);
+  const state = (redo ? history.redo : history.undo).pop();
+  if (!state) return;
+  (redo ? history.undo : history.redo).push(capture(node));
+  history.kind = "";
+  if ($("editor").dataset.mode === "preview") setMode("write");
+  node.value = state.value;
+  node.focus({ preventScroll: true });
+  node.setSelectionRange(state.start,state.end);
   changed();
 }
 function renderToolbar() {
   const formats = {
     heading: ["\n## ", "\n", t("heading")], bold: ["**", "**", t("bold")], italic: ["_", "_", t("italic")],
-    quote: ["\n> ", "\n", t("quote")], rule: ["\n---\n", "", "", true], list: ["\n- ", "\n", t("list")],
-    check: ["\n- [ ] ", "\n", t("check")], table: ["\n| A | B |\n| --- | --- |\n| 1 | 2 |\n", "", "", true],
+    strike: ["~~", "~~", t("strike")], quote: ["\n> ", "\n", t("quote")], rule: ["\n---\n", "", "", true], list: ["\n- ", "\n", t("list")],
+    ordered: ["\n1. ", "\n", t("ordered")], check: ["\n- [ ] ", "\n", t("check")], table: ["\n| A | B |\n| --- | --- |\n| 1 | 2 |\n", "", "", true],
     link: ["[", "](https://example.com)", t("link")], code: ["\n```text\n", "\n```\n", ""], inline: ["`", "`", "code"],
   };
-  $("toolbar").replaceChildren(...Object.keys({ ...formats, image: [] }).map(key => {
+  const headingLevels = element("select", "", { "aria-label": t("heading"), title: t("heading") });
+  headingLevels.append(element("option", "H", { value: "" }));
+  for (let level = 1; level < 7; level++) headingLevels.append(element("option", `H${level}`, { value: level }));
+  headingLevels.onchange = () => {
+    if (headingLevels.value) insert(`\n${"#".repeat(Number(headingLevels.value))} `, "\n", t("heading"));
+    headingLevels.value = "";
+  };
+  $("toolbar").replaceChildren(headingLevels, ...[...Object.keys(formats).filter(key => key !== "heading"), "image", "undo", "redo"].map(key => {
     const button = labeledIcon(key, t(key));
     button.dataset.tooltip = t(key);
     button.removeAttribute("title");
-    button.onclick = () => key === "image" ? openFile() : insert(...formats[key]);
+    button.onclick = () => key === "image" ? openFile() : key === "undo" || key === "redo" ? undoEditor(key === "redo") : insert(...formats[key]);
     return button;
   }));
+}
+function previewToc() {
+  const preview = $("preview");
+  const headings = [...preview.querySelectorAll("h2[id], h3[id]")];
+  if (!headings.length) return;
+  const nav = element("nav", "", { "aria-label": t("toc"), class: "preview-toc" });
+  const list = element("ol");
+  for (const heading of headings) {
+    const row = element("li");
+    const link = element("a", heading.textContent, { href: "#" + encodeURIComponent(heading.id) });
+    link.onclick = event => { event.preventDefault(); heading.scrollIntoView({ block: "center" }); };
+    row.append(link); list.append(row);
+  }
+  nav.append(element("strong", t("toc")), list);
+  preview.prepend(nav);
 }
 function queuePreview() {
   clearTimeout(previewTimer);
@@ -494,7 +667,7 @@ function queuePreview() {
       const result = await api(`posts/${id}/preview`, { method: "POST", data: { markdown: activeBody().value } });
       // The Worker drops raw HTML and unsafe URL schemes before serializing the preview.
       if (generation === previewGeneration && post?.id === id) {
-        if (result.html.trim()) $("preview").innerHTML = result.html;
+        if (result.html.trim()) { $("preview").innerHTML = result.html; previewToc(); }
         else $("preview").textContent = t("emptyPreview");
       }
     } catch (error) {
@@ -519,42 +692,99 @@ async function optimize(file) {
   }
   throw new Error("large");
 }
-function imageRef(name) { return `![${t("imageAlt")}](studio-image:${name})`; }
-function upload(file, replacing = "") {
-  if (!file || !post || post.deletedAt) return;
-  let inserted = false;
+function imageRef(name, alt = t("imageAlt"), caption = "", width = "") {
+  const safeAlt = alt.replaceAll("\\","\\\\").replaceAll("[","\\[").replaceAll("]","\\]").replaceAll("\n", " ");
+  const title = [caption.replaceAll("\n"," ").replaceAll('"', '\\"'), width ? `| studio-width:${width}` : ""].filter(Boolean).join(" ");
+  return `![${safeAlt}](studio-image:${name}${title ? ` "${title}"` : ""})`;
+}
+function upload(incoming, replacing = "") {
+  const files = Array.isArray(incoming) ? incoming.slice(0,6) : [incoming];
+  if (!files[0] || !post || post.deletedAt || working) return;
+  mediaFailure = null;
+  let remainder = files;
+  let inserted = "";
+  const completed = [];
+  const body = activeBody();
   work(async () => {
-    say("upload");
-    const optimized = await optimize(file);
-    if (!post.revision && !hasContent(readForm())) {
-      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await optimized.arrayBuffer()));
-      const filename = `${[...hash.slice(0, 12)].map(byte => byte.toString(16).padStart(2, "0")).join("")}.webp`;
-      activeBody().value = imageRef(filename);
-      dirty = true;
-      inserted = true;
-    }
-    await save(!post.revision);
-    if (!post.revision || dirty) return;
-    const result = await api(`images/${post.id}`, { method: "POST", file: optimized });
-    images = [...new Set([...images, result.name])];
-    const cover = $("cover").value;
-    if (replacing) {
-      for (const id of ["body", "translated-body"]) $(id).value = $(id).value.replaceAll(`studio-image:${replacing}`, `studio-image:${result.name}`);
-      renderImages(cover === replacing ? result.name : cover);
-      changed();
-      await save();
-      if (replacing !== result.name) {
-        await api(`images/${post.id}/${replacing}`, { method: "DELETE", data: { revision: post.revision } });
-        images = images.filter(name => name !== replacing);
+    for (const [i,file] of files.entries()) {
+      remainder = files.slice(i);
+      say("upload");
+      $("status").textContent = `${t("uploadProgress")} ${i+1}/${files.length}`;
+      const optimized = await optimize(file);
+      if (!post.revision && !hasContent(readForm())) {
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await optimized.arrayBuffer()));
+        inserted = `${[...hash.slice(0,12)].map(byte => byte.toString(16).padStart(2,"0")).join("")}.webp`;
+        remember(body);
+        body.value = imageRef(inserted);
+        dirty = true;
       }
+      if (!post.revision || replacing && dirty) await save(!post.revision);
+      if (!post?.revision) return;
+      const response = await api(`images/${post.id}${replacing ? `?replace=${encodeURIComponent(replacing)}` : ""}`, { method:"POST", file:optimized });
+      images = [...new Set([...images, response.name])];
+      if (replacing) {
+        const cover = $("cover").value;
+        for (const id of ["body", "translated-body"]) $(id).value = $(id).value.replaceAll(`studio-image:${replacing}`, `studio-image:${response.name}`);
+        renderImages(cover === replacing ? response.name : cover);
+        changed();
+        await save();
+        if (replacing !== response.name) {
+          await api(`images/${post.id}/${replacing}`, { method:"DELETE", data:{ revision:post.revision } });
+          images = images.filter(name => name !== replacing);
+        }
+      } else if (response.name !== inserted) completed.push(response.name);
+      remainder = files.slice(i+1);
     }
     say("saved");
-    return result.name;
-  }).then(name => {
-    if (name && !replacing && !inserted) insert("\n", "\n", imageRef(name), true);
-    if (name && inserted) countWords();
+  }).then(() => {
+    if (!post) return;
+    if (completed.length) {
+      setSettings(false);
+      for (const name of completed) insert("\n", "\n", imageRef(name), true);
+    }
+    if (inserted) countWords();
+    if (remainder.length) { mediaFailure = { files: remainder, replacing }; say(message || "uploadRetry", null, true); }
     queuePreview();
   });
+}
+function editImage(name) {
+  const node = activeBody();
+  const escaped = name.replace(".", "\\.");
+  const pattern = new RegExp(String.raw`!\[((?:\\.|[^\]])*)\]\(studio-image:${escaped}(?: "((?:\\.|[^"])*)")?\)`);
+  const found = node.value.match(pattern);
+  const detail = found?.[2]?.split(/\s*\| studio-width:/) ?? [];
+  const dialog = $("workspace-dialog");
+  $("workspace-title").textContent = t("imageDetails");
+  $("workspace-notice").textContent = "";
+  const alt = element("input", "", { "aria-label": t("imageAlt"), maxlength: 160 });
+  alt.value = found?.[1] ?? "";
+  const caption = element("input", "", { "aria-label": t("imageCaption"), maxlength: 200 });
+  caption.value = detail[0] ?? "";
+  const width = element("select", "", { "aria-label": t("width") });
+  for (const value of ["","320","640","960","1280"]) width.append(element("option", value ? value + " px" : t("all"), { value }));
+  width.value = detail[1] ?? "";
+  const action = element("button", t("insertMedia"), { type: "button", class:"primary" });
+  action.onclick = () => {
+    const markup = imageRef(name,alt.value,caption.value,width.value);
+    dialog.close();
+    if (found) {
+      remember(node);
+      node.setRangeText(markup,found.index,found.index+found[0].length,"end");
+      changed();
+      return;
+    }
+    setSettings(false);
+    insert("\n", "\n", markup, true);
+  };
+  const label = (key, input) => {
+    const item = element("label");
+    item.append(element("span",t(key)),input);
+    return item;
+  };
+  const image = element("img", "", { src: `/studio/api/images/${post.id}/${name}`, alt: "", class: "detail-media" });
+  $("workspace-content").replaceChildren(image,label("imageAlt",alt),label("imageCaption",caption),label("width",width),action);
+  dialog.showModal();
+  alt.focus();
 }
 function renderImages(cover = $("cover").value) {
   $("cover").replaceChildren(element("option", t("noCover"), { value: "" }),
@@ -564,8 +794,8 @@ function renderImages(cover = $("cover").value) {
     const row = element("li");
     row.append(element("img", "", { src: `/studio/api/images/${post.id}/${name}`, alt: "", loading: "lazy", width: "48", height: "36" }),
       element("small", `${t("image")} ${i + 1}`));
-    const add = element("button", t("insertImage"), { type: "button" });
-    add.onclick = () => insert("\n", "\n", imageRef(name), true);
+    const add = element("button", t("imageDetails"), { type: "button" });
+    add.onclick = () => editImage(name);
     const replace = element("button", t("replaceImage"), { type: "button" });
     replace.onclick = () => openFile(name);
     const remove = element("button", t("deleteImage"), { type: "button" });
@@ -585,6 +815,11 @@ function renderImages(cover = $("cover").value) {
 }
 
 function countWords() {
+  if (!CSS.supports("field-sizing", "content") && !$("editor").hidden) {
+    const title = $("title");
+    title.style.height = "auto";
+    title.style.height = Math.min(210, title.scrollHeight + 2) + "px";
+  }
   const body = activeBody().value.trim();
   const characters = body.length;
   const words = body ? body.split(/\s+/u).length : 0;
@@ -612,9 +847,17 @@ function setMode(mode) {
   queuePreview();
 }
 function setSettings(open, moveFocus = false) {
+  const drawer = $("settings");
   $("settings-toggle").setAttribute("aria-expanded", String(open));
-  $("settings").hidden = !open;
-  if (moveFocus) $(open ? "settings-title" : "settings-toggle").focus();
+  if (open && !drawer.open) {
+    drawer.hidden = false;
+    drawer.showModal();
+    if (moveFocus) $("settings-title").focus({ preventScroll: true });
+  } else if (!open) {
+    if (drawer.open) drawer.close();
+    drawer.hidden = true;
+    if (moveFocus) $("settings-toggle").focus({ preventScroll: true });
+  }
 }
 function setFocusMode(focus) {
   document.body.classList.toggle("focus-mode", focus);
@@ -664,6 +907,11 @@ function categoryDetails() {
   $("category-ko").value = typeof label === "object" ? label.ko : strings[key]?.[0] ?? "";
   $("category-en").value = typeof label === "object" ? label.en : strings[key]?.[1] ?? "";
   $("category-error").textContent = "";
+  $("category-up").hidden = !key;
+  $("category-remove").hidden = !key || key === "uncategorized";
+  $("category-target-label").hidden = $("category-remove").hidden;
+  selected("category-target", categoryOptions().filter(([value]) => value !== key), true);
+  if (Object.hasOwn(categories, "uncategorized")) $("category-target").value = "uncategorized";
 }
 function manageCategories(inEditor) {
   $("category-choice").value = inEditor ? $("category").value : "";
@@ -707,11 +955,82 @@ function bindDrop(node, onDrop) {
   node.addEventListener("dragleave", event => { if (!node.contains(event.relatedTarget)) delete node.dataset.drag; });
   node.addEventListener("drop", event => {
     delete node.dataset.drag;
-    const [file] = event.dataTransfer.files;
-    if (file) { event.preventDefault(); onDrop(file); }
+    const files = [...event.dataTransfer.files];
+    if (files.length) { event.preventDefault(); onDrop(files); }
   });
 }
 
+function refreshTagFilter() {
+  const values = [...new Set([...(library.tags ?? []), ...items.flatMap(item => item.tags)])].sort((a,b) => a.localeCompare(b,language));
+  selected("tag-filter", [["", t("all")], ...values.map(tag => [tag,tag])], true);
+}
+async function loadDashboard() {
+  [items, categories, library] = await Promise.all([api("posts"), api("categories"), api("library")]);
+  refreshCategoryOptions();
+  if (!$("dashboard").hidden) renderList();
+}
+function resetFilters() {
+  for (const key of ["search", "category-filter", "tag-filter", "view-filter"]) $(key).value = "";
+  page = 1;
+  renderList();
+}
+function renderEditorMeta() {
+  const meta = $("editor-meta");
+  const category = $("category").value;
+  if (!post || !category) { meta.replaceChildren(); return; }
+  const chip = text => {
+    const li = element("li");
+    const button = element("button", text, { type: "button" });
+    button.onclick = () => setSettings(true, true);
+    li.append(button);
+    return li;
+  };
+  meta.replaceChildren(chip(categoryLabel(categories[category], category)), ...tags.map(tag => chip("#" + tag)));
+}
+function setEditorBody(value) {
+  const node = activeBody();
+  remember(node);
+  node.value = value;
+  node.setSelectionRange(0,0);
+  changed();
+}
+function applyTemplate(body, mode) {
+  if (mode === "new") {
+    edit({ ...newPost(), body });
+    if (body) { originalSignature = null; changed(); }
+  } else if (mode === "replace") setEditorBody(body);
+  else insert("\n\n", "\n", body, true);
+}
+function applyImport(data) {
+  if (!post || post.deletedAt) edit(newPost());
+  updateVersion();
+  $("title").value = data.title ?? $("title").value;
+  $("summary").value = data.summary ?? $("summary").value;
+  if (data.category && Object.hasOwn(categories, data.category)) $("category").value = data.category;
+  if (data.language) $("language").value = data.language;
+  if (data.tags) { tags = data.tags; renderTags(); }
+  if (!post.revision) {
+    $("visibility").value = "draft";
+    if (data.slug && !items.some(item => item.id !== post.id && item.slug === data.slug)) {
+      $("slug").value = data.slug;
+      slugAutomatic = false;
+    } else { slugAutomatic = true; suggestSlug(); }
+  }
+  previewTarget = "body";
+  updateVersion();
+  setEditorBody(data.body);
+}
+async function restoreRevision(id, sha) {
+  persist();
+  await api(`posts/${id}/history/${sha}`, { method: "POST", data: { revision: post.revision, confirm: true } });
+  clear(localPrefix + id);
+  const entry = await api(`posts/${id}`);
+  edit(entry.post, entry.public, entry.images);
+  say("revisionRestored");
+}
+function clearRecoveries() {
+  for (const item of recoveries()) clear(localPrefix + item.id);
+}
 for (const node of document.querySelectorAll("[data-icon]")) node.prepend(icon(node.dataset.icon));
 for (const key of ["ko", "en"]) $(key).onclick = () => {
   language = key;
@@ -726,22 +1045,82 @@ $("theme").onclick = () => {
 };
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTheme);
 $("logout").onclick = () => work(async () => {
-  persist();
+  if (dirty && hasContent(readForm())) {
+    try { await save(true); }
+    catch { if (!await confirm("logout", "discardOnLogout")) return; }
+  }
   await api("logout", { method: "POST" });
+  clearRecoveries();
   csrf = null;
   resetSession();
   say("logoutEnd");
 });
-$("new").onclick = () => { if (!working) { edit(newPost()); say(""); } };
+$("new").onclick = () => { if (!working) tools.templates("new"); };
+$("journal-tab").onclick = resetFilters;
+$("library-tab").onclick = tools.taxonomy;
+$("templates-tab").onclick = () => tools.templates();
+$("stats-tab").onclick = tools.stats;
+$("backup-tab").onclick = tools.backup;
+$("editor-template").onclick = () => tools.templates("apply");
+$("markdown-import").onclick = () => { $("markdown-file").value = ""; $("markdown-file").click(); };
+$("markdown-file").onchange = () => tools.importFile($("markdown-file").files[0]);
+$("markdown-export").onclick = tools.exportFile;
+$("history-open").onclick = () => tools.history();
+$("shortcuts").onclick = tools.shortcuts;
+$("fullscreen").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    else setFocusMode(!document.body.classList.contains("focus-mode"));
+  } catch { setFocusMode(true); }
+};
+$("page-prev").onclick = () => { page--; renderList(); };
+$("page-next").onclick = () => { page++; renderList(); };
+$("toast-close").onclick = () => say("");
 $("back").onclick = () => work(dashboard);
 $("save").onclick = () => { addTags(); work(() => save(true)); };
-$("retry-save").onclick = () => work(() => save(true));
-$("publish").onclick = () => { addTags(); void publish(); };
+$("retry-save").onclick = () => mediaFailure ? upload(mediaFailure.files, mediaFailure.replacing) : work(() => save(true));
+$("publish").onclick = () => { addTags(); publish(); };
+$("publish-close").onclick = () => $("publish-dialog").close();
+$("publish-form").onsubmit = submitPublication;
+$("pub-visibility").onchange = () => {
+  const publishing = $("pub-visibility").value === "public";
+  for (const id of ["pub-title","pub-summary","pub-slug"]) $(id).required = publishing;
+};
+$("pub-slug").oninput = () => { $("pub-slug").dataset.manual = "true"; showSlugImpact(); };
+$("pub-title").oninput = () => {
+  if (slugAutomatic && !$("pub-slug").dataset.manual) {
+    $("pub-slug").value = slugBase($("pub-title").value, `post-${post.id.slice(0,8)}`);
+    showSlugImpact();
+  }
+};
 $("refresh").onclick = () => reportDeployment();
 $("post-refresh").onclick = () => reportDeployment(post?.id);
 $("focus").onclick = () => setFocusMode(!document.body.classList.contains("focus-mode"));
 $("settings-toggle").onclick = () => setSettings($("settings").hidden, true);
 $("settings-close").onclick = () => setSettings(false, true);
+$("settings-save").onclick = () => { addTags(); work(() => save(true)); };
+$("settings").addEventListener("close", () => setSettings(false));
+$("category-up").onclick = () => work(async () => {
+  const order = categoryOptions().map(([key]) => key);
+  const key = $("category-choice").value, i = order.indexOf(key);
+  if (i <= 0) return;
+  [order[i-1],order[i]] = [order[i],order[i-1]];
+  library = await api("library", { method:"PUT", data:{ action:"category-order", order } });
+  refreshCategoryOptions();
+});
+$("category-remove").onclick = async () => {
+  if (!await confirm("deleteCategory", "categoryRemoveInfo")) return;
+  await work(async () => {
+    const target = $("category-target").value, key = $("category-choice").value;
+    library = await api("library", { method:"PUT", data:{ action:"category-delete", key, target } });
+    const moveCurrent = post && $("category").value === key;
+    await loadDashboard();
+    if (moveCurrent) { $("category").value = target; changed(); }
+    $("categories-dialog").close();
+    say("categorySaved");
+  });
+};
 for (const button of document.querySelectorAll("[data-mode-button]")) button.onclick = () => setMode(button.dataset.modeButton);
 $("version").onchange = () => {
   previewTarget = $("version").value;
@@ -780,6 +1159,21 @@ document.addEventListener("click", event => {
   for (const menu of document.querySelectorAll(".row-menu[open]")) if (!menu.contains(event.target)) menu.open = false;
 });
 document.addEventListener("keydown", event => {
+  if (event.isComposing || event.keyCode === 229) return;
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && csrf && !document.querySelector("dialog[open]")) {
+    const key = event.key.toLowerCase();
+    if (!$("dashboard").hidden && key === "k") { event.preventDefault(); $("search").focus(); return; }
+    if (!$("editor").hidden && key === "s") { event.preventDefault(); $("save").click(); return; }
+    if (!$("editor").hidden && key === "p" && event.shiftKey) { event.preventDefault(); setMode($("editor").dataset.mode === "write" ? "preview" : "write"); return; }
+    if ((event.target === activeBody()) && ["b","i","k","z"].includes(key)) {
+      event.preventDefault();
+      if (key === "z") undoEditor(event.shiftKey);
+      if (key === "b") insert("**","**",t("bold"));
+      if (key === "i") insert("_","_",t("italic"));
+      if (key === "k") insert("[","](https://example.com)",t("link"));
+      return;
+    }
+  }
   if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
   const menu = document.querySelector(".row-menu[open]");
   if (menu) { menu.open = false; menu.querySelector("summary").focus(); }
@@ -789,35 +1183,51 @@ $("add-tag").onclick = addTags;
 $("tags").addEventListener("keydown", event => {
   if (!event.isComposing && ["Enter", ","].includes(event.key)) { event.preventDefault(); addTags(); }
 });
-for (const id of ["search", "category-filter", "view-filter"]) $(id).addEventListener("input", renderList);
+for (const id of ["search", "category-filter", "view-filter", "tag-filter", "sort-posts"]) $(id).addEventListener("input", () => { page = 1; renderList(); });
 for (const id of mainFields.filter(id => id !== "tags")) $(id).addEventListener("input", () => {
   if (id === "slug") slugAutomatic = !$("slug").value.trim();
   if (id === "title" || id === "slug" && slugAutomatic) suggestSlug();
+  if (id === "title" && $("title").value.includes("\n")) $("title").value = $("title").value.replace(/\n+/g, " ");
   if (id === "translation-enabled") updateVersion();
   changed();
 });
 for (const id of ["body", "translated-body"]) {
   const node = $(id);
-  bindDrop(node, file => upload(file));
+  bindDrop(node, files => upload(files));
+  node.addEventListener("beforeinput", event => {
+    if (["historyUndo","historyRedo"].includes(event.inputType)) {
+      event.preventDefault();
+      undoEditor(event.inputType === "historyRedo");
+    } else if (!event.isComposing) remember(node, event.inputType);
+  });
+  node.addEventListener("compositionstart", () => remember(node));
+  node.addEventListener("keydown", event => {
+    if (event.key !== "Tab" || event.shiftKey || event.isComposing || node.value[node.selectionStart - 1] === undefined) return;
+    const before = node.value.slice(0, node.selectionStart);
+    if ((before.match(/^```|^~~~/gm)?.length ?? 0) % 2 === 1) {
+      event.preventDefault();
+      insert("  ", "", "", true);
+    }
+  });
   node.addEventListener("paste", event => {
-    const file = [...event.clipboardData.files].find(item => item.type.startsWith("image/"));
-    if (file) { event.preventDefault(); upload(file); }
+    const files = [...event.clipboardData.files].filter(item => item.type.startsWith("image/"));
+    if (files.length) { event.preventDefault(); upload(files); }
   });
 }
-bindDrop($("upload-zone"), file => upload(file));
+bindDrop($("upload-zone"), files => upload(files));
 $("upload-button").onclick = () => openFile();
 $("file").onchange = () => {
-  const [file] = $("file").files;
+  const files = [...$("file").files];
   const replacing = $("file").dataset.replace;
   delete $("file").dataset.replace;
-  upload(file, replacing);
+  upload(replacing ? files[0] : files, replacing);
 };
 $("file").addEventListener("cancel", () => { delete $("file").dataset.replace; });
 addEventListener("pagehide", persist);
 document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
 setInterval(() => {
   if (!csrf || document.hidden) return;
-  if (post && dirty && !working && !conflict && Date.now() >= autosaveAfter) {
+  if (post && dirty && !working && !conflict && !mediaFailure && Date.now() >= autosaveAfter) {
     autosaveAfter = Date.now() + 60000;
     work(() => save());
   }

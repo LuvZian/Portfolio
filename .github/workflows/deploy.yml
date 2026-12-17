@@ -33,6 +33,7 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://luvzian.github.io/
+          NEXT_PUBLIC_CLOUDFLARE_BEACON: ${{ vars.PUBLIC_WEB_ANALYTICS_BEACON }}
       - name: Verify the static export
         run: |
           test -s out/index.html

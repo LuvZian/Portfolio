@@ -143,3 +143,21 @@ npm run studio:deploy -- --secrets-file /absolute/path/to/journal-studio-secrets
 - **비밀 값 노출**: GitHub App Client Secret과 Worker 세션 키를 교체합니다. 장기 사용자 토큰은 이 구성에서 저장하지 않습니다.
 
 이전 `/Portfolio/` 주소를 가리키는 외부 링크는 새 루트 주소로 갱신합니다.
+
+### Studio의 템플릿, 이력, 백업
+
+템플릿 커스텀 항목과 분류 정렬, 카테고리 이동 및 태그 별칭은 Private 저장소의 `journal/library.json`에 저장됩니다. 카테고리 삭제 시 `미분류` 또는 선택한 카테고리로 초안 분류가 이동합니다. 태그를 이름 변경하거나 병합한 결과도 관리 화면과 이후 발행본에 반영됩니다. 이미 배포된 글의 메타데이터는 그 글을 다시 발행하는 시점에 갱신됩니다.
+
+에디터의 **추가 옵션**에서 수정 이력, Markdown 가져오기·다운로드, 키보드 단축키를 열 수 있습니다. 최근 30개 GitHub 커밋을 기준으로 이전 본문과 현재 편집 내용을 비교합니다. 복원은 새 비공개 커밋을 만들며 기존 공개 URL과 공개본을 유지합니다. Markdown 가져오기는 안전한 YAML Frontmatter만 해석합니다. 상대 이미지 경로와 Notion·Obsidian 전용 문법을 발견하면 편집기에 원문을 유지하고 확인 항목을 보여 줍니다. Studio에 업로드한 이미지로 경로를 바꾼 뒤 발행할 수 있습니다.
+
+대시보드 **백업**에서 일반 글과 첨부 이미지를 ZIP으로 내보냅니다. **공개 글 ZIP**은 공개 저장소의 발행본을, **비공개·임시 글 ZIP**은 현재 편집본을 포함합니다. 개별 Markdown은 메타데이터와 원문을 내보냅니다. 브라우저 복구본은 글별로 유지되고, 정상적으로 로그아웃하면 이 브라우저의 복구본을 지웁니다.
+
+### 선택 설정 · 방문자 통계
+
+Cloudflare Web Analytics의 무료 웹 통계를 사용합니다. 공개 GitHub Pages에 수동 비콘을 설치할 수 있고, Studio에선 Cloudflare GraphQL API의 데이터를 기간별·경로별로 표시합니다. 학습 활동 통계는 기존 Private 저장소 글 메타데이터만 읽습니다. 외부 데이터베이스를 추가하지 않습니다.
+
+1. Cloudflare의 **Web Analytics**에서 사이트 호스트 `luvzian.github.io`를 등록하고 수동 설치용 비콘 토큰과 Site Tag를 확인합니다.
+2. 공개 레포지토리의 **Settings → Secrets and variables → Actions → Variables**에 `PUBLIC_WEB_ANALYTICS_BEACON`을 등록합니다. 이 값은 브라우저 비콘에 포함되는 공개 토큰입니다. Pages 워크플로를 실행하면 공개 포트폴리오에만 비콘이 들어갑니다.
+3. Worker의 Cloudflare 설정에 `ANALYTICS_ACCOUNT_ID`, `ANALYTICS_SITE_TAG`, 해당 계정의 **Analytics Read** 권한만 가진 `ANALYTICS_API_TOKEN`을 입력합니다. API 토큰은 Worker Secret으로 저장합니다. Pages 변수, 브라우저 설정, 공개 레포에는 이 API 토큰을 입력하지 않습니다.
+
+비콘과 조회 권한이 연결되면 7·30·90일 방문·조회·인기 글·유입 호스트를 표시합니다. Cloudflare 수집·샘플링 방식에 따라 집계되며, 연결 정보가 비어 있으면 미연동으로 표시합니다. GitHub Pages와 기존 Cloudflare Workers Free 한도에서 시작하며, 이번 설정은 별도 유료 서비스를 추가하지 않습니다. [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/) · [Cloudflare 데이터 보관 및 수집](https://developers.cloudflare.com/web-analytics/faq/)

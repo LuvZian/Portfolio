@@ -3,12 +3,15 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import remarkStringify from "remark-stringify";
+import rehypeSlug from "rehype-slug";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import rehypeHighlight from "rehype-highlight";
 import rehypeStringify from "rehype-stringify";
 import { visit } from "unist-util-visit";
 import { Problem } from "./security.mjs";
 
-const markdown = unified().use(remarkParse).use(remarkGfm).use(remarkStringify);
+const markdown = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkStringify);
 export const mediaName = /^[a-f0-9]{24}\.webp$/;
 
 function transformImages(tree, transform) {
@@ -34,16 +37,38 @@ export function publicMarkdown(body, id, allowed, used) {
   return markdown.stringify(tree);
 }
 
-export function previewMarkdown(body, id) {
+export function inspectMarkdown(body) {
+  const images = [];
+  const relative = [];
+  const tree = markdown.parse(body);
+  transformImages(tree, value => { if (!/^studio-image:[a-f0-9]{24}\.webp$/.test(value)) images.push(value); return value; });
+  visit(tree, ["link", "definition"], node => {
+    if (/^(?:\.{1,2}\/|[^#/:]+\.(?:md|png|jpg|jpeg|webp)(?:#.*)?$)/i.test(node.url)) relative.push(node.url);
+  });
+  return { images: [...new Set(images)].slice(0, 20), relative: [...new Set(relative)].slice(0, 20), platformSyntax: /\[\[|^>\s*\[!/m.test(body) };
+}
+
+export function previewMarkdown(body, id, revision = "") {
   const tree = markdown.parse(body);
   transformImages(tree, url => {
     const name = url.startsWith("studio-image:") && url.slice("studio-image:".length);
-    return name && mediaName.test(name) ? `/studio/api/images/${id}/${name}` : "#";
+    return name && mediaName.test(name) ? `/studio/api/images/${id}/${name}${revision ? `?revision=${revision}` : ""}` : "#";
   });
   visit(tree, ["link", "definition"], node => {
     if (!/^(?:https?:\/\/|mailto:|#|\/studio\/api\/images\/)/i.test(node.url)) node.url = "#";
   });
   const render = unified().use(remarkRehype, { clobberPrefix: "journal-preview-" })
+    .use(rehypeSlug, { prefix: "journal-preview-" })
+    .use(() => tree => visit(tree, "element", node => {
+      if (node.tagName === "a" && typeof node.properties.href === "string" && /^https?:\/\//i.test(node.properties.href)) {
+        node.properties.target = "_blank";
+        node.properties.rel = ["noopener", "noreferrer"];
+      }
+      if (node.tagName !== "img" || typeof node.properties.title !== "string") return;
+      const details = node.properties.title.match(/^(.*)\s*\| studio-width:(320|640|960|1280)$/);
+      if (details) { node.properties.title = details[1].trim(); node.properties.width = Number(details[2]); }
+    }))
+    .use(rehypeKatex, { output: "mathml" })
     .use(rehypeHighlight, { ignoreMissing: true }).use(rehypeStringify);
   return render.stringify(render.runSync(tree));
 }

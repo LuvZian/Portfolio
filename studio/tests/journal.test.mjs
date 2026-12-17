@@ -38,10 +38,13 @@ test("preview drops raw HTML, unsafe links and remote images, keeping GFM and co
 test("private paths and write API require an unexpired session, exact origin and a valid CSRF token", async () => {
   const session = await seal(env, "session", { uid: "123", token: "ghu_test", csrf: "test", expires: Date.now() + 5000 });
   assert.equal(await open(env, "oauth", session), null);
-  for (const path of ["categories", "posts", `posts/${id}`, `images/${id}/${"a".repeat(24)}.webp`]) {
+  for (const path of ["categories", "library", "analytics", "posts", `posts/${id}`, `posts/${id}/history`, `posts/${id}/export?scope=private`, `images/${id}/${"a".repeat(24)}.webp`]) {
     assert.equal((await worker.fetch(request(api + path), env)).status, 401);
   }
   const cookie = `journal-session=${session}`;
+  for (const path of ["import", "library", `posts/${id}/history/${"a".repeat(40)}`]) {
+    assert.equal((await worker.fetch(request(api + path, { method: "POST" }), env)).status, 401);
+  }
   const unauthorizedCategory = await worker.fetch(request(api + "categories", {
     method: "PUT", headers: { Cookie: cookie, Origin: "https://luvzian.github.io", "X-Journal-CSRF": "test" },
   }), env);
@@ -211,4 +214,69 @@ test("publication is atomic, uses explicit content and assets, preserves drafts 
     assert.equal(restored.body, updated.body);
     assert.equal((await store.get(id)).images[0], name);
   } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Markdown import reads safe frontmatter and signals external files and unsupported syntax", async () => {
+  const { importMarkdown } = await import("../transfer.mjs");
+  const value = importMarkdown('---\ntitle: "공부 기록"\ndescription: 메모\ntags: [Spring, Test]\nlang: ko\n---\n\n## 개요\n\n![첨부](./picture.png)\n\n[[Obsidian]]');
+  assert.equal(value.title, "공부 기록");
+  assert.equal(value.summary, "메모");
+  assert.deepEqual(value.tags, ["Spring", "Test"]);
+  assert.deepEqual(value.images, ["./picture.png"]);
+  assert.equal(value.platformSyntax, true);
+  assert.throws(() => importMarkdown("---\ntitle: !!js/function '() => false'\n---\nTest"), /import-metadata/);
+  assert.throws(() => importMarkdown("---\nslug: ../private\n---\nTest"), /import-metadata/);
+});
+
+test("taxonomy projects post metadata and leaves original records and publication untouched", async () => {
+  const { updateLibrary, activeCategories, projectMetadata } = await import("../library.mjs");
+  const original = { category: "backend", tags: ["Spring", "Java"], title: "Original" };
+  const defaults = { backend: "Backend", java: "Java" };
+  let state = updateLibrary({ action:"tag-move", name:"Spring", target:"Java" }, {}, defaults, [original]);
+  state = updateLibrary({ action:"category-delete", key:"backend", target:"uncategorized" }, state, { ...defaults, uncategorized: "Uncategorized" }, [original]);
+  assert.equal(Object.hasOwn(activeCategories(defaults, {}, state), "backend"), false);
+  assert.deepEqual(projectMetadata(original, state), { ...original, category:"uncategorized", tags:["Java"] });
+  assert.equal(original.category, "backend");
+  assert.throws(() => updateLibrary({ action:"tag-delete", name:"Java" }, state, defaults, [original]), /tag-in-use/);
+  const templateId = "11111111-2222-4333-8444-555555555555";
+  state = updateLibrary({ action:"template-save", id:templateId, title:"Template", body:"## Original" }, state, defaults, [original]);
+  state = updateLibrary({ action:"template-save", id:templateId, title:"Renamed", body:"## Updated" }, state, defaults, [original]);
+  assert.equal(state.templates[templateId].body, "## Updated");
+  state = updateLibrary({ action:"template-delete", id:templateId }, state, defaults, [original]);
+  assert.deepEqual(state.templates, {});
+
+});
+
+test("diff and private learning stats read only the selected data", async () => {
+  const { activity, lineDiff, markdownFile } = await import("../assets/workspace-data.mjs");
+  assert.deepEqual(lineDiff("a\nb\nc", "a\nx\nc").map(row=>row.kind), ["context","delete","add","context"]);
+  const report = activity([
+    { createdAt:"2026-12-17T09:00:00Z", status:"private", title:"K", tags:["API"], category:"test" },
+    { createdAt:"2026-12-17T09:00:00Z", status:"draft", title:"Removed", tags:[], category:"test", deletedAt:"2026-12-18" },
+  ], new Date("2026-12-17T10:00:00Z"));
+  assert.equal(report.counts.private,1);
+  assert.equal(report.counts.draft,0);
+  assert.equal(report.calendar.at(-1).count,1);
+  assert.match(markdownFile({ title:"T", tags:[], body:"![](studio-image:"+"a".repeat(24)+".webp)" }, undefined, "images/"), /!\[\]\(images\//);
+});
+
+test("visitor analytics has an explicit unconnected state and returns provider aggregates only", async () => {
+  const { visitorAnalytics } = await import("../analytics.mjs");
+  assert.deepEqual(await visitorAnalytics({}, 30), { connected:false });
+  await assert.rejects(() => visitorAnalytics({}, 2), /invalid/);
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(new URL(url).hostname, "api.cloudflare.com");
+    assert.equal(JSON.parse(options.body).variables.filter.requestHost, "luvzian.github.io");
+    return Response.json({ data:{ viewer:{ accounts:[{ totals:[{ count:4,sum:{visits:3} }], journal:[{count:2}],
+      paths:[{dimensions:{requestPath:"/journal/fixture/"},count:1},{dimensions:{requestPath:"/studio/"},count:99}],
+      daily:[{ dimensions:{date:"2026-12-17"},count:4 }],sources:[{ dimensions:{refererHost:"example.org"},count:1 }],
+    }] } } });
+  };
+  try {
+    const data = await visitorAnalytics({ ANALYTICS_ACCOUNT_ID:"id", ANALYTICS_SITE_TAG:"tag", ANALYTICS_API_TOKEN:"test" }, 7);
+    assert.equal(data.views,4);
+    assert.equal(data.journal,2);
+    assert.deepEqual(data.posts,[{label:"/journal/fixture/",count:1}]);
+  } finally { globalThis.fetch = original; }
 });

@@ -186,3 +186,69 @@ dialog::backdrop { background: #120b29bb; }
   [data-mode="split"] .editor-panes { grid-template-columns: minmax(0, 1fr); }
   [data-mode="split"] .prose { border-inline-start: 0; border-top: 1px solid var(--border); }
 }
+
+.title-field { gap: 6px; color: var(--muted); }
+#title {
+  field-sizing: content; min-height: 53px; max-height: 210px; resize: none; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: var(--button-radius);
+  background: color-mix(in srgb, var(--surface) 55%, var(--background)); color: var(--text);
+  font: 680 clamp(1.625rem, 2.5vw, 2rem)/1.3 var(--sans); letter-spacing: -.025em;
+}
+#title::placeholder { color: var(--muted); opacity: .76; }
+#title:focus-visible { border-color: var(--ink); outline-offset: 2px; }
+.editor-meta { margin-top: 8px; }
+.editor-meta button { min-height: 32px; }
+.settings-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; max-height: 100%; height: 100dvh; max-width: 100%; width: min(440px, 100%);
+  border-radius: 18px 0 0 18px; padding: var(--space); overflow: auto; align-content: start;
+}
+.settings-group { min-width: 0; margin: 0; border: 0; border-top: 1px solid var(--border); padding: 7px 0 0; display: grid; gap: 9px; }
+.settings-group legend { color: var(--ink); font-size: .9rem; font-weight: 700; padding-right: 8px; }
+.workspace-dialog { width: min(92%, 720px); max-height: min(86dvh, 860px); overflow-y: auto; }
+.workspace-dialog > div + div, #publish-form, .workspace-form { display: grid; gap: 10px; }
+.workspace-dialog fieldset { min-width: 0; }
+.workspace-dialog .row h2 { margin: 0; }
+.workspace-dialog textarea { resize: vertical; }
+.studio-nav, .pagination { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 0 15px; }
+.studio-nav button { background: var(--surface); }
+.pagination { justify-content: end; align-items: center; }
+.filter-bar { grid-template-columns: minmax(125px, 1fr) repeat(4, minmax(92px,.35fr)) auto auto; }
+.empty-state { display: flex; align-items: center; gap: 16px; padding: 14px; }
+.empty-state img { width: clamp(62px, 14vw, 96px); height: auto; }
+.empty-state p { margin-block-end: 6px; }
+.publish-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.publish-grid > :nth-child(-n + 2) { grid-column: 1 / -1; }
+.editor-menu summary { border: 1px solid var(--border); }
+.editor-menu .menu-window button { width: 100%; }
+.prose .preview-toc { border-block-end: 1px solid var(--border); padding-bottom: 8px; }
+.prose .preview-toc ol { margin: 0; padding-inline-start: 22px; }
+.prose h2 { border-block-end: 1px solid var(--border); padding-bottom: 5px; }
+.prose h3 { font-size: 1.2rem; }
+.diff { max-height: 48vh; white-space: pre-wrap; overflow: auto; padding: 9px; background: var(--background); border-radius: var(--tag-radius); }
+.diff span { display: block; overflow-wrap: anywhere; }
+.diff .add { background: color-mix(in srgb,var(--success) 20%,var(--background)); }
+.diff .delete { background: color-mix(in srgb,var(--danger) 20%,var(--background)); }
+.stats-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.stats-list { padding-left: 20px; overflow-wrap: anywhere; }
+.activity-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7,1fr); grid-template-columns: repeat(26,minmax(5px,1fr)); gap: 3px; }
+.activity-grid span { aspect-ratio: 1; border-radius: 2px; background: color-mix(in srgb,var(--ink) 12%,var(--background)); }
+.activity-grid [data-level="1"] { background: color-mix(in srgb,var(--ink) 36%,var(--background)); }
+.activity-grid [data-level="2"] { background: color-mix(in srgb,var(--ink) 65%,var(--background)); }
+.activity-grid [data-level="3"] { background: var(--ink); }
+@media (max-width: 760px) {
+  .filter-bar { grid-template-columns: repeat(2,minmax(0,1fr)) auto auto; }
+  .filter-bar .search-field { grid-column: 1 / -1; }
+}
+@media (max-width: 510px) {
+  #title { font-size: clamp(1.375rem, 5vw, 1.625rem); }
+  .settings-drawer { border-radius: 0; width: 100%; }
+  .stats-grid, .publish-grid { grid-template-columns: minmax(0,1fr); }
+  .editor-actions { flex-wrap: wrap; }
+}
+.toolbar select { width: 50px; min-height: 38px; padding: 0 4px; border: 0; font-size: .82rem; }
+.detail-media { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--tag-radius); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .settings-drawer[open] { animation: studio-drawer-in 160ms ease-out; }
+  @keyframes studio-drawer-in { from { opacity: .5; transform: translateX(12px); } }
+}

@@ -21,14 +21,23 @@ function isSafeImage(src: unknown): src is string {
   return typeof src === "string" && (src.startsWith("/") && !src.startsWith("//") || src.startsWith("https://"));
 }
 
-function inlineImage({ src, alt }: ComponentProps<"img">) {
-  if (!isSafeImage(src)) return null;
-  return <Image className="journal-inline-image" src={src} alt={alt ?? ""} width={800} height={450} />;
+function imageDetails(title?: string) {
+  const match = title?.match(/^(.*)\s*\| studio-width:(320|640|960|1280)$/);
+  return { caption: (match ? match[1] : title)?.trim(), width: match ? Number(match[2]) : undefined };
 }
 
-function imageBlock({ src, alt }: ComponentProps<"img">) {
+function inlineImage({ src, alt, title }: ComponentProps<"img">) {
   if (!isSafeImage(src)) return null;
-  return <Viewer images={[{ src, alt: alt || "게시글 이미지", caption: alt || "게시글 이미지", width: 1200, height: 800 }]} />;
+  const { caption, width = 800 } = imageDetails(title);
+  return <Image className="journal-inline-image" src={src} alt={alt ?? ""} title={caption} width={width} height={Math.round(width * 9 / 16)} />;
+}
+
+function imageBlock({ src, alt, title }: ComponentProps<"img">) {
+  if (!isSafeImage(src)) return null;
+  const { caption, width = 1200 } = imageDetails(title);
+  return <div className="journal-article-image" style={{ maxWidth: width }}><Viewer images={[
+    { src, alt: alt ?? "", caption: caption || alt || "게시글 이미지", width, height: Math.round(width * 2 / 3) },
+  ]} /></div>;
 }
 
 function codeBlock({ children }: ComponentProps<"pre">) {
