@@ -18,7 +18,7 @@ export interface Project {
   stack: string[];
   github: string;
   service?: string;
-  serviceLabel?: string;
+  deployment: "development" | "ended";
   cover: ArchiveImage;
   gallery: ArchiveImage[];
   problem: string;
@@ -50,7 +50,7 @@ export const projects: Project[] = [
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript", "PWA"],
     github: `${organization}/pawmento`,
     service: "https://pawmento.newlecture.com/",
-    serviceLabel: "개발 서버",
+    deployment: "development",
     cover: image("pawmento-cover", 1440, 810, "PawMento 서비스 소개 슬라이드", "세이지 그린 PawMento 로고 옆에 모바일 일상 홈과 기억의 정원 화면을 배치한 발표 자료"),
     gallery: [
       image("pawmento-calendar", 360, 720, "기록 캘린더", "날짜별 반려동물 기록을 확인하는 PawMento 월간 캘린더"),
@@ -97,6 +97,7 @@ export const projects: Project[] = [
     role: "초기 기획 · UI/UX · 풀스택 개발",
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript"],
     github: `${organization}/DevMozip`,
+    deployment: "ended",
     cover: image("devmozip-cover", 1440, 1000, "DevMozip 실제 메인 화면", "보라색 포인트의 DevMozip에서 AI 팀원 추천 입력과 프로젝트 모집 목록을 보여 주는 실제 메인 화면"),
     gallery: [
       image("devmozip-cover", 1440, 1000, "메인과 프로젝트 탐색", "AI 팀원 추천과 프로젝트 모집 목록"),

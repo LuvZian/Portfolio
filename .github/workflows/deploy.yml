@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - name: Refresh public GitHub activity
         if: github.event_name != 'pull_request'
         run: npm run activity
@@ -48,6 +49,8 @@ jobs:
           test -s out/images/branding/dreamcore-og.jpg
           test -s out/images/dreamcore/workspace-night.webp
           test -s out/images/dreamcore/workspace-morning.webp
+          test ! -e out/studio
+          test ! -e out/journal/static-empty
           touch out/.nojekyll
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'LuvZian/luvzian.github.io'

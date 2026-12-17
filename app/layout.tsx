@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <DocumentLocale />
           <RouteScrollHistory />
           <a className="skip-link" href="#main"><Text value="본문으로 건너뛰기" /></a>
-          <Header noteCommands={journalEntries().map(note => ({ name: note.title, hint: `Journal · ${note.description}`, href: `/journal/${note.slug}/` }))} />
+          <Header noteCommands={journalEntries().map(note => ({ name: note.title, hint: note.description, lang: note.lang, keywords: [note.translation?.title, note.translation?.description, ...note.tags].join(" "), alternate: note.translation && { name: note.translation.title, hint: note.translation.description }, href: `/journal/${note.slug}/` }))} />
           <div className="site-content">{children}</div>
           <Footer />
         </Providers>

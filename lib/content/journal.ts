@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { cache } from "react";
 import matter from "gray-matter";
@@ -6,7 +6,6 @@ import { categories, tagSlug, type JournalCategory, type JournalEntry, type Jour
 
 export interface JournalBody extends JournalLanguage {
   body: string;
-  format: "md" | "mdx";
 }
 
 export interface JournalArticle extends JournalEntry, JournalBody {
@@ -32,11 +31,12 @@ function list(value: unknown) {
   throw new Error("Expected a list of nonempty strings.");
 }
 
-function parse(path: string, category: JournalCategory, format: JournalArticle["format"]): JournalArticle | null {
-  const { content, data } = matter(readFileSync(path, "utf8"));
-  if (data.draft === true) return null;
-  if (data.draft !== undefined && data.draft !== false) throw new Error("draft must be a boolean.");
-  const { title, slug, description, date, updatedAt, coverImage } = data;
+function parse(path: string, category: JournalCategory): JournalArticle {
+  const source = readFileSync(path, "utf8");
+  if (!/^---[ \t]*\r?\n/.test(source)) throw new Error("Expected YAML frontmatter.");
+  const { content, data } = matter(source);
+  if ((data.draft !== undefined && data.draft !== false) || (data.status !== undefined && data.status !== "published")) throw new Error("Only published content belongs in this directory.");
+  const { title, slug, description, date, updatedAt, coverImage, pinned, publishedAt, author } = data;
   const lang = data.lang ?? "ko";
   if (lang !== "ko" && lang !== "en") throw new Error("lang must be ko or en.");
   if (typeof title !== "string" || !title.trim() || typeof description !== "string" || !description.trim() ||
@@ -50,8 +50,8 @@ function parse(path: string, category: JournalCategory, format: JournalArticle["
   const tags = list(data.tags);
   if (tags.some(tag => !tagSlug(tag) || tagSlug(tag) === emptyParam)) throw new Error("Invalid tag.");
   const count = content.trim().split(/\s+/).length;
-  return { lang, title, slug, description, date, updatedAt, category, tags, coverImage, relatedProjects: list(data.relatedProjects),
-    minutes: Math.max(1, Math.ceil(count / 180)), body: content, format };
+  return { lang, title, slug, description, date, updatedAt, publishedAt: typeof publishedAt === "string" ? publishedAt : undefined, author: typeof author === "string" ? author : undefined, pinned: pinned === true, category, tags, coverImage, relatedProjects: list(data.relatedProjects),
+    minutes: Math.max(1, Math.ceil(count / 180)), body: content };
 }
 
 export const journalArticles = cache(() => {
@@ -60,14 +60,14 @@ export const journalArticles = cache(() => {
   const variants = new Map<string, JournalArticle>();
   for (const category of Object.keys(categories) as JournalCategory[]) {
     const directory = join(root, category);
+    if (!existsSync(directory)) continue;
     const files = readdirSync(directory, { withFileTypes: true });
     for (const file of files) {
       const extension = extname(file.name);
       if (!file.isFile() || (extension !== ".md" && extension !== ".mdx")) continue;
       const path = join(directory, file.name);
       try {
-        const article = parse(path, category, extension === ".md" ? "md" : "mdx");
-        if (!article) continue;
+        const article = parse(path, category);
         const languageSuffix = file.name.slice(0, -extension.length).match(/\.(ko|en)$/)?.[1];
         if (languageSuffix && languageSuffix !== article.lang) throw new Error("The filename language suffix must match lang.");
         const collection = languageSuffix ? variants : bySlug;
@@ -83,15 +83,15 @@ export const journalArticles = cache(() => {
     if (!original || original.lang === variant.lang || original.category !== variant.category) {
       throw new Error(`A translation needs a published original in the same category: ${variant.slug}`);
     }
-    const { lang, title, description, body, format, minutes } = variant;
-    original.translation = { lang, title, description, body, format, minutes };
+    const { lang, title, description, body, minutes } = variant;
+    original.translation = { lang, title, description, body, minutes };
   }
   return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 });
 
 export const journalEntries = cache((): JournalEntry[] => journalArticles().map(({
-  lang, title, slug, description, date, updatedAt, category, tags, coverImage, relatedProjects, minutes, translation,
-}) => ({ lang, title, slug, description, date, updatedAt, category, tags, coverImage, relatedProjects, minutes,
+  lang, title, slug, description, date, updatedAt, publishedAt, author, pinned, category, tags, coverImage, relatedProjects, minutes, translation,
+}) => ({ lang, title, slug, description, date, updatedAt, publishedAt, author, pinned, category, tags, coverImage, relatedProjects, minutes,
   translation: translation && { lang: translation.lang, title: translation.title, description: translation.description, minutes: translation.minutes },
 })));
 

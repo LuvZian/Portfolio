@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useT } from "@/components/locale";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Link2 } from "lucide-react";
 
 export function CopyableCode({ children }: { children: ReactNode }) {
   const t = useT();
@@ -22,6 +22,24 @@ export function CopyableCode({ children }: { children: ReactNode }) {
     </button>
     <span className="sr-only" role="status">{status && t(status)}</span>
     <pre ref={pre}>{children}</pre>
+  </div>;
+}
+
+export function CopyArticleLink() {
+  const t = useT();
+  const [status, setStatus] = useState("");
+  return <div className="journal-share">
+    <button type="button" className="button button-outline" onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
+        setStatus("글 링크를 복사했습니다.");
+      } catch {
+        setStatus("링크를 복사하지 못했습니다.");
+      }
+    }}>
+      <Link2 size={16} aria-hidden="true" />{t(status === "글 링크를 복사했습니다." ? "복사됨" : "글 링크 복사")}
+    </button>
+    <span className="sr-only" role="status">{status && t(status)}</span>
   </div>;
 }
 

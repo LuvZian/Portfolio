@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Journal Studio · Zian's Workspace</title>
+  <link rel="icon" href="/studio/assets/cat.webp">
+  <link rel="stylesheet" href="/studio/assets/studio.css">
+  <script type="module" src="/studio/assets/studio.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/studio/"><img src="/studio/assets/cat.webp" alt="" width="42" height="42"> Journal Studio</a>
+    <div class="actions">
+      <button type="button" id="ko" lang="ko" aria-label="한국어" aria-pressed="true">KO</button>
+      <button type="button" id="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      <button type="button" id="theme" data-t="theme">테마 전환</button>
+      <button type="button" id="logout" data-t="logout" hidden>로그아웃</button>
+    </div>
+  </header>
+  <main>
+    <section id="login" class="panel" hidden>
+      <img src="/studio/assets/cat.webp" alt="" width="64" height="64">
+      <h1>Journal Studio</h1>
+      <p data-t="signInDescription">GitHub로 로그인해 개발일지를 관리하세요.</p>
+      <a class="button primary" href="/studio/auth/login" data-t="signIn">GitHub로 로그인</a>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="row">
+        <h1 data-t="posts">개발일지</h1>
+        <button type="button" id="new" class="primary" data-t="newPost">새 글</button>
+      </div>
+      <dl class="counts" id="counts"></dl>
+      <div class="row panel">
+        <label><span data-t="search">글 검색</span><input type="search" id="search"></label>
+        <label><span data-t="category">카테고리</span><select id="category-filter"></select></label>
+        <label><span data-t="view">보기</span><select id="view-filter"></select></label>
+      </div>
+      <ul class="posts" id="posts"></ul>
+      <section class="panel deployment">
+        <h2 data-t="latestDeployment">최근 배포</h2>
+        <div id="deployment"></div>
+        <button type="button" id="refresh" data-t="refresh">새로고침</button>
+      </section>
+    </section>
+    <section id="editor" hidden>
+      <div class="row">
+        <button type="button" id="back" data-t="back">목록으로</button>
+        <div class="actions">
+          <button type="button" id="preview-toggle" aria-pressed="false" data-t="preview">미리보기</button>
+          <button type="button" id="focus" aria-pressed="false" data-t="focus">집중 모드</button>
+          <button type="button" id="save" data-t="save">저장</button>
+          <button type="button" id="publish" class="primary" data-t="publish">공개 발행</button>
+        </div>
+      </div>
+      <h1 class="sr-only" data-t="editor">글 편집</h1>
+      <label class="title-field"><span data-t="title">제목</span><input id="title" maxlength="140"></label>
+      <div class="editor-layout">
+        <div class="writing">
+          <div class="toolbar" id="toolbar" role="group" data-label="tools"></div>
+          <label><span data-t="markdown">Markdown 본문</span><textarea id="body" maxlength="65000" spellcheck="false"></textarea></label>
+          <label class="check"><input id="translation-enabled" type="checkbox"><span data-t="addTranslation">작성한 번역본 추가</span></label>
+          <div class="translation" id="translation-fields" hidden>
+            <label><span data-t="translatedTitle">번역 제목</span><input id="translated-title" maxlength="140"></label>
+            <label><span data-t="translatedSummary">번역 요약</span><textarea id="translated-summary" maxlength="400"></textarea></label>
+            <label><span data-t="translatedBody">번역 본문</span><textarea id="translated-body" maxlength="65000" spellcheck="false"></textarea></label>
+          </div>
+          <div class="panel prose" id="preview" hidden></div>
+        </div>
+        <aside class="panel settings" id="settings">
+          <label><span data-t="summary">요약</span><textarea id="summary" maxlength="400"></textarea></label>
+          <label><span data-t="slug">URL 슬러그</span><input id="slug" maxlength="90" placeholder="spring-transactions"></label>
+          <label><span data-t="category">카테고리</span><select id="category"></select></label>
+          <label><span data-t="tags">태그 · 쉼표로 구분</span><input id="tags" maxlength="500"></label>
+          <label><span data-t="originalLanguage">원문 언어</span><select id="language"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label>
+          <label><span data-t="visibility">저장 상태</span><select id="visibility"></select></label>
+          <label class="check"><input id="pinned" type="checkbox"><span data-t="pin">상단 고정</span></label>
+          <label><span data-t="cover">대표 이미지</span><select id="cover"></select></label>
+          <label><span data-t="addImage">이미지 추가</span><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
+          <ul id="images" class="images"></ul>
+          <div class="actions">
+            <button type="button" id="unpublish" data-t="unpublish" hidden>공개 내리기</button>
+            <button type="button" id="trash" data-t="trash">휴지통으로 이동</button>
+            <button type="button" id="restore" data-t="restore" hidden>복구</button>
+          </div>
+          <div id="post-deployment"></div>
+        </aside>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite" class="status"></p>
+  </main>
+  <dialog id="confirmation" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2><p id="confirm-description"></p>
+      <div class="actions"><button value="cancel" autofocus data-t="cancel">취소</button>
+        <button value="approve" id="approve" class="primary"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

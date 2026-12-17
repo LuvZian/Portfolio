@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ComponentProps, ReactElement } from "react";
 import type { Element, Root } from "hast";
 import { evaluate } from "@mdx-js/mdx";
@@ -16,8 +17,17 @@ import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
 
 type Heading = { id: string; title: string };
 
+function isSafeImage(src: unknown): src is string {
+  return typeof src === "string" && (src.startsWith("/") && !src.startsWith("//") || src.startsWith("https://"));
+}
+
+function inlineImage({ src, alt }: ComponentProps<"img">) {
+  if (!isSafeImage(src)) return null;
+  return <Image className="journal-inline-image" src={src} alt={alt ?? ""} width={800} height={450} />;
+}
+
 function imageBlock({ src, alt }: ComponentProps<"img">) {
-  if (typeof src !== "string" || !src || !(src.startsWith("/") && !src.startsWith("//") || src.startsWith("https://"))) return null;
+  if (!isSafeImage(src)) return null;
   return <Viewer images={[{ src, alt: alt || "게시글 이미지", caption: alt || "게시글 이미지", width: 1200, height: 800 }]} />;
 }
 
@@ -49,14 +59,18 @@ export async function compileJournal(article: JournalBody) {
         }
         const onlyChild = element.children[0];
         if (element.tagName === "p" && element.children.length === 1 && onlyChild?.type === "element" &&
-            onlyChild.tagName === "img" && index !== undefined && parent) parent.children[index] = onlyChild;
+            onlyChild.tagName === "img"
+            && index !== undefined && parent) {
+          onlyChild.tagName = "journal-image";
+          parent.children[index] = onlyChild;
+        }
       });
     };
   }
   const { default: Content } = await evaluate(article.body, {
-    ...runtime, format: article.format,
+    ...runtime, format: "md",
     remarkPlugins: [remarkGfm, remarkMath],
     rehypePlugins: [rehypeSlug, journalStructure, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
   });
-  return { headings, rendered: <Content components={{ img: imageBlock, pre: codeBlock, a: anchor }} /> };
+  return { headings, rendered: <Content components={{ img: inlineImage, "journal-image": imageBlock, pre: codeBlock, a: anchor }} /> };
 }

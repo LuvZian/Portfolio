@@ -80,18 +80,66 @@ PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 �
 
 공통 UI 문구는 `lib/i18n/messages.ts`, 프로젝트·프로필·다이어그램의 영어 번역은 `lib/i18n/content.en.json`에서 관리합니다. 기존 한국어 문구가 바뀌면 사전의 해당 키와 번역도 함께 수정합니다.
 
-## Dev Journal
+## 개발일지와 Journal Studio
+
+공개 개발일지는 [luvzian.github.io/journal/](https://luvzian.github.io/journal/)에서 읽을 수 있습니다. /journal/, 글·카테고리·태그 경로, 검색 데이터, RSS, sitemap은 기존 GitHub Pages 빌드에서 생성됩니다. 관리자 UI와 API는 별도로 배포하는 Cloudflare Worker의 같은 Origin에서 동작합니다. 새 데이터베이스 없이 GitHub에 모든 원본을 보관합니다.
+
+| 위치 | 저장하는 내용 |
+| --- | --- |
+| `LuvZian/luvzian.github.io:main`의 `content/journal/<category>/` | 공개 승인한 Markdown과 Frontmatter. 번역은 같은 폴더의 `<slug>.ko.md` 또는 `<slug>.en.md` |
+| 같은 저장소의 `content/journal/.published/`, `public/images/journal/` | 공개 글의 파일 관리 정보와 해당 글이 사용하는 이미지 |
+| 별도 Private 저장소의 `journal/posts/`, `journal/index.json`, `journal/images/` | 초안·비공개 글·공개 글의 편집본, 휴지통, 비공개 이미지 |
+| `studio/` | Worker 인증·GitHub API와 Journal Studio 화면. GitHub Pages 산출물에는 이 디렉터리가 들어가지 않습니다. |
+
+공개 Frontmatter는 `id`, `title`, `slug`, `description`(요약), `category`, `tags`, `coverImage`, `lang`, `date`(작성일), `createdAt`, `updatedAt`, `publishedAt`, `pinned`, `author`를 사용합니다. 카테고리는 `content/journal/categories.json`에서 관리합니다. 렌더러는 Markdown과 GFM 표, 체크리스트, 코드 강조·복사, 이미지, 인용, Mermaid 코드 블록 및 수식을 지원합니다. 기존 `.mdx` 확장자도 Markdown으로 읽습니다. 본문 HTML과 실행 가능한 JSX는 렌더링하지 않습니다.
+
+실제로 작성한 번역만 추가합니다. 번역을 제공한 글도 URL은 하나이며, 번역이 없는 경우 원문 언어를 안내합니다. 공개 사이트의 언어와 테마 설정은 해당 주소의 브라우저 저장소에 보관됩니다. Studio에서도 언어와 테마를 따로 바꿀 수 있습니다.
+
+과거에 공개 저장소에 들어 있던 빈 초안 템플릿 다섯 개는 현재 공개 브랜치에서 제거했습니다. 기존 커밋에는 남아 있습니다. 실제 초안, 비공개 자료, 인증 정보는 Private 저장소나 로컬에 보관하세요.
+
+### 최초 운영 설정
+
+1. GitHub에서 `LuvZian/journal-private`처럼 전용 저장소를 **Private**으로 만들고 README를 추가해 `main`을 초기화합니다. 실제 이름이 다르면 아래 `DRAFT_REPOSITORY`를 바꿉니다.
+2. Cloudflare에서 Workers의 `workers.dev` 서브도메인을 확인합니다. 예를 들어 Worker를 설정하면 관리자 주소는 `https://zian-journal-studio.<Cloudflare 서브도메인>.workers.dev/studio/`입니다. 기본 설정을 유지하면 Worker 이름은 `zian-journal-studio`입니다.
+3. [GitHub App 생성](https://github.com/settings/apps/new) 화면에서 개인용 앱을 등록합니다. Homepage URL은 `https://luvzian.github.io/`, Callback URL은 정확히 `https://<Worker Origin의 호스트>/studio/auth/callback`으로 지정합니다. 사용자 액세스 토큰 만료를 사용하고 Webhook은 비활성화합니다. 설치 범위는 **Only on this account**를 선택합니다. 저장소 권한은 **Contents Read and write**, **Actions Read-only**, 자동으로 부여되는 **Metadata Read-only**입니다. 계정 권한과 Webhook 이벤트는 비워 둡니다.
+4. App을 LuvZian 계정에 설치하면서 **Only select repositories**로 실제 Pages 저장소와 전용 Private 저장소 두 개만 선택합니다. 설치 관리 화면 `https://github.com/settings/installations/<숫자>`의 숫자를 `INSTALLATION_ID`로 사용합니다. Pages 브랜치 정책은 사용자에게 GitHub App을 통한 일반 커밋을 허용해야 합니다. 기존 정책을 변경해야 하는 경우 먼저 정책을 확인하세요.
+5. 아래 환경변수를 Cloudflare에 등록하고 Worker를 별도로 배포합니다. App의 **Client ID**와 새 **Client Secret**을 사용합니다. 만료되는 GitHub App 사용자 토큰을 쓰므로 설치용 Private Key는 생성할 필요가 없습니다. GitHub App 사용자 ID와 두 저장소의 실제 Push 권한을 로그인 때 확인하고, 관리 API에서도 권한을 확인합니다. 토큰은 Worker가 암호화한 HttpOnly 세션에만 저장됩니다. 로그인에는 OAuth state와 PKCE를 사용하며, 쓰기 API는 같은 Origin과 CSRF 토큰을 요구합니다.
+
+| 환경변수 | 값 |
+| --- | --- |
+| `STUDIO_ORIGIN` | `https://zian-journal-studio.<서브도메인>.workers.dev`처럼 경로와 마지막 슬래시를 제외한 Origin |
+| `ADMIN_ID` | `122139484`. `gh api users/LuvZian --jq .id`로 다시 확인할 수 있습니다. |
+| `GITHUB_CLIENT_ID` | App 설정의 Client ID |
+| `GITHUB_CLIENT_SECRET` | App에서 발급한 값. Cloudflare Secret으로 등록 |
+| `SESSION_KEY` | `openssl rand -base64 32`로 만든 키. Cloudflare Secret으로 등록 |
+| `INSTALLATION_ID` | 해당 App 설치의 숫자 ID |
+| `DRAFT_REPOSITORY` | 예를 들어 `LuvZian/journal-private` |
+| `DRAFT_BRANCH` | 초기화한 비공개 저장소의 브랜치. 예: `main` |
+
+설정 예제는 [studio/.dev.vars.example](studio/.dev.vars.example)에 있습니다. Wrangler는 Node.js 24에서 실행합니다. 실제 값은 예제 파일을 복사한 `studio/.dev.vars`에 넣어 로컬에서 쓰거나, 소스 디렉터리 밖의 권한 제한 파일로 만들어 `--secrets-file`로 운영 배포 시 전달합니다. 실제 값이 든 파일은 Git에 추가하지 않습니다.
 
 ```sh
-npm run journal:new
+npx --yes wrangler@4.175.0 login
+npm run studio:deploy -- --secrets-file /absolute/path/to/journal-studio-secrets.env
 ```
 
-제목, 카테고리, 슬러그와 태그를 입력하면 `content/journal/<category>/`에 MDX 초안이 생깁니다. 카테고리 이름은 `content/journal/categories.json`에서 관리합니다. 새 카테고리에 글을 작성하면 같은 이름의 디렉터리에 파일을 둡니다. 작성일과 수정일은 `"YYYY-MM-DD"` 문자열을 쓰고, `coverImage`와 `updatedAt`은 필요할 때만 추가합니다. `relatedProjects`에 프로젝트 슬러그를 넣으면 공개 글과 프로젝트가 서로 연결됩니다.
+로컬은 `npm run studio:dev`로 열며, 실제 GitHub 로그인을 로컬에서 시험할 경우 GitHub App에 `http://localhost:8787/studio/auth/callback`을 등록합니다. 쓰기 테스트를 해야 하는 경우 운영 저장소에 시험 글을 발행하기 전에 배포 범위를 확인하세요. GitHub App과 Cloudflare 계정 설정은 운영자가 진행합니다. 무료 플랜으로 시작할 수 있으며, 특히 긴 본문과 여러 이미지의 실제 운영 배포 시간은 최초 설정 후 확인하세요. CPU 또는 요청 한도에 걸리면 글·이미지 크기를 먼저 줄일 수 있습니다. [Cloudflare Workers 한도](https://developers.cloudflare.com/workers/platform/limits/) · [Worker Secret 설정](https://developers.cloudflare.com/workers/configuration/secrets/) · [GitHub App 사용자 인증](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)
 
-원문의 `lang` 기본값은 `ko`입니다. 실제 번역본이 있으면 같은 카테고리 폴더에 `<slug>.en.mdx` 또는 `<slug>.ko.mdx`를 추가하고, 파일명 접미사와 동일한 `lang` 및 원문과 같은 `slug`, `category`를 지정합니다. 번역본에는 번역한 제목, 설명, 본문을 넣습니다. 사이트는 원문 경로 하나로 두 버전을 제공하며, 선택한 언어의 글이 없으면 원문과 원문 언어를 표시합니다. RSS에는 원문만 들어갑니다.
+### 작성, 발행 및 복구
 
-Markdown과 MDX를 지원합니다. GFM 표, 코드 블록, 인용, 이미지, `mermaid` 코드 블록, `$...$`와 `$$...$$` 수식을 사용할 수 있습니다. 글에 직접 JSX를 작성할 수 있으므로 신뢰할 수 있는 작성자의 MDX만 빌드합니다.
+1. 관리자는 설정한 Worker 주소의 `/studio/`에서 GitHub로 로그인합니다. 세션은 최대 1시간입니다. 일반 방문자는 포트폴리오에서 로그인 없이 공개 글을 읽습니다.
+2. 새 글에서 Markdown을 작성하고 요약·카테고리·태그·언어·슬러그를 설정합니다. 브라우저는 입력을 짧게 지연한 뒤 해당 기기에 복구용으로 저장하고, 편집 중인 글을 최대 약 1분 간격으로 Private 저장소에 저장합니다. 수동 저장도 가능합니다. 충돌 시 다른 버전을 덮어쓰지 않으며 현재 입력을 새 초안으로 복사해 복구할 수 있습니다. 공유 기기를 사용했다면 로그아웃 후 해당 Worker의 사이트 데이터도 삭제합니다. 로그아웃은 서버 쪽에 GitHub 토큰 철회를 요청하고 브라우저 세션을 지웁니다.
+3. PNG, JPEG, WebP를 선택하거나 본문에 붙여넣고 드래그할 수 있습니다. 브라우저에서 최대 1,600px WebP로 압축하고 Worker가 실제 이미지 형식과 크기를 확인합니다. 글당 최대 6개, 이미지당 최대 650KB를 저장합니다. 현재 글에 업로드한 이미지 중 본문·번역에서 참조하거나 대표로 선택한 것만 공개됩니다. 초안 본문에서 이미지를 제거·저장한 후 저장소의 이미지도 삭제할 수 있습니다.
+4. **공개 발행** 확인 후 App 사용자 인증으로 `main`에 Markdown과 필요한 이미지를 한 커밋으로 저장합니다. `expectedHeadOid`와 저장본 버전으로 충돌을 감지합니다. 발행 요청과 완료는 구분합니다. Studio에서 GitHub Actions의 빌드·배포 상태를 확인하며, 성공한 뒤 공개 링크를 표시합니다. 실패하면 Private 원본은 그대로 남습니다. 수정하거나 저장한 초안을 다시 발행하면 새 배포가 실행됩니다. [GitHub Pages Actions](https://github.com/LuvZian/luvzian.github.io/actions/workflows/deploy.yml)
+5. **공개 내리기**나 **휴지통으로 이동**을 선택하면 공개 브랜치에서 해당 파일을 제거하고 Pages 배포를 요청합니다. 휴지통에서 복구하면 편집본이 돌아오며 나중에 별도로 다시 발행할 수 있습니다. 이미 공개된 글 또는 이미지는 이전 Git 커밋, 캐시 및 복제본에 남을 수 있습니다.
+6. 백업에는 전용 Private 저장소를 권한이 제한된 기기에 복제해 보관합니다. 삭제·수정 실수는 휴지통을 우선 사용하고, Git을 이용해 복구할 때는 `journal/posts/`, `journal/index.json`, 연결된 이미지 경로의 같은 시점 버전을 함께 복원합니다. 공개 커밋은 이전 기록 위에 복구 커밋을 추가합니다.
 
-글을 완성하면 요약을 채우고 `draft: false`로 변경한 뒤 로컬에서 목록과 상세를 확인합니다. `main` 푸시 시 GitHub Actions가 정적 페이지와 RSS를 갱신합니다. 초안은 사이트에서 제외되지만 공개 저장소에 커밋한 원본은 보일 수 있습니다. 민감한 메모, 비공개 PDF, 계정 정보는 커밋하지 않습니다.
+### 문제 해결
+
+- **로그인 거부**: Callback URL과 Origin의 스킴·호스트·포트, 관리자 ID, GitHub App 설치 ID, 두 저장소에 대한 Push 권한을 확인합니다. Private 저장소의 공개 상태와 브랜치도 확인합니다.
+- **미디어 오류**: 지원 형식, 크기, 이미지 개수 및 현재 글 업로드 여부를 확인합니다. 이미 사용 중이면 본문이나 대표 이미지에서 제거하고 먼저 저장합니다.
+- **충돌 또는 API 한도**: 먼저 사본을 보존하고 최신 글을 다시 엽니다. API 한도는 대기 후 재시도합니다. 충돌로 발행이 중단되어도 기존 공개 파일과 Private 원본은 유지됩니다.
+- **배포 지연 또는 실패**: `main` 커밋과 Actions의 같은 SHA를 확인하고 `github-pages` 환경, 배포 로그 및 Pages 설정을 확인합니다. 실제 앱을 등록한 뒤 첫 승인된 글로 App 사용자 토큰 커밋에서 Push 워크플로가 시작되는지 확인합니다.
+- **비밀 값 노출**: GitHub App Client Secret과 Worker 세션 키를 교체합니다. 장기 사용자 토큰은 이 구성에서 저장하지 않습니다.
 
 이전 `/Portfolio/` 주소를 가리키는 외부 링크는 새 루트 주소로 갱신합니다.

@@ -2,15 +2,14 @@
 
 
 import { ThemeProvider, useTheme } from "next-themes";
-import { BookOpen, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { CatMascot } from "@/components/workspace-art";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import { LanguageSwitch, useT } from "@/components/locale";
+import { LanguageSwitch, useLocale, useT } from "@/components/locale";
 import { translate } from "@/lib/i18n/messages";
 import { useActiveSection } from "@/components/use-active-section";
-import { GitHubLink } from "@/components/ui-links";
 import { contact, navigation, site } from "@/lib/site";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -23,10 +22,9 @@ const noSubscription = () => () => {};
 const isMacPlatform = () => /Mac/.test(navigator.platform);
 const serverPlatform = () => false;
 
-const commands = [
-  { name: "Open Dev Journal", hint: "개발 기록", href: "/journal/" },
+const commands: CommandItem[] = [
+  { name: "Open Journal", hint: "개발일지", href: "/journal/" },
   { name: "Search Journal", hint: "검색으로 이동", href: "/journal/#journal-search" },
-  { name: "View Latest Notes", hint: "최신 글 둘러보기", href: "/#latest-notes" },
   { name: "Go to About", hint: "소개", href: "/#about" },
   { name: "Open Project Archive", hint: "프로젝트 전체", href: "/projects/" },
   { name: "Open PawMento", hint: "포멘토", href: "/projects/pawmento/" },
@@ -38,12 +36,13 @@ const commands = [
   ...(contact.resumePdf ? [{ name: "Download Resume", hint: "PDF 파일", href: contact.resumePdf, download: true }] : []),
   { name: "Toggle Theme", hint: "전환하기" },
   { name: "Back to Top", hint: "맨 위로" },
-] satisfies { name: string; hint: string; href?: string; download?: boolean }[];
+];
 
-type CommandItem = { name: string; hint: string; href?: string; download?: boolean };
+type CommandItem = { name: string; hint: string; href?: string; download?: boolean; keywords?: string; alternate?: { name: string; hint: string }; lang?: string };
 
 export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   const t = useT();
+  const locale = useLocale();
   const path = usePathname();
   const journalActive = path.startsWith("/journal");
   const router = useRouter();
@@ -58,7 +57,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState(0);
   const results: CommandItem[] = [...commands, ...noteCommands].filter(command =>
-    [command.name, command.hint, translate("ko", command.name), translate("en", command.hint)]
+    [command.name, command.hint, command.keywords, translate("ko", command.name), translate("en", command.hint)]
       .join(" ").normalize("NFKC").toLocaleLowerCase().includes(query.trim().normalize("NFKC").toLocaleLowerCase()),
   );
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -142,12 +141,9 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
       return <Link key={id} href={`/#${id}`} aria-current={current ? "location" : undefined}
         onClick={mobile ? closeMobileMenu : undefined}>{t(label)}</Link>;
     })}
+    <Link href="/journal/" aria-current={journalActive ? "page" : undefined}
+      onClick={mobile ? closeMobileMenu : undefined}>{t("개발일지")}</Link>
   </>;
-
-  const journalLink = (mobile = false) => <Link className="header-journal" href="/journal/"
-    aria-current={journalActive ? "page" : undefined} onClick={mobile ? closeMobileMenu : undefined}>
-    <BookOpen size={16} aria-hidden="true" />{t("개발 일지")}
-  </Link>;
 
   return (
     <header className="site-header">
@@ -155,8 +151,6 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
         <Link className="brand" href="/"><CatMascot /><span>{site.title}</span></Link>
         <nav aria-label={t("주 메뉴")} className="desktop-nav">{sectionLinks(false)}</nav>
         <div className="header-actions">
-          {journalLink()}
-          <GitHubLink className="header-github" href={site.github} />
           <LanguageSwitch />
           <button type="button" className="icon-button theme-button" aria-label={t("테마 전환")}
             onMouseDown={event => {
@@ -175,9 +169,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
           </button>
           <details className="mobile-menu" ref={mobileMenu}>
             <summary className="icon-button" aria-label={t("메뉴")}><Menu size={19} /></summary>
-            <nav aria-label={t("모바일 메뉴")}>{sectionLinks(true)}
-              <div className="mobile-journal-group" role="group" aria-label={t("개발 기록")}>{journalLink(true)}<GitHubLink href={site.github} /></div>
-            </nav>
+            <nav aria-label={t("모바일 메뉴")}>{sectionLinks(true)}</nav>
           </details>
         </div>
       </div>
@@ -200,7 +192,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
             {results.map((command, index) => (
               <li id={`command-${index}`} key={command.name} role="option" aria-selected={selection === index}
                 onMouseDown={event => event.preventDefault()} onClick={() => run(command)}>
-                <span>{t(command.name)}</span><small>{t(command.hint)}</small>
+                <span>{command.lang ? (command.lang !== locale ? command.alternate?.name : undefined) ?? command.name : t(command.name)}</span><small>{command.lang ? (command.lang !== locale ? command.alternate?.hint : undefined) ?? command.hint : t(command.hint)}</small>
               </li>
             ))}
           </ul>

@@ -16,6 +16,9 @@ export interface JournalEntry extends JournalLanguage {
   translation?: JournalLanguage;
   date: string;
   updatedAt?: string;
+  publishedAt?: string;
+  author?: string;
+  pinned: boolean;
   category: JournalCategory;
   tags: string[];
   coverImage?: string;

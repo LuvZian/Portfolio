@@ -2,7 +2,7 @@ import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { ActionLink, ExternalLink } from "@/components/ui-links";
 import { notFound } from "next/navigation";
 import { CaseNav } from "@/components/case-nav";
-import { ProjectActions, Tags } from "@/components/presentation";
+import { DeploymentStatus, ProjectActions, Tags } from "@/components/presentation";
 import { Viewer } from "@/components/viewer";
 import { caseStudies } from "@/content/projects/case-studies";
 import { JournalTitle } from "@/components/journal/list";
@@ -64,7 +64,7 @@ export default async function ProjectDetail({ params }: Props) {
     <ActionLink className="back-link" href="/projects/" arrow="left"><Text value="프로젝트 아카이브" /></ActionLink>
     <header className="case-header">
       <p className="eyebrow ornament"><Text value="케이스 스터디" /> · <Text value={project.field} /></p>
-      <h1 className="display-title">{project.name}</h1>
+      <div className="project-title"><h1 className="display-title">{project.name}</h1><DeploymentStatus project={project} /></div>
       <p className="case-summary"><Text value={project.summary} /></p>
       <dl className="project-meta">
         <div><dt><Text value="기간" /></dt><dd><Text value={project.period} /></dd></div><div><dt><Text value="팀 구성" /></dt><dd><Text value={project.team} /></dd></div>

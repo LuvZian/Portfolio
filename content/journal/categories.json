@@ -1,10 +1,11 @@
 {
-  "backend": "Backend",
-  "frontend": "Frontend",
-  "database": "Database",
-  "architecture": "Architecture",
-  "devops": "Infrastructure & DevOps",
-  "troubleshooting": "Troubleshooting",
-  "cs": "Computer Science",
-  "retrospective": "Retrospective"
+  "backend": "백엔드",
+  "frontend": "프론트엔드",
+  "database": "데이터베이스",
+  "infrastructure": "인프라",
+  "architecture": "아키텍처",
+  "troubleshooting": "트러블슈팅",
+  "til": "오늘 배운 것",
+  "project": "프로젝트",
+  "retrospective": "회고"
 }

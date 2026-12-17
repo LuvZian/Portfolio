@@ -7,19 +7,19 @@ import type { ReactNode } from "react";
 
 export type Reading = JournalLanguage & { headings: { id: string; title: string }[]; rendered: ReactNode };
 
-export function JournalReading({ original, translation, date, updatedAt, children, afterMeta }: {
-  original: Reading; translation?: Reading; date: string; updatedAt?: string; children: ReactNode; afterMeta?: ReactNode;
+export function JournalReading({ original, translation, date, updatedAt, author, children, afterMeta }: {
+  original: Reading; translation?: Reading; date: string; updatedAt?: string; author?: string; children: ReactNode; afterMeta?: ReactNode;
 }) {
   const locale = useLocale();
   const t = useT();
   const article = translation?.lang === locale ? translation : original;
   return <>
-    <LocaleMetadata title={`${article.title} | ${t("개발 기록")}`} description={article.description} verbatim />
+    <LocaleMetadata title={`${article.title} | ${t("개발일지")}`} description={article.description} verbatim />
     <header className="journal-header">
       {children}
       <h1 className="display-title" lang={article.lang}>{article.title}</h1>
       <p lang={article.lang}>{article.description}</p>
-      <p className="journal-meta"><time dateTime={date}>{date}</time>
+      <p className="journal-meta">{author && <span>{author}</span>}<time dateTime={date}>{date}</time>
         {updatedAt && <span>{t("수정")} <time dateTime={updatedAt}>{updatedAt}</time></span>}
         <span>{locale === "ko" ? `약 ${article.minutes}분` : `About ${article.minutes} min read`}</span>
         {article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}

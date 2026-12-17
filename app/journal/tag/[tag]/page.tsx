@@ -20,7 +20,7 @@ async function getTag({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const { label } = await getTag(props);
-  return pageMetadata(`#${label} | 개발 기록`, "Dev Journal 태그", tagHref(label));
+  return pageMetadata(`#${label} | 개발일지`, "Journal 태그", tagHref(label));
 }
 
 export default async function Page(props: Props) {

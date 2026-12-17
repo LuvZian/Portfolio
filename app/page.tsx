@@ -1,13 +1,10 @@
 import { CodeXml, Compass, Database, Layers3, PanelTop, Server, Terminal } from "lucide-react";
 import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
-import { JournalCard } from "@/components/journal/list";
-import { journalEntries } from "@/lib/content/journal";
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { Activity } from "@/components/activity";
 import { AboutArtwork } from "@/components/workspace-art";
-import { JournalEmpty } from "@/components/journal/empty";
 import { HeroScene, Reveal } from "@/components/motion";
-import { ContactLinks, SectionHeading, Showcase, Tags } from "@/components/presentation";
+import { ContactCard, SectionHeading, Showcase, Tags } from "@/components/presentation";
 import { about, journey, stack, strengths } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { pageMetadata, site } from "@/lib/site";
@@ -18,7 +15,6 @@ export const metadata = pageMetadata(title, site.description, "/");
 export default function Home() {
   const strengthIcons = [Compass, PanelTop, Terminal];
   const stackIcons = [Server, CodeXml, Database, Layers3];
-  const latestNotes = journalEntries().slice(0, 3);
   return (
     <main id="main" className="home-page">
       <LocaleMetadata title={title} description={site.description} />
@@ -99,21 +95,10 @@ export default function Home() {
         </div>
       </Labelled>
 
-      <Labelled className="shell section journal-section" id="latest-notes" label="Dev Journal">
-        <Reveal className="section-top">
-          <SectionHeading title="Dev Journal" />
-          <ActionLink href="/journal/" arrow="right"><Text value="전체 글 보기" /></ActionLink>
-        </Reveal>
-        <Reveal>
-          {latestNotes.length ? <div className="journal-list">{latestNotes.map(entry => <JournalCard key={entry.slug} entry={entry} />)}</div> :
-            <JournalEmpty />}
-        </Reveal>
-      </Labelled>
-
       <Labelled className="contact-section" id="contact" label="Contact">
         <div className="shell section contact-layout">
-          <Reveal><SectionHeading title="Resume & Links" /></Reveal>
-          <Reveal><ContactLinks /></Reveal>
+          <Reveal><SectionHeading title="연락처" /></Reveal>
+          <Reveal><ContactCard /></Reveal>
         </div>
       </Labelled>
     </main>

@@ -24,8 +24,11 @@ export function JournalCard({ entry }: { entry: JournalEntry }) {
     </Link>}
     <div>
       <p className="journal-meta"><Link href={`/journal/category/${entry.category}/`}>{t(categories[entry.category])}</Link>
-        <time dateTime={entry.date}>{entry.date}</time>{article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}</p>
-      <h3><Link href={`/journal/${entry.slug}/`}><span lang={article.lang}>{article.title}</span></Link></h3>
+        <time dateTime={entry.date}>{entry.date}</time>
+        {entry.updatedAt && <span>{t("수정")} <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></span>}
+        <span>{locale === "ko" ? `약 ${article.minutes}분` : `${article.minutes} min read`}</span>
+        {entry.pinned && <span className="journal-pinned">{t("상단 고정")}</span>}{article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}</p>
+      <h2><Link href={`/journal/${entry.slug}/`}><span lang={article.lang}>{article.title}</span></Link></h2>
       <p lang={article.lang}>{article.description}</p>
       {entry.tags.length > 0 && <ul className="journal-tags">{entry.tags.map(tag => <li key={tag}><Link href={tagHref(tag)}>#{tag}</Link></li>)}</ul>}
     </div>
@@ -53,8 +56,9 @@ export function JournalFilters({ entries, initialCategory = "", initialTag = "" 
     return terms.every(term => text.includes(term));
   });
   if (sort === "old") results.reverse();
+  else results.sort((a, b) => Number(b.pinned) - Number(a.pinned));
   return <>
-    <div className="journal-filters" id="journal-search" role="search" aria-label={t("개발 일지 검색")}>
+    <div className="journal-filters" id="journal-search" role="search" aria-label={t("개발일지 검색")}>
       <label className="journal-filter-search"><span>{t("글 검색")}</span><span><Search size={16} aria-hidden="true" />
         <input type="search" value={query} placeholder={t("제목, 요약 또는 본문")} onChange={event => setQuery(event.target.value)} /></span></label>
       <label>{t("카테고리")} <select value={category} onChange={event => setCategory(event.target.value)}>

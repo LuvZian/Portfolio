@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
+import { CatMascot } from "@/components/workspace-art";
 import { EmailCopy } from "@/components/email-copy";
 import { contact, site } from "@/lib/site";
 
@@ -27,12 +28,16 @@ export function ProjectActions({ project }: { project: Project }) {
   const t = useT();
   return <div className="project-links">
     <GitHubLink href={project.github} variant="secondary" />
-    {project.service ? <>
-      <ExternalLink href={project.service} variant="secondary" icon={<Globe size={16} aria-hidden="true" />}
-        aria-label={project.serviceLabel ? `${t("서비스 데모")} · ${t(project.serviceLabel)}` : undefined}>{t("서비스 데모")}</ExternalLink>
-      {project.serviceLabel && <span className="deployment-status" aria-hidden="true">{t(project.serviceLabel)}</span>}
-    </> : <span className="deployment-status">{t("배포 종료")}</span>}
+    {project.service && <ExternalLink href={project.service} variant="secondary"
+      icon={<Globe size={16} aria-hidden="true" />}>{t("서비스 데모")}</ExternalLink>}
   </div>;
+}
+
+export function DeploymentStatus({ project }: { project: Project }) {
+  const t = useT();
+  return <span className="deployment-status" data-deployment={project.deployment}>
+    {t(project.deployment === "development" ? "개발 서버 운영 중" : "배포 종료")}
+  </span>;
 }
 
 export function Showcase({ project }: { project: Project }) {
@@ -45,7 +50,7 @@ export function Showcase({ project }: { project: Project }) {
         sizes="(max-width: 700px) 100vw, (max-width: 1250px) 48vw, 540px" />
     </Link>
     <div className="showcase-copy">
-      <h3 id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</h3>
+      <div className="project-title"><h3 id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</h3><DeploymentStatus project={project} /></div>
       <p>{t(project.summary)}</p>
       <dl className="project-meta"><div><dt>{t("기간")}</dt><dd>{t(project.period)}</dd></div>
         <div><dt>{t("팀 · 역할")}</dt><dd>{t(project.team)} · {t(project.role)}</dd></div></dl>
@@ -69,5 +74,18 @@ export function ContactLinks({ includeResume = true }: { includeResume?: boolean
     </>}
     {contact.resumePdf && <ActionLink href={contact.resumePdf} variant="secondary" download arrow="down" icon={<FileText size={16} aria-hidden="true" />}>{t("이력서 PDF")}</ActionLink>}
     {contact.portfolioPdf && <ActionLink href={contact.portfolioPdf} variant="secondary" icon={<FileText size={16} aria-hidden="true" />}>{t("포트폴리오 PDF")}</ActionLink>}
+  </div>;
+}
+
+export function ContactCard() {
+  const t = useT();
+  return <div className="contact-card">
+    <CatMascot />
+    <div>
+      <p className="contact-name">{t("김선아")} / LuvZian</p>
+      <p className="contact-role" lang="en">Full-Stack Developer</p>
+      <p>{t("프로젝트와 협업에 관한 이야기를 환영합니다.")}</p>
+      <ContactLinks />
+    </div>
   </div>;
 }

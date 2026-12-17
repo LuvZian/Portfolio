@@ -10,3 +10,9 @@ next-env.d.ts
 # Private source PDFs used for fact-checking project case studies
 PawMento_Portfolio_Detailed*.pdf
 DevMozip_Portfolio_final*.pdf
+
+# Local journal recovery and Worker secrets
+.journal-local/
+.wrangler/
+.dev.vars*
+!.dev.vars.example

@@ -1,0 +1,194 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import worker from "../worker.mjs";
+import { journalStore } from "../posts.mjs";
+import { previewMarkdown, publicMarkdown, validateWebp } from "../markdown.mjs";
+import { base64, challenge, open, seal } from "../security.mjs";
+
+const origin = "http://localhost:8787";
+const id = "11111111-1111-4111-8111-111111111111";
+const privateRepo = "LuvZian/journal-private";
+const publicRepo = "LuvZian/luvzian.github.io";
+const allow = { limit: async () => ({ success: true }) };
+const env = {
+  STUDIO_ORIGIN: origin, ADMIN_ID: "123", GITHUB_CLIENT_ID: "test-client", GITHUB_CLIENT_SECRET: "test-secret",
+  SESSION_KEY: base64(new Uint8Array(32)), INSTALLATION_ID: "45", DRAFT_REPOSITORY: privateRepo, DRAFT_BRANCH: "main",
+  API_LIMIT: allow, AUTH_LIMIT: allow,
+};
+const bytes = readFileSync(new URL("../assets/cat.webp", import.meta.url));
+const api = "/studio/api/";
+const request = (path, options) => new Request(origin + path, options);
+const post = {
+  id, title: "A note", summary: "A brief note", body: "## Trying GFM\n\n- [x] first check\n", category: "architecture",
+  tags: ["Java", "아키텍처"], slug: "a-note", language: "en", translation: { title: "제목", summary: "요약", body: "## 작성한 본문" },
+  coverImage: "", pinned: true, status: "draft", revision: null,
+};
+
+test("preview drops raw HTML, unsafe links and remote images, keeping GFM and code highlighting", () => {
+  const html = previewMarkdown("<script>alert(1)</script>\n\n[run](javascript:alert%281%29)\n\n![x](https://example.com/x.png)\n\n- [x] done\n\n~~~js\nconst answer = 42;\n~~~", id);
+  assert.doesNotMatch(html, /<script|javascript:|example\.com/);
+  assert.match(html, /type="checkbox"/);
+  assert.match(html, /hljs-keyword/);
+  assert.throws(() => publicMarkdown("![x](https://example.com/x.png)", id, new Set(), new Set()), /image-reference/);
+  validateWebp(bytes);
+  assert.throws(() => validateWebp(new TextEncoder().encode("<svg><script>bad</script>")), /image-type/);
+});
+
+test("private paths and write API require an unexpired session, exact origin and a valid CSRF token", async () => {
+  const session = await seal(env, "session", { uid: "123", token: "ghu_test", csrf: "test", expires: Date.now() + 5000 });
+  assert.equal(await open(env, "oauth", session), null);
+  for (const path of ["posts", `posts/${id}`, `images/${id}/${"a".repeat(24)}.webp`]) {
+    assert.equal((await worker.fetch(request(api + path), env)).status, 401);
+  }
+  const cookie = `journal-session=${session}`;
+  assert.equal((await worker.fetch(request(api + `posts/${id}`, {
+    method: "PUT", headers: { Cookie: cookie, Origin: "https://luvzian.github.io" },
+  }), env)).status, 403);
+  assert.equal((await worker.fetch(request(api + `posts/${id}`, {
+    method: "PUT", headers: { Cookie: cookie, Origin: origin, "X-Journal-CSRF": "wrong" },
+  }), env)).status, 403);
+  assert.equal((await worker.fetch(request(api + "session", { headers: { Cookie: cookie } }), {
+    ...env, API_LIMIT: { limit: async () => ({ success: false }) },
+  })).status, 429);
+  const expired = await seal(env, "session", { uid: "123", token: "ghu_test", expires: Date.now() - 200 });
+  assert.equal((await worker.fetch(request(api + "session", { headers: { Cookie: `journal-session=${expired}` } }), env)).status, 401);
+  assert.equal((await worker.fetch(request(api + "posts", { headers: { Cookie: cookie } }), { ...env, DRAFT_REPOSITORY: publicRepo })).status, 503);
+});
+
+test("OAuth verifies exact redirect, PKCE, account ID, installation, private visibility and logout", async () => {
+  let userId = 999;
+  let allowPrivate = true;
+  let auth;
+  let revoked = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (resource, options) => {
+    const url = new URL(resource);
+    if (url.hostname === "github.com" && url.pathname === "/login/oauth/access_token") {
+      assert.equal(options.body.get("redirect_uri"), origin + "/studio/auth/callback");
+      assert.equal(await challenge(options.body.get("code_verifier")), auth.searchParams.get("code_challenge"));
+      return Response.json({ access_token: "ghu_private_fixture", expires_in: 28800 });
+    }
+    if (url.pathname === "/user") return Response.json({ id: userId });
+    if (url.pathname === "/user/installations/45/repositories") return Response.json({ repositories: [
+      { full_name: publicRepo, private: false, permissions: { push: true } },
+      { full_name: privateRepo, private: allowPrivate, permissions: { push: true } },
+    ] });
+    if (url.pathname === "/applications/test-client/token") {
+      revoked = true;
+      return new Response(null, { status: 204 });
+    }
+    throw new Error("Unexpected upstream request");
+  };
+  try {
+    async function start() {
+      const login = await worker.fetch(request("/studio/auth/login"), env);
+      auth = new URL(login.headers.get("location"));
+      assert.equal(auth.searchParams.get("code_challenge_method"), "S256");
+      return login.headers.get("set-cookie").split(";")[0];
+    }
+    async function callback(cookie, valid = true) {
+      const state = valid ? auth.searchParams.get("state") : "invalid";
+      return worker.fetch(request(`/studio/auth/callback?code=test-code&state=${state}`, { headers: { Cookie: cookie } }), env);
+    }
+    assert.match((await callback(await start(), false)).headers.get("Location"), /oauth/);
+    assert.match((await callback(await start())).headers.get("Location"), /forbidden/);
+    userId = 123;
+    allowPrivate = false;
+    assert.match((await callback(await start())).headers.get("Location"), /repository/);
+    allowPrivate = true;
+    const success = await callback(await start());
+    assert.equal(success.headers.get("Location"), "/studio/");
+    const cookie = success.headers.getSetCookie().find(value => value.startsWith("journal-session=")).split(";")[0];
+    assert.ok(!cookie.includes("ghu_private_fixture"));
+    const response = await worker.fetch(request(api + "session", { headers: { Cookie: cookie } }), env);
+    const body = await response.json();
+    assert.ok(body.csrf);
+    assert.ok(!JSON.stringify(body).includes("ghu_private_fixture"));
+    const logout = await worker.fetch(request(api + "logout", {
+      method: "POST", headers: { Cookie: cookie, Origin: origin, "X-Journal-CSRF": body.csrf },
+    }), env);
+    assert.ok(revoked);
+    assert.match(logout.headers.get("set-cookie"), /Max-Age=0/);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("publication is atomic, uses explicit content and assets, preserves drafts through conflicts and Actions failure", async () => {
+  const history = new Map();
+  const head = {};
+  let sequence = 0;
+  let changedPublic = false;
+  let failActions = true;
+  const update = (repo, files) => {
+    const sha = (++sequence).toString(16).padStart(40, "0");
+    history.set(sha, files);
+    head[repo] = sha;
+    return sha;
+  };
+  update(privateRepo, {});
+  update(publicRepo, {});
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (resource, options) => {
+    const url = new URL(resource);
+    if (url.pathname === "/graphql") {
+      const { branch, fileChanges, expectedHeadOid } = JSON.parse(options.body).variables.input;
+      const repo = branch.repositoryNameWithOwner;
+      if (repo === publicRepo && changedPublic) {
+        update(repo, { ...history.get(head[repo]) });
+        changedPublic = false;
+      }
+      if (head[repo] !== expectedHeadOid) return Response.json({ errors: [{ message: "Expected branch to point to old SHA" }] });
+      const files = { ...history.get(expectedHeadOid) };
+      for (const { path } of fileChanges.deletions) delete files[path];
+      for (const { path, contents } of fileChanges.additions) files[path] = contents;
+      return Response.json({ data: { createCommitOnBranch: { commit: { oid: update(repo, files) } } } });
+    }
+    const [, , owner, name, ...parts] = url.pathname.split("/");
+    const path = parts.join("/");
+    const repo = owner + "/" + name;
+    if (path.startsWith("git/ref/")) return Response.json({ object: { sha: head[repo] } });
+    if (path.startsWith("git/commits/")) return Response.json({ tree: { sha: parts.at(-1) } });
+    if (path.startsWith("git/trees/")) return Response.json({ tree: Object.keys(history.get(parts.at(-1))).map(p => ({ path: p, type: "blob" })) });
+    if (path.startsWith("contents/")) {
+      const files = history.get(url.searchParams.get("ref"));
+      const content = files[parts.slice(1).join("/")];
+      return content === undefined ? new Response(null, { status: 404 }) : Response.json({ encoding: "base64", content, type: "file" });
+    }
+    if (path === "commits") return Response.json([{ sha: head[repo] }]);
+    if (path === "actions/workflows/deploy.yml/runs") return Response.json({
+      workflow_runs: [{ status: "completed", conclusion: failActions ? "failure" : "success", head_sha: head[repo], id: 1 }],
+    });
+    throw new Error("Unexpected upstream request: " + url.pathname);
+  };
+  try {
+    const store = journalStore("ghu_test", env);
+    const saved = await store.save(post);
+    assert.deepEqual(history.get(head[publicRepo]), {});
+    const { name } = await store.upload(id, bytes);
+    const updated = await store.save({ ...saved, coverImage: name, body: saved.body + `\n![cat](studio-image:${name})` });
+    await assert.rejects(() => store.save(saved), /conflict/);
+    await assert.rejects(() => store.publish(id, saved.revision), /conflict/);
+    changedPublic = true;
+    await assert.rejects(() => store.publish(id, updated.revision), /conflict/);
+    assert.equal((await store.get(id)).post.body, updated.body);
+    const result = await store.publish(id, updated.revision);
+    assert.equal(result.state, "requested");
+    const files = history.get(head[publicRepo]);
+    assert.deepEqual(Object.keys(files).sort(), [
+      `content/journal/.published/${id}.json`, "content/journal/architecture/a-note.ko.md",
+      "content/journal/architecture/a-note.md", `public/images/journal/${id}/${name}`,
+    ].sort());
+    assert.match(Buffer.from(files["content/journal/architecture/a-note.md"], "base64").toString(), /\/images\/journal\//);
+    assert.equal((await store.status(id)).state, "deploy-failed");
+    await store.publish(id, updated.revision);
+    failActions = false;
+    assert.equal((await store.status(id)).state, "deployed");
+    const trashed = (await store.trash(id, updated.revision, false)).post;
+    assert.ok(trashed.deletedAt);
+    assert.deepEqual(history.get(head[publicRepo]), {});
+    const restored = (await store.trash(id, trashed.revision, true)).post;
+    assert.equal(restored.deletedAt, null);
+    assert.equal(restored.body, updated.body);
+    assert.equal((await store.get(id)).images[0], name);
+  } finally { globalThis.fetch = originalFetch; }
+});

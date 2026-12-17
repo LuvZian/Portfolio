@@ -21,7 +21,7 @@ async function getCategory({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const category = await getCategory(props);
-  return pageMetadata(`${translate("ko", categories[category])} | 개발 기록`, "Dev Journal 카테고리", `/journal/category/${category}/`);
+  return pageMetadata(`${translate("ko", categories[category])} | 개발일지`, "Journal 카테고리", `/journal/category/${category}/`);
 }
 
 export default async function Page(props: Props) {
