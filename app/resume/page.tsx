@@ -1,7 +1,7 @@
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { FileText } from "lucide-react";
 import { ActionLink, GitHubLink } from "@/components/ui-links";
-import { ContactLinks, SectionHeading, Tags } from "@/components/presentation";
+import { ContactLinks, DeploymentStatus, ProjectMeta, ResumePrintButton, SectionHeading, Tags } from "@/components/presentation";
 import { about, journey, stack } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { contact, pageMetadata, site } from "@/lib/site";
@@ -17,6 +17,7 @@ export default function Resume() {
     <SectionHeading label="풀스택 개발자" title="김선아" as="h1" />
     <p className="resume-handle">Zian / LuvZian</p>
     <Labelled as="nav" className="contact-links resume-quick-links" label="이력서 바로가기">
+      <ResumePrintButton />
       <GitHubLink href={site.github} variant="secondary" />
       <ActionLink href="#resume-contact" variant="secondary" arrow="down"><Text value="연락 및 링크" /></ActionLink>
       {contact.resumePdf && <ActionLink href={contact.resumePdf} variant="secondary" download arrow="down"
@@ -28,16 +29,29 @@ export default function Resume() {
     </div></section>
     <section className="resume-block"><h2><Text value="프로젝트 경험" /></h2>
       {projects.map(project => <article className="resume-project" key={project.slug}>
-        <h3><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></h3>
-        <p><Text value={project.period} /> · <Text value={project.team} /> · <Text value={project.role} /></p><p><Text value={project.summary} /></p>
+        <div className="project-title">
+          <h3><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></h3>
+          <DeploymentStatus project={project} />
+        </div>
+        <ProjectMeta project={project} compact />
+        <p><Text value={project.summary} /></p>
+        <Tags items={project.stack} />
         <ul className="case-list">{project.contributions.map(text => <li key={text}><Text value={text} /></li>)}</ul>
       </article>)}
     </section>
     <section className="resume-block"><h2><Text value="교육 이력" /></h2>
       {journey.slice(0, 2).map(({ date, title, text }) => <p key={title}><strong><Text value={title} /></strong> · <Text value={date} /> · <Text value={text} /></p>)}
     </section>
-    <section id="resume-contact" className="resume-block"><h2><Text value="연락" /></h2><ContactLinks includeResume={false} /></section>
-    {contact.resumePdf && <section className="resume-block">
+    <section id="resume-contact" className="resume-block">
+      <h2><Text value="연락" /></h2>
+      <div className="resume-screen-links"><ContactLinks includeResume={false} /></div>
+      <ul className="resume-print-links">
+        <li><a href={site.github}>{site.github}</a></li>
+        <li><a href={new URL("/resume/", site.url).href}>{new URL("/resume/", site.url).href}</a></li>
+        {contact.email && <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
+      </ul>
+    </section>
+    {contact.resumePdf && <section className="resume-block resume-document">
       <h2 id="resume-pdf-title"><Text value="이력서 PDF" /></h2>
       <object aria-labelledby="resume-pdf-title" className="resume-pdf" data={contact.resumePdf} type="application/pdf">
         <a href={contact.resumePdf}><Text value="이력서 PDF 열기" /></a>

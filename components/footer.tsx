@@ -13,18 +13,19 @@ function BackToTop() {
 export function Footer() {
   const t = useT();
   const home = usePathname() === "/";
+  const attribution = <span>© {site.title} · {t("김선아")}</span>;
 
   if (home) {
     return <footer className="site-footer site-footer-home">
       <div className="shell">
         <div className="footer-layout">
           <div className="footer-copy">
-            <p >{t(site.tagline)}</p>
-            <small >{t(site.motto)}</small>
+            <p>{t(site.tagline)}</p>
+            <small>{t(site.motto)}</small>
           </div>
           <FooterArtwork />
         </div>
-        <div className="footer-bottom"><span>© ZIAN · {t("김선아")}</span><BackToTop /></div>
+        <div className="footer-bottom">{attribution}<BackToTop /></div>
       </div>
     </footer>;
   }
@@ -33,10 +34,10 @@ export function Footer() {
     <div className="shell">
       <div className="footer-compact-identity">
         <span className="footer-monogram" aria-hidden="true">Z.</span>
-        <p >{t(site.tagline)}</p>
+        <p>{t(site.tagline)}</p>
       </div>
       <div className="footer-bottom">
-        <span>© ZIAN · {t("김선아")}</span>
+        {attribution}
         <nav className="footer-nav" aria-label={t("하단 메뉴")}>
           <ActionLink href="/">{t("홈")}</ActionLink>
           <ActionLink href="/projects/">{t("프로젝트")}</ActionLink>

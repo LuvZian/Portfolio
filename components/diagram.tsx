@@ -10,11 +10,11 @@ export function DiagramArt({ diagram, id }: { diagram: Diagram; id: string }) {
     <desc id={`${id}-desc`}>{t(diagram.description)}</desc>
     <defs>
       <marker id={`${id}-arrow`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-        <path d="M1 1l6 3-6 3" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M1 1l6 3-6 3" fill="none" stroke="currentColor" strokeWidth="1.5" />
       </marker>
     </defs>
     {diagram.edges.map(([path, label, x, y]) => <g key={path}>
-      <path d={path} fill="none" stroke="currentColor" strokeWidth="1.3" markerEnd={`url(#${id}-arrow)`} />
+      <path d={path} fill="none" stroke="currentColor" strokeWidth="1.65" markerEnd={`url(#${id}-arrow)`} />
       {label && <text x={x} y={y} textAnchor="middle" className="diagram-edge-label">{t(label)}</text>}
     </g>)}
     {diagram.nodes.map(([key, title, detail, x, y]) => <g key={key} transform={`translate(${x} ${y})`}>
@@ -31,7 +31,7 @@ export function downloadDiagram(svg: SVGSVGElement, name: string) {
   const elements = [copy, ...copy.querySelectorAll("*")];
   for (const [index, element] of elements.entries()) {
     const style = getComputedStyle(original[index]);
-    for (const property of ["color", "fill", "stroke", "font-size", "font-family", "font-weight"]) {
+    for (const property of ["color", "fill", "stroke", "stroke-width", "font-size", "font-family", "font-weight"]) {
       (element as SVGElement).style.setProperty(property, style.getPropertyValue(property));
     }
   }

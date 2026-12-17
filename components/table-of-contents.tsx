@@ -28,7 +28,8 @@ export function TableOfContents({ headings, index, contentLang }: {
 
   function keepActiveVisible() {
     for (const nav of container.current?.querySelectorAll("nav") ?? []) {
-      const item = nav.querySelector<HTMLElement>('[aria-current="location"], [data-active-group]');
+      const item = nav.querySelector<HTMLElement>('[aria-current="location"]')
+        ?? nav.querySelector<HTMLElement>('[data-active-group]');
       if (!item?.getClientRects().length) continue;
       const bounds = nav.getBoundingClientRect();
       const row = item.getBoundingClientRect();
@@ -58,7 +59,7 @@ export function TableOfContents({ headings, index, contentLang }: {
         const expanded = activeChild && choice?.active !== active
           ? true : choice?.expanded ?? (heading.id === active || activeChild);
         return <li key={heading.id} className={heading.level === 3 ? "detail-toc-child" : undefined}>
-          <div className="detail-toc-row" data-active-group={!expanded && activeChild || undefined}>
+          <div className="detail-toc-row" data-active-group={activeChild || undefined}>
             {link(heading, compact)}
             {children.length > 0 && <button type="button" aria-expanded={expanded}
               aria-label={`${t(expanded ? "하위 목차 접기" : "하위 목차 펼치기")} · ${title(heading)}`}

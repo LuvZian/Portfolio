@@ -79,7 +79,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
         </div>
       </div>
       <div className="diagram-viewport" ref={preview} tabIndex={0} role="region" aria-label={t(diagram.title)}>
-        <div style={{ width: `${810 * previewZoom}px` }}>
+        <div style={{ width: `${900 * previewZoom}px` }}>
           <DiagramArt diagram={diagram} id={`diagram-${diagramId}`} />
         </div>
       </div>
@@ -119,7 +119,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
           data-zoomed={zoom > 1 || diagram ? "" : undefined} onPointerDown={beginDrag} onPointerMove={moveDrag}
           onLostPointerCapture={() => { drag.current = null; }}>
           {open && <div className="viewer-media" style={{
-            width: diagram ? `${zoom * 810}px` : `min(${zoom * 100}%, ${zoom * Math.min(current?.width ?? 900, 1000)}px, ${zoom * 65 * (current ? current.width / current.height : 1)}dvh)`,
+            width: diagram ? `${zoom * 900}px` : `min(${zoom * 100}%, ${zoom * Math.min(current?.width ?? 900, 1000)}px, ${zoom * 65 * (current ? current.width / current.height : 1)}dvh)`,
           }}>
             {diagram ? <DiagramArt diagram={diagram} id={`expanded-${diagramId}`} /> :
               current && <Image src={current.src} alt={t(current.alt)} width={current.width} height={current.height} draggable={false} />}

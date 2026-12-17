@@ -13,7 +13,7 @@ interface TechnicalCase {
 
 interface CaseStudy {
   overview: string;
-  contribution: { title: string; text: string }[];
+  contribution: { title: string; text: string; highlight: string }[];
   metrics: { label: string; value: string }[];
   metricsContext: string;
   survey?: { label: string; count: number; total: number; response: string }[];
@@ -34,9 +34,9 @@ export const caseStudies: Record<string, CaseStudy> = {
       { label: "이별 후 알림에 정서적 부담을 경험", count: 5, total: 10, response: "보호자가 준비됐을 때 직접 GARDEN으로 전환할 수 있도록 설계했습니다." },
     ],
     contribution: [
-      { title: "기획·팀 리딩", text: "서비스를 최초 제안하고 기획안을 작성했습니다. 팀과 함께 사전 설문을 진행했고, 일정과 제품 방향을 조율하며 설계 문서와 구현 PR 검토 절차를 만들었습니다." },
-      { title: "UI·UX와 프론트엔드", text: "초기 화면과 브랜딩, 컬러·로고·마스코트·일러스트를 기획하고 공통 디자인 토큰을 만들었습니다. 일기·질문·가족 기록 화면에 담당 API를 연결하고 정원 나비와 우체통의 대기·앞뒤 열람·다운로드 흐름을 구현했습니다. 우체통은 팀원이 만든 엽서 API와 연결했습니다." },
-      { title: "백엔드", text: "Diary, Question, Media, Garden을 주로 맡았습니다. 기록·첨부·무작위 조회를 구현하고, 위치 저장·철회와 가족 접근 권한을 관련 도메인에 연결했습니다. 커뮤니티와 지도 UI, Gemini 이미지 생성 백엔드는 담당 팀원이 구현했습니다." },
+      { title: "기획·팀 리딩", highlight: "서비스를 제안하고, 사용 전 설문과 제품 방향 조율을 이끌었습니다.", text: "서비스를 최초 제안하고 기획안을 작성했습니다. 팀과 함께 사전 설문을 진행했고, 일정과 제품 방향을 조율하며 설계 문서와 구현 PR 검토 절차를 만들었습니다." },
+      { title: "UI·UX와 프론트엔드", highlight: "공통 디자인 토큰을 만들고 일기·질문·정원 화면을 구현했습니다.", text: "초기 화면과 브랜딩, 컬러·로고·마스코트·일러스트를 기획하고 공통 디자인 토큰을 만들었습니다. 일기·질문·가족 기록 화면에 담당 API를 연결하고 정원 나비와 우체통의 대기·앞뒤 열람·다운로드 흐름을 구현했습니다. 우체통은 팀원이 만든 엽서 API와 연결했습니다." },
+      { title: "백엔드", highlight: "일기·질문·미디어·정원의 백엔드와 가족 접근 권한 연동을 담당했습니다.", text: "Diary, Question, Media, Garden을 주로 맡았습니다. 기록·첨부·무작위 조회를 구현하고, 위치 저장·철회와 가족 접근 권한을 관련 도메인에 연결했습니다. 커뮤니티와 지도 UI, Gemini 이미지 생성 백엔드는 담당 팀원이 구현했습니다." },
     ],
     metrics: [{ label: "개인 커밋", value: "185건" }, { label: "주 담당 백엔드 도메인", value: "4개" }, { label: "담당 도메인 HTTP 매핑", value: "36개" }],
     metricsContext: "발표 포트폴리오에 집계된 개인 커밋과 담당 범위입니다. HTTP 매핑은 주 담당 네 도메인의 라우팅을 센 값이며, 팀 전체 대비 기여율이나 운영 성과를 나타내지 않습니다.",
@@ -131,9 +131,9 @@ export const caseStudies: Record<string, CaseStudy> = {
       { service: "ChatGPT", reference: "자연어 대화형 탐색", response: "원하는 팀 조건을 말로 설명하고 추천받는 흐름" },
     ],
     contribution: [
-      { title: "초기 콘셉트·UI/UX", text: "참여 경험이 적은 개발자의 진입 부담을 출발점으로 초기 흐름을 제안했습니다. 팀원이 직접 눌러 볼 수 있는 기획 발표용 프로토타입과 자유형 포트폴리오 상세·편집 UI를 만들었습니다." },
-      { title: "프로젝트 모집·팀 관리", text: "공고 CRUD, 직군별 정원과 모집 상태, 지원 승인·거절·취소, 팀원 관리, 기간 연장과 종료 투표를 화면과 API에 걸쳐 구현했습니다." },
-      { title: "제출 이력·협업 경험", text: "지원 당시 포트폴리오 스냅샷, 협업 리뷰와 활동 이력, 늦은 참여 취소 시 신뢰 온도 감점, 북마크·좋아요·신고를 담당했습니다. 포트폴리오 원본 CRUD와 업로드 API는 다른 팀원이 맡았습니다." },
+      { title: "초기 콘셉트·UI/UX", highlight: "서비스 초기 콘셉트를 제안하고 기획 프로토타입과 포트폴리오 UI를 만들었습니다.", text: "참여 경험이 적은 개발자의 진입 부담을 출발점으로 초기 흐름을 제안했습니다. 팀원이 직접 눌러 볼 수 있는 기획 발표용 프로토타입과 자유형 포트폴리오 상세·편집 UI를 만들었습니다." },
+      { title: "프로젝트 모집·팀 관리", highlight: "모집 공고, 지원 처리, 팀 관리와 종료 투표를 화면과 API에 걸쳐 구현했습니다.", text: "공고 CRUD, 직군별 정원과 모집 상태, 지원 승인·거절·취소, 팀원 관리, 기간 연장과 종료 투표를 화면과 API에 걸쳐 구현했습니다." },
+      { title: "제출 이력·협업 경험", highlight: "제출 당시 포트폴리오 스냅샷과 협업 리뷰·활동 이력을 구현했습니다.", text: "지원 당시 포트폴리오 스냅샷, 협업 리뷰와 활동 이력, 늦은 참여 취소 시 신뢰 온도 감점, 북마크·좋아요·신고를 담당했습니다. 포트폴리오 원본 CRUD와 업로드 API는 다른 팀원이 맡았습니다." },
     ],
     metrics: [{ label: "개인 커밋", value: "122개" }, { label: "개설 PR", value: "44건" }, { label: "병합 PR", value: "41건" }],
     metricsContext: "포트폴리오 작성 당시 LuvZian 계정과 develop 이력을 기준으로 집계했습니다. 일반 커밋은 54개, 병합 커밋은 68개이며 개수는 기여율을 뜻하지 않습니다.",

@@ -33,6 +33,7 @@ const ui = {
   "전체 글 보기": "View All Notes", "이력서 및 링크": "Resume & Links", "이력서": "Resume",
   "이메일": "Email", "이메일 복사": "Copy email", "이메일을 복사했습니다.": "Email copied.",
   "아래 주소를 직접 복사해 주세요.": "Copy the address below.", "복사할 이메일 주소": "Email address to copy",
+  "핵심 기여": "Key contributions", "인쇄 / PDF 저장": "Print / Save as PDF",
   "이력서 PDF": "Resume PDF", "포트폴리오 PDF": "Portfolio PDF", "이력서 PDF 다운로드": "Download resume PDF",
   "이력서 PDF 열기": "Open resume PDF", "김선아 이력서 PDF": "Suna Kim's resume PDF", "이력서 바로가기": "Resume shortcuts",
   "연락 및 링크": "Contact and links", "학력": "Education", "교육 이력": "Education and training",

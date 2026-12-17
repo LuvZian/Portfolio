@@ -1,4 +1,11 @@
 {
+  "2026.10.29–11.11": "October 29 – November 11, 2026",
+  "서비스를 제안하고, 사용 전 설문과 제품 방향 조율을 이끌었습니다.": "Proposed the service and led the initial survey and product planning.",
+  "공통 디자인 토큰을 만들고 일기·질문·정원 화면을 구현했습니다.": "Created shared design tokens and implemented the diary, prompt, and garden screens.",
+  "일기·질문·미디어·정원의 백엔드와 가족 접근 권한 연동을 담당했습니다.": "Owned the diary, prompt, media, and garden backend domains and integrated family access controls.",
+  "서비스 초기 콘셉트를 제안하고 기획 프로토타입과 포트폴리오 UI를 만들었습니다.": "Proposed the initial concept and built the planning prototype and portfolio UI.",
+  "모집 공고, 지원 처리, 팀 관리와 종료 투표를 화면과 API에 걸쳐 구현했습니다.": "Implemented listings, application workflows, team management, and closing votes across the UI and API.",
+  "제출 당시 포트폴리오 스냅샷과 협업 리뷰·활동 이력을 구현했습니다.": "Implemented application-time portfolio snapshots, collaboration reviews, and activity history.",
   "포멘토": "",
   "반려동물의 생애 전반을 기록하고 소중한 추억을 보존하는 AI 기반 반려동물 기록·추모 플랫폼": "An AI-powered platform for documenting pets' lives and preserving treasured memories.",
   "2026.11.12 ~ (진행 중)": "November 12, 2026 – present",

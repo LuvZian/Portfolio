@@ -60,14 +60,14 @@ async function renderMermaid(id: string, source: string, darkMode: boolean) {
   const background = token("--surface");
   const node = token("--surface-elevated");
   const alternate = token("--tint-surface");
-  const line = token("--rule");
+  const line = token("--diagram-edge");
   const text = token("--text");
 
   mermaid.initialize({
     startOnLoad: false, securityLevel: "strict", theme: "base", look: "classic",
     suppressErrorRendering: true, htmlLabels: false,
     themeVariables: {
-      darkMode, background, fontSize: "17px", fontFamily: "system-ui, sans-serif",
+      darkMode, background, fontSize: "18px", fontFamily: "system-ui, sans-serif",
       primaryColor: node, primaryTextColor: text, primaryBorderColor: line,
       secondaryColor: alternate, secondaryTextColor: text, secondaryBorderColor: line,
       tertiaryColor: background, tertiaryTextColor: text, tertiaryBorderColor: line,
@@ -123,12 +123,11 @@ export function JournalMermaid({ source }: { source: string }) {
     return () => { active = false; };
   }, [id, source, resolvedTheme]);
 
-  function diagramImage(zoom: number, expanded = false) {
+  function diagramImage(zoom: number) {
     if (!diagram) return null;
-    const minWidth = Math.min(diagram.width, expanded ? 650 : 520);
     return <div className="diagram-viewport journal-diagram-viewport" role="region" aria-label={t("Mermaid 다이어그램")} tabIndex={0}>
       <Image unoptimized src={diagram.url} alt={t("Mermaid 다이어그램")} width={diagram.width} height={diagram.height}
-        style={{ width: `min(${zoom * diagram.width}px, max(${zoom * 100}%, ${zoom * minWidth}px))` }} />
+        style={{ width: `${zoom * diagram.width}px` }} />
     </div>;
   }
 
@@ -163,7 +162,7 @@ export function JournalMermaid({ source }: { source: string }) {
             <button type="button" className="icon-button" aria-label={t("뷰어 닫기")} onClick={() => dialog.current?.close()}><X size={18} /></button>
           </div>
         </div>
-        {diagramImage(dialogZoom, true)}
+        {diagramImage(dialogZoom)}
       </div>
     </dialog>
   </figure>;

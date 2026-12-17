@@ -77,6 +77,12 @@ export default async function ProjectDetail({ params }: Props) {
         <ProjectMeta project={project} />
         <Tags items={project.stack} />
         <ProjectActions project={project} />
+        <section className="contribution-summary" aria-labelledby="contribution-summary-heading">
+          <h2 id="contribution-summary-heading"><Text value="핵심 기여" /></h2>
+          <ul>{study.contribution.slice(0, 3).map(({ title, highlight }, index) =>
+            <li key={title}><ActionLink href={`#contribution-${index + 1}`}><Text value={title} /></ActionLink>
+              <span><Text value={highlight} /></span></li>)}</ul>
+        </section>
       </header>
       <Viewer images={[project.cover]} featured />
       <div className="case-content">

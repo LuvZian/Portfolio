@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useT } from "@/components/locale";
-import { FileText, Globe, Mail } from "lucide-react";
+import { FileText, Globe, Mail, Printer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
@@ -71,6 +71,13 @@ export function Showcase({ project, as: Heading = "h3" }: { project: Project; as
       </div>
     </div>
   </article>;
+}
+
+export function ResumePrintButton() {
+  const t = useT();
+  return <button className="button button-outline" type="button" onClick={() => window.print()}>
+    <Printer size={16} aria-hidden="true" />{t("인쇄 / PDF 저장")}
+  </button>;
 }
 
 export function ContactLinks({ includeResume = true }: { includeResume?: boolean } = {}) {
