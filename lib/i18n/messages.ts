@@ -15,6 +15,7 @@ const ui = {
   "경험 및 성과": "Experience & Achievements", "인턴 및 실무 경험": "Experience", "교육 과정": "Training",
   "경험": "Experience", "인턴": "Internship", "교육": "Training",
   "개발 단계": "Development phases", "초기 서비스 개발": "Initial Development",
+  "1차 서비스 개발": "Initial Development", "개발 완료": "Development complete",
   "서비스 고도화": "Continued Development", "1차 개발 완료": "Initial development complete",
   "수상": "Award", "수상 이력": "Awards", "진행 중": "In progress", "수료": "Completed",
   "금상": "Gold Award", "프로젝트 수상": "project award",
