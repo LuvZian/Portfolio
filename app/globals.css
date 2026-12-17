@@ -382,9 +382,8 @@ section[id], main[id] { scroll-margin-top: 24px; }
 .experience-group .background-list > li:first-child { border-top: 0; padding-top: 0; }
 .experience-group .background-title strong { font-size: 1.05rem; }
 .experience-group .background-date { font-size: .81rem; overflow-wrap: anywhere; }
-.experience-group .background-title + .background-date { margin-top: 4px; }
+.experience-group .background-detail { align-items: start; }
 .experience-group .award-title { display: block; }
-.experience-summary { margin-top: 8px; max-width: 65ch; color: var(--muted); font-size: .92rem; word-break: keep-all; overflow-wrap: anywhere; }
 .training-projects { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 5px; font-size: .86rem; }
 .training-projects > p { color: var(--muted); }
 .training-projects > ul { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding: 0; list-style: none; }

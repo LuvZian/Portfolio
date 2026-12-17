@@ -6,10 +6,12 @@ import { findAwardProject, projectsForTraining } from "@/content/projects/relate
 
 export function ExperienceList({ compact = false }: { compact?: boolean } = {}) {
   return <ul className="background-list">
-    {experience.map(({ id, company, role, period, responsibilities, summary }) => <li key={id}>
-      <p className="background-title"><strong lang="ko">{company}</strong><span><Text value={role} /></span></p>
-      <p className="background-date"><ProjectPeriod period={period} /></p>
-      {compact && summary ? <p className="experience-summary"><Text value={summary} /></p> : <ul className="background-responsibilities">
+    {experience.map(({ id, company, role, period, responsibilities }) => <li key={id}>
+      <p className="background-title"><strong><Text value={company} /></strong><span><Text value={role} /></span></p>
+      {compact
+        ? <p className="background-detail"><span className="background-date"><ProjectPeriod period={period} /></span></p>
+        : <p className="background-date"><ProjectPeriod period={period} /></p>}
+      {!compact && <ul className="background-responsibilities">
         {responsibilities.map(text => <li key={text}><Text value={text} /></li>)}
       </ul>}
     </li>)}
