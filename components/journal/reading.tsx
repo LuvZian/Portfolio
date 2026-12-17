@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { JournalDates, JournalReadTime } from "@/components/journal/metadata";
+import { CopyArticleLink } from "@/components/journal/widgets";
 import { DetailLayout } from "@/components/detail-layout";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
 import { LocaleMetadata, useLocale, useT } from "@/components/locale";
@@ -22,10 +23,15 @@ export function JournalReading({ original, translation, date, updatedAt, author,
       <Link className="eyebrow" href={`/journal/category/${category.slug}/`}>{category.labels[locale]}</Link>
       <h1 className="display-title" lang={article.lang}>{article.title}</h1>
       <p lang={article.lang}>{article.description}</p>
-      <p className="journal-meta">{author && <span>{author}</span>}<JournalDates date={date} updatedAt={updatedAt} />
-        <JournalReadTime minutes={article.minutes} />
-        {article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}
-      </p>
+      <div className="journal-header-meta">
+        <p className="journal-meta">
+          {author && <span>{author}</span>}
+          <JournalDates date={date} updatedAt={updatedAt} />
+          <JournalReadTime minutes={article.minutes} />
+          {article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}
+        </p>
+        <CopyArticleLink />
+      </div>
       {afterMeta}
     </header>
     <article className="journal-prose" lang={article.lang}>{article.rendered}</article>

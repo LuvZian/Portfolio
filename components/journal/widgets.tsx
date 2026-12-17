@@ -33,19 +33,37 @@ export function CopyableCode({ children, language }: { children: ReactNode; lang
 
 export function CopyArticleLink() {
   const t = useT();
-  const [status, setStatus] = useState("");
+  const copying = useRef(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = status === "copied";
+  const failed = status === "failed";
+
+  useEffect(() => {
+    if (status === "idle") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 4500);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
   return <div className="journal-share">
-    <button type="button" className="button button-outline" onClick={async () => {
+    <button type="button" className="button button-outline journal-share-button" title={t("링크 복사")} onClick={async () => {
+      if (copying.current) return;
+      copying.current = true;
+      setStatus("idle");
       try {
         await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
-        setStatus("글 링크를 복사했습니다.");
+        setStatus("copied");
       } catch {
-        setStatus("링크를 복사하지 못했습니다.");
+        setStatus("failed");
+      } finally {
+        copying.current = false;
       }
     }}>
-      <Link2 size={16} aria-hidden="true" />{t(status === "글 링크를 복사했습니다." ? "복사됨" : "글 링크 복사")}
+      {copied ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+      {t(copied ? "복사됨" : "링크 복사")}
     </button>
-    <span className="sr-only" role="status">{status && t(status)}</span>
+    <span className={failed ? "journal-share-error" : "sr-only"} role="status">
+      {failed ? t("링크를 복사하지 못했습니다.") : copied ? t("글 링크를 복사했습니다.") : ""}
+    </span>
   </div>;
 }
 

@@ -7,7 +7,7 @@ const ui = {
   "함께 만들어 나가고 싶습니다.": "I’d love to build something together.",
   "프로젝트와 새로운 협업에 관한 이야기를 환영합니다.": "I’m open to talking about projects and new ways to collaborate.",
   "경력 및 기술 · 인쇄 가능": "Experience and skills · Print-ready",
-  "글 링크 복사": "Copy post link", "글 링크를 복사했습니다.": "Post link copied.", "링크를 복사하지 못했습니다.": "Could not copy the link.",
+  "링크 복사": "Copy link", "글 링크를 복사했습니다.": "Post link copied.", "링크를 복사하지 못했습니다.": "Could not copy the link.",
   "상단 고정": "Pinned", "인프라": "Infrastructure", "오늘 배운 것": "TIL",
 
   "홈": "Home", "소개": "About", "프로젝트": "Projects", "기술 스택": "Tech Stack", "성장 과정": "Journey",

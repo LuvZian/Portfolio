@@ -4,7 +4,6 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Labelled, Text } from "@/components/locale";
 import { JournalReading } from "@/components/journal/reading";
-import { CopyArticleLink } from "@/components/journal/widgets";
 import { JournalTitle } from "@/components/journal/list";
 import { compileJournal } from "@/components/journal/article-content";
 import { projects } from "@/content/projects";
@@ -45,7 +44,6 @@ export default async function Page(props: Props) {
       date={article.date} updatedAt={article.updatedAt} author={article.author}
       category={{ slug: article.category, labels: article.categoryLabels }}
       afterMeta={<>
-        <CopyArticleLink />
         {article.tags.length > 0 && <ul className="journal-tags">{article.tags.map(tag => <li key={tag}><Link href={tagHref(tag)}>#{tag}</Link></li>)}</ul>}
         {article.coverImage && <Image className="journal-header-cover" src={article.coverImage} alt="" width={1000} height={560} />}
       </>}>
