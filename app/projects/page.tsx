@@ -13,6 +13,6 @@ export default function ProjectArchive() {
     <LocaleMetadata title={title} description={description} />
     <ActionLink className="back-link" href="/" arrow="left"><Text value="홈" /></ActionLink>
     <SectionHeading title="Project Archive" as="h1" />
-    <div className="showcase-list">{projects.map(project => <Showcase key={project.slug} project={project} />)}</div>
+    <div className="showcase-list">{projects.map(project => <Showcase key={project.slug} project={project} as="h2" />)}</div>
   </main>;
 }

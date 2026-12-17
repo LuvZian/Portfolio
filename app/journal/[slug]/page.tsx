@@ -39,8 +39,7 @@ export default async function Page(props: Props) {
   const relatedNotes = articles.filter(other => other.slug !== article.slug && (other.category === article.category ||
     other.tags.some(tag => article.tags.includes(tag)))).slice(0, 3);
   const relatedProjects = projects.filter(project => article.relatedProjects.includes(project.slug));
-  return <main id="main" className="shell subpage journal-page">
-    <ActionLink className="back-link" href="/journal/" arrow="left"><Text value="개발일지" /></ActionLink>
+  return <main id="main" className="shell subpage detail-page journal-page">
     <JournalReading original={{ ...original, lang: article.lang, title: article.title, description: article.description, minutes: article.minutes }}
       translation={translation && article.translation && { ...translation, lang: article.translation.lang, title: article.translation.title, description: article.translation.description, minutes: article.translation.minutes }}
       date={article.date} updatedAt={article.updatedAt} author={article.author}
@@ -49,17 +48,18 @@ export default async function Page(props: Props) {
         <CopyArticleLink />
         {article.tags.length > 0 && <ul className="journal-tags">{article.tags.map(tag => <li key={tag}><Link href={tagHref(tag)}>#{tag}</Link></li>)}</ul>}
         {article.coverImage && <Image className="journal-header-cover" src={article.coverImage} alt="" width={1000} height={560} />}
-      </>} />
-    {relatedNotes.length > 0 && <section className="case-block"><h2><Text value="관련 글" /></h2><ul className="evidence">
-      {relatedNotes.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right"><JournalTitle entry={note} /></ActionLink></li>)}
-    </ul></section>}
-    {relatedProjects.length > 0 && <section className="case-block"><h2><Text value="관련 프로젝트" /></h2><ul className="evidence">
-      {relatedProjects.map(project => <li key={project.slug}><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></li>)}
-    </ul></section>}
-    <Labelled as="nav" className="project-pagination" label="다른 글 탐색">
-      {articles[index + 1] && <ActionLink href={`/journal/${articles[index + 1].slug}/`} arrow="left"><Text value="이전" /> · <JournalTitle entry={articles[index + 1]} /></ActionLink>}
-      <ActionLink href="#top" arrow="up"><Text value="맨 위로 이동" /></ActionLink>
-      {articles[index - 1] && <ActionLink href={`/journal/${articles[index - 1].slug}/`} arrow="right"><Text value="다음" /> · <JournalTitle entry={articles[index - 1]} /></ActionLink>}
-    </Labelled>
+      </>}>
+      {relatedNotes.length > 0 && <section className="case-block"><h2><Text value="관련 글" /></h2><ul className="evidence">
+        {relatedNotes.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right"><JournalTitle entry={note} /></ActionLink></li>)}
+      </ul></section>}
+      {relatedProjects.length > 0 && <section className="case-block"><h2><Text value="관련 프로젝트" /></h2><ul className="evidence">
+        {relatedProjects.map(project => <li key={project.slug}><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></li>)}
+      </ul></section>}
+      <Labelled as="nav" className="project-pagination" label="다른 글 탐색">
+        {articles[index + 1] && <ActionLink href={`/journal/${articles[index + 1].slug}/`} arrow="left"><Text value="이전" /> · <JournalTitle entry={articles[index + 1]} /></ActionLink>}
+        <ActionLink href="#top" arrow="up"><Text value="맨 위로 이동" /></ActionLink>
+        {articles[index - 1] && <ActionLink href={`/journal/${articles[index - 1].slug}/`} arrow="right"><Text value="다음" /> · <JournalTitle entry={articles[index - 1]} /></ActionLink>}
+      </Labelled>
+    </JournalReading>
   </main>;
 }

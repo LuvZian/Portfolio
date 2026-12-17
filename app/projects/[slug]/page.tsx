@@ -1,8 +1,9 @@
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { ActionLink, ExternalLink } from "@/components/ui-links";
 import { notFound } from "next/navigation";
-import { CaseNav } from "@/components/case-nav";
-import { DeploymentStatus, ProjectActions, Tags } from "@/components/presentation";
+import { DetailLayout } from "@/components/detail-layout";
+import type { SectionHeadingLink } from "@/components/table-of-contents";
+import { DeploymentStatus, ProjectActions, ProjectMeta, Tags } from "@/components/presentation";
 import { Viewer } from "@/components/viewer";
 import { caseStudies } from "@/content/projects/case-studies";
 import { JournalTitle } from "@/components/journal/list";
@@ -53,29 +54,31 @@ export default async function ProjectDetail({ params }: Props) {
   const navigation = sections
     .filter(section => (section.id !== "research" || study.survey || study.benchmarks) && (section.id !== "related-notes" || related.length > 0))
     .map(section => section.id === "research" && study.benchmarks ? { ...section, title: "Benchmarking" } : section);
+  const subsections: Record<string, SectionHeadingLink[]> = {
+    contribution: study.contribution.map((item, index) => ({ id: `contribution-${index + 1}`, title: item.title, level: 3 })),
+    architecture: [{ id: "architecture-decisions", title: "기술 선택과 설계", level: 3 }],
+    troubleshooting: study.cases.map((item, index) => ({ id: `troubleshooting-${index + 1}`, title: item.title, level: 3 })),
+    reflection: [{ id: "reflection-evidence", title: "관련 문서와 PR", level: 3 }],
+  };
+  const headings = navigation.flatMap(section => [section, ...(subsections[section.id] ?? [])]);
   const block = (id: string, children: React.ReactNode) => (
-    <section className="case-block" id={id} aria-labelledby={`heading-${id}`}>
+    <section className="case-block" id={id} tabIndex={-1} aria-labelledby={`heading-${id}`}>
       <h2 id={`heading-${id}`}><Text value={navigation.find(section => section.id === id)?.title ?? ""} /></h2>{children}
     </section>
   );
 
-  return <main id="main" className="shell subpage case-page">
+  return <main id="main" className="shell subpage detail-page case-page">
     <LocaleMetadata title={`${project.name} · 케이스 스터디 | ZIAN`} description={project.summary} />
-    <ActionLink className="back-link" href="/projects/" arrow="left"><Text value="프로젝트 아카이브" /></ActionLink>
-    <header className="case-header">
-      <p className="eyebrow ornament"><Text value="케이스 스터디" /> · <Text value={project.field} /></p>
-      <div className="project-title"><h1 className="display-title">{project.name}</h1><DeploymentStatus project={project} /></div>
-      <p className="case-summary"><Text value={project.summary} /></p>
-      <dl className="project-meta">
-        <div><dt><Text value="기간" /></dt><dd><Text value={project.period} /></dd></div><div><dt><Text value="팀 구성" /></dt><dd><Text value={project.team} /></dd></div>
-        <div><dt><Text value="담당 역할" /></dt><dd><Text value={project.role} /></dd></div>
-      </dl>
-      <Tags items={project.stack} />
-      <ProjectActions project={project} />
-    </header>
-    <Viewer images={[project.cover]} featured />
-    <div className="case-layout">
-      <CaseNav sections={navigation} />
+    <DetailLayout headings={headings} index={{ href: "/projects/", label: "프로젝트 아카이브" }}>
+      <header className="detail-header case-header">
+        <p className="eyebrow ornament"><Text value="케이스 스터디" /> · <Text value={project.field} /></p>
+        <div className="project-title"><h1 className="display-title">{project.name}</h1><DeploymentStatus project={project} /></div>
+        <p className="case-summary"><Text value={project.summary} /></p>
+        <ProjectMeta project={project} />
+        <Tags items={project.stack} />
+        <ProjectActions project={project} />
+      </header>
+      <Viewer images={[project.cover]} featured />
       <div className="case-content">
         {block("overview", <p><Text value={study.overview} /></p>)}
         {block("background", <p><Text value={project.problem} /></p>)}
@@ -94,7 +97,7 @@ export default async function ProjectDetail({ params }: Props) {
           </div>)}</dl>
         </>)}
         {block("contribution", <>
-          {study.contribution.map(item => <div key={item.title}><h3><Text value={item.title} /></h3><p><Text value={item.text} /></p></div>)}
+          {study.contribution.map((item, index) => <div key={item.title}><h3 id={`contribution-${index + 1}`} tabIndex={-1}><Text value={item.title} /></h3><p><Text value={item.text} /></p></div>)}
           <dl className="case-metrics">{study.metrics.map(item => <div key={item.label}><dt><Text value={item.label} /></dt><dd><Text value={item.value} /></dd></div>)}</dl>
           <p className="case-context"><Text value={study.metricsContext} /></p>
           <ExternalLink href={personalPullRequests(project)}><Text value="PR 보기" /></ExternalLink>
@@ -111,7 +114,7 @@ export default async function ProjectDetail({ params }: Props) {
         {block("architecture", <>
           <p><Text value={project.architecture} /></p><Viewer diagram={architecture} />
           <ExternalLink href={`${project.github}${project.architectureSource}`}><Text value="팀 시스템 구성 원문" /></ExternalLink>
-          <h3><Text value="기술 선택과 설계" /></h3><ul className="case-list">{project.decisions.map(item => <li key={item}><Text value={item} /></li>)}</ul>
+          <h3 id="architecture-decisions" tabIndex={-1}><Text value="기술 선택과 설계" /></h3><ul className="case-list">{project.decisions.map(item => <li key={item}><Text value={item} /></li>)}</ul>
         </>)}
         {block("database", <>
           <p><Text value={project.database} /></p><Viewer diagram={database} /><p><Text value={study.databaseDetail} /></p>
@@ -120,7 +123,7 @@ export default async function ProjectDetail({ params }: Props) {
         {block("implementation", <ol className="case-list ordered">{project.implementation.map(item => <li key={item}><Text value={item} /></li>)}</ol>)}
         {block("troubleshooting", <div className="case-stories">
           {study.cases.map((item, index) => <article key={item.title}>
-            <h3>{String(index + 1).padStart(2, "0")} · <Text value={item.title} /></h3>
+            <h3 id={`troubleshooting-${index + 1}`} tabIndex={-1}>{String(index + 1).padStart(2, "0")} · <Text value={item.title} /></h3>
             <p><Text value={item.summary} /></p>
             <details open={index === 0}><summary><Text value="기술적 판단과 검증" /></summary>
               <dl className="troubleshooting">{[
@@ -134,18 +137,18 @@ export default async function ProjectDetail({ params }: Props) {
         {block("collaboration", <p><Text value={study.collaboration} /></p>)}
         {block("reflection", <>
           <p><Text value={study.retrospective} /></p>
-          <h3><Text value="관련 문서와 PR" /></h3>
+          <h3 id="reflection-evidence" tabIndex={-1}><Text value="관련 문서와 PR" /></h3>
           <ul className="evidence">{project.evidence.map(({ label, path }) => <li key={path}><ExternalLink href={`${project.github}${path}`}><Text value={label} /></ExternalLink></li>)}</ul>
         </>)}
         {related.length > 0 && block("related-notes", <ul className="evidence">
           {related.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right"><JournalTitle entry={note} /></ActionLink></li>)}
         </ul>)}
       </div>
-    </div>
-    <Labelled as="nav" className="project-pagination" label="다른 프로젝트 탐색">
-      {projects[index - 1] && <ActionLink href={`/projects/${projects[index - 1].slug}/`} arrow="left"><Text value="이전" /> · {projects[index - 1].name}</ActionLink>}
-      <ActionLink href="#top" arrow="up"><Text value="맨 위로 이동" /></ActionLink>
-      {projects[index + 1] && <ActionLink href={`/projects/${projects[index + 1].slug}/`} arrow="right"><Text value="다음" /> · {projects[index + 1].name}</ActionLink>}
-    </Labelled>
+      <Labelled as="nav" className="project-pagination" label="다른 프로젝트 탐색">
+        {projects[index - 1] && <ActionLink href={`/projects/${projects[index - 1].slug}/`} arrow="left"><Text value="이전" /> · {projects[index - 1].name}</ActionLink>}
+        <ActionLink href="#top" arrow="up"><Text value="맨 위로 이동" /></ActionLink>
+        {projects[index + 1] && <ActionLink href={`/projects/${projects[index + 1].slug}/`} arrow="right"><Text value="다음" /> · {projects[index + 1].name}</ActionLink>}
+      </Labelled>
+    </DetailLayout>
   </main>;
 }

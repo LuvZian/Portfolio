@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useT } from "@/components/locale";
-import { Check, Copy, Download, Link2, Maximize, Minus, Plus, X } from "lucide-react";
+import { ZoomControls } from "@/components/zoom-controls";
+import { Check, Copy, Download, Link2, Maximize, X } from "lucide-react";
 
 export function CopyableCode({ children, language }: { children: ReactNode; language?: string }) {
   const t = useT();
@@ -122,29 +123,21 @@ export function JournalMermaid({ source }: { source: string }) {
     return () => { active = false; };
   }, [id, source, resolvedTheme]);
 
-  function zoomControls(zoom: number, setZoom: (value: number) => void) {
-    return <>
-      <button type="button" className="icon-button" disabled={zoom <= 1} onClick={() => setZoom(zoom - .25)} aria-label={t("축소")}><Minus size={16} /></button>
-      <button type="button" className="zoom-reset" onClick={() => setZoom(1)} aria-label={`${zoom * 100}% · ${t("배율 초기화")}`}>{zoom * 100}%</button>
-      <button type="button" className="icon-button" disabled={zoom >= 3} onClick={() => setZoom(zoom + .25)} aria-label={t("확대")}><Plus size={16} /></button>
-    </>;
-  }
-
   function diagramImage(zoom: number, expanded = false) {
     if (!diagram) return null;
     const minWidth = Math.min(diagram.width, expanded ? 650 : 520);
-    return <div className="journal-diagram-viewport" role="region" aria-label={t("Mermaid 다이어그램")} tabIndex={0}>
+    return <div className="diagram-viewport journal-diagram-viewport" role="region" aria-label={t("Mermaid 다이어그램")} tabIndex={0}>
       <Image unoptimized src={diagram.url} alt={t("Mermaid 다이어그램")} width={diagram.width} height={diagram.height}
         style={{ width: `min(${zoom * diagram.width}px, max(${zoom * 100}%, ${zoom * minWidth}px))` }} />
     </div>;
   }
 
-  return <figure className="journal-diagram">
-    <div className="journal-diagram-bar">
+  return <figure className="diagram-frame journal-diagram">
+    <div className="diagram-bar journal-diagram-bar">
       <span className="journal-diagram-name">Mermaid</span>
-      <div className="journal-diagram-actions">
+      <div className="diagram-actions">
         {diagram && <>
-          {zoomControls(previewZoom, setPreviewZoom)}
+          <ZoomControls zoom={previewZoom} onZoom={setPreviewZoom} />
           <button type="button" className="icon-button" aria-label={t("전체 화면 보기")} title={t("전체 화면 보기")} onClick={() => {
             setDialogZoom(1);
             dialog.current?.showModal();
@@ -166,7 +159,7 @@ export function JournalMermaid({ source }: { source: string }) {
         <div className="viewer-bar">
           <p>Mermaid</p>
           <div className="viewer-controls">
-            {zoomControls(dialogZoom, setDialogZoom)}
+            <ZoomControls zoom={dialogZoom} onZoom={setDialogZoom} />
             <button type="button" className="icon-button" aria-label={t("뷰어 닫기")} onClick={() => dialog.current?.close()}><X size={18} /></button>
           </div>
         </div>

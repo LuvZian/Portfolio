@@ -14,7 +14,7 @@ import { toString } from "hast-util-to-string";
 import { Viewer } from "@/components/viewer";
 import type { JournalBody } from "@/lib/content/journal";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
-import type { JournalHeading } from "@/components/journal/toc";
+import type { SectionHeadingLink } from "@/components/table-of-contents";
 
 function isSafeImage(src: unknown): src is string {
   return typeof src === "string" && (src.startsWith("/") && !src.startsWith("//") || src.startsWith("https://"));
@@ -59,7 +59,7 @@ function anchor({ href, ...props }: ComponentProps<"a">) {
 }
 
 export async function compileJournal(article: JournalBody) {
-  const headings: JournalHeading[] = [];
+  const headings: SectionHeadingLink[] = [];
   function journalStructure() {
     return (tree: Root) => {
       const occupied = new Set(["main", "top"]);
@@ -77,6 +77,7 @@ export async function compileJournal(article: JournalBody) {
             element.properties.id = id;
           }
           if (element.tagName === "h2" || element.tagName === "h3") {
+            element.properties.tabIndex = -1;
             headings.push({ id, title: toString(element), level: element.tagName === "h2" ? 2 : 3 });
           }
         }

@@ -28,7 +28,7 @@ export function ProjectActions({ project }: { project: Project }) {
   const t = useT();
   return <div className="project-links">
     <GitHubLink href={project.github} variant="secondary" />
-    {project.service && <ExternalLink href={project.service} variant="secondary"
+    {project.deployment !== "ended" && project.service && <ExternalLink href={project.service} variant="secondary"
       icon={<Globe size={16} aria-hidden="true" />}>{t("서비스 데모")}</ExternalLink>}
   </div>;
 }
@@ -40,7 +40,18 @@ export function DeploymentStatus({ project }: { project: Project }) {
   </span>;
 }
 
-export function Showcase({ project }: { project: Project }) {
+export function ProjectMeta({ project, compact = false }: { project: Project; compact?: boolean }) {
+  const t = useT();
+  return <dl className="project-meta">
+    <div><dt>{t("기간")}</dt><dd>{t(project.period)}</dd></div>
+    {compact ? <div><dt>{t("팀 · 역할")}</dt><dd>{t(project.team)} · {t(project.role)}</dd></div> : <>
+      <div><dt>{t("팀 구성")}</dt><dd>{t(project.team)}</dd></div>
+      <div><dt>{t("담당 역할")}</dt><dd>{t(project.role)}</dd></div>
+    </>}
+  </dl>;
+}
+
+export function Showcase({ project, as: Heading = "h3" }: { project: Project; as?: "h2" | "h3" }) {
   const t = useT();
   const locale = useLocale();
   const href = `/projects/${project.slug}/`;
@@ -50,10 +61,9 @@ export function Showcase({ project }: { project: Project }) {
         sizes="(max-width: 700px) 100vw, (max-width: 1250px) 48vw, 540px" />
     </Link>
     <div className="showcase-copy">
-      <div className="project-title"><h3 id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</h3><DeploymentStatus project={project} /></div>
+      <div className="project-title"><Heading id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</Heading><DeploymentStatus project={project} /></div>
       <p>{t(project.summary)}</p>
-      <dl className="project-meta"><div><dt>{t("기간")}</dt><dd>{t(project.period)}</dd></div>
-        <div><dt>{t("팀 · 역할")}</dt><dd>{t(project.team)} · {t(project.role)}</dd></div></dl>
+      <ProjectMeta project={project} compact />
       <Tags items={project.stack} />
       <div className="showcase-actions">
         <ActionLink href={href} variant="primary" arrow="right">{t("상세 보기")}</ActionLink>

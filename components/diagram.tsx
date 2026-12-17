@@ -24,3 +24,29 @@ export function DiagramArt({ diagram, id }: { diagram: Diagram; id: string }) {
     </g>)}
   </svg>;
 }
+
+export function downloadDiagram(svg: SVGSVGElement, name: string) {
+  const copy = svg.cloneNode(true) as SVGSVGElement;
+  const original = [svg, ...svg.querySelectorAll("*")];
+  const elements = [copy, ...copy.querySelectorAll("*")];
+  for (const [index, element] of elements.entries()) {
+    const style = getComputedStyle(original[index]);
+    for (const property of ["color", "fill", "stroke", "font-size", "font-family", "font-weight"]) {
+      (element as SVGElement).style.setProperty(property, style.getPropertyValue(property));
+    }
+  }
+  copy.setAttribute("width", String(svg.viewBox.baseVal.width));
+  copy.setAttribute("height", String(svg.viewBox.baseVal.height));
+  const background = document.createElementNS(svg.namespaceURI, "rect");
+  background.setAttribute("width", "100%");
+  background.setAttribute("height", "100%");
+  background.setAttribute("fill", getComputedStyle(svg.closest(".diagram-viewport") ?? svg).backgroundColor);
+  copy.prepend(background);
+  const file = new Blob([new XMLSerializer().serializeToString(copy)], { type: "image/svg+xml" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `diagram-${name}.svg`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
