@@ -14,8 +14,7 @@ import { toString } from "hast-util-to-string";
 import { Viewer } from "@/components/viewer";
 import type { JournalBody } from "@/lib/content/journal";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
-
-type Heading = { id: string; title: string };
+import type { JournalHeading } from "@/components/journal/toc";
 
 function isSafeImage(src: unknown): src is string {
   return typeof src === "string" && (src.startsWith("/") && !src.startsWith("//") || src.startsWith("https://"));
@@ -45,7 +44,8 @@ function codeBlock({ children }: ComponentProps<"pre">) {
   if (code?.props?.className?.includes("language-mermaid") && typeof code.props.children === "string") {
     return <JournalMermaid source={code.props.children} />;
   }
-  return <CopyableCode>{children}</CopyableCode>;
+  const language = code?.props?.className?.match(/(?:^|\s)language-([\w+-]+)/)?.[1];
+  return <CopyableCode language={language}>{children}</CopyableCode>;
 }
 
 function anchor({ href, ...props }: ComponentProps<"a">) {
@@ -59,12 +59,26 @@ function anchor({ href, ...props }: ComponentProps<"a">) {
 }
 
 export async function compileJournal(article: JournalBody) {
-  const headings: Heading[] = [];
+  const headings: JournalHeading[] = [];
   function journalStructure() {
     return (tree: Root) => {
+      const occupied = new Set(["main", "top"]);
+      visit(tree, "element", element => {
+        if (typeof element.properties.id === "string") occupied.add(element.properties.id);
+      });
+      let fallback = 0;
       visit(tree, "element", (element: Element, index, parent) => {
-        if ((element.tagName === "h2" || element.tagName === "h3") && typeof element.properties.id === "string") {
-          headings.push({ id: element.properties.id, title: toString(element) });
+        if (/^h[1-6]$/.test(element.tagName)) {
+          const original = element.properties.id;
+          let id = typeof original === "string" ? original : "";
+          if (!id || id === "main" || id === "top") {
+            do { id = `section-${++fallback}`; } while (occupied.has(id));
+            occupied.add(id);
+            element.properties.id = id;
+          }
+          if (element.tagName === "h2" || element.tagName === "h3") {
+            headings.push({ id, title: toString(element), level: element.tagName === "h2" ? 2 : 3 });
+          }
         }
         const onlyChild = element.children[0];
         if (element.tagName === "p" && element.children.length === 1 && onlyChild?.type === "element" &&
@@ -81,5 +95,8 @@ export async function compileJournal(article: JournalBody) {
     remarkPlugins: [remarkGfm, remarkMath],
     rehypePlugins: [rehypeSlug, journalStructure, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
   });
-  return { headings, rendered: <Content components={{ img: inlineImage, "journal-image": imageBlock, pre: codeBlock, a: anchor }} /> };
+  function table(props: ComponentProps<"table">) {
+    return <div className="journal-table" tabIndex={0}><table {...props} /></div>;
+  }
+  return { headings, rendered: <Content components={{ img: inlineImage, "journal-image": imageBlock, pre: codeBlock, a: anchor, table }} /> };
 }

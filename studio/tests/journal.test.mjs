@@ -206,12 +206,23 @@ test("publication is atomic, uses explicit content and assets, preserves drafts 
     await store.publish(id, updated.revision);
     failActions = false;
     assert.equal((await store.status(id)).state, "deployed");
-    const trashed = (await store.trash(id, updated.revision, false)).post;
+    const edited = await store.save({ ...updated, category: "architecture", tags: ["Pages", "Markdown"], translation: null });
+    assert.equal((await store.status(id)).revision, updated.revision);
+    const republished = await store.publish(id, edited.revision);
+    assert.notEqual(republished.sha, result.sha);
+    assert.equal(republished.postUrl, result.postUrl);
+    const newFiles = history.get(head[publicRepo]);
+    assert.ok(!Object.hasOwn(newFiles, "content/journal/persistence-lab/a-note.md"));
+    assert.ok(!Object.hasOwn(newFiles, "content/journal/persistence-lab/a-note.ko.md"));
+    assert.match(Buffer.from(newFiles["content/journal/architecture/a-note.md"], "base64").toString(), /tags: \["Pages","Markdown"\]/);
+    assert.ok(Object.hasOwn(newFiles, `public/images/journal/${id}/${name}`));
+    assert.equal((await store.status(id)).revision, edited.revision);
+    const trashed = (await store.trash(id, edited.revision, false)).post;
     assert.ok(trashed.deletedAt);
     assert.deepEqual(Object.keys(history.get(head[publicRepo])), ["content/journal/persistence-lab/category.json"]);
     const restored = (await store.trash(id, trashed.revision, true)).post;
     assert.equal(restored.deletedAt, null);
-    assert.equal(restored.body, updated.body);
+    assert.equal(restored.body, edited.body);
     assert.equal((await store.get(id)).images[0], name);
   } finally { globalThis.fetch = originalFetch; }
 });

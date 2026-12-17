@@ -40,7 +40,7 @@ export function Footer() {
         <nav className="footer-nav" aria-label={t("하단 메뉴")}>
           <ActionLink href="/">{t("홈")}</ActionLink>
           <ActionLink href="/projects/">{t("프로젝트")}</ActionLink>
-          <ActionLink href="/journal/">{t("개발 일지")}</ActionLink>
+          <ActionLink href="/journal/">{t("개발일지")}</ActionLink>
           <GitHubLink href={site.github} />
         </nav>
         <BackToTop />
