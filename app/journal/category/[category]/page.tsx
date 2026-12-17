@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { JournalIndex } from "@/components/journal/index-page";
 import { journalEntries, paramValues } from "@/lib/content/journal";
 import { categories } from "@/lib/content/journal-shared";
+import { translate } from "@/lib/i18n/messages";
 import { pageMetadata } from "@/lib/site";
 
 type Props = { params: Promise<{ category: string }> };
@@ -20,7 +21,7 @@ async function getCategory({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const category = await getCategory(props);
-  return pageMetadata(`${categories[category]} | Dev Journal`, "Dev Journal 카테고리", `/journal/category/${category}/`);
+  return pageMetadata(`${translate("ko", categories[category])} | 개발 기록`, "Dev Journal 카테고리", `/journal/category/${category}/`);
 }
 
 export default async function Page(props: Props) {

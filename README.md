@@ -74,6 +74,12 @@ PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 �
 기본 ImageGen 도구로 사용자가 첨부한 최신 창가 그림을 참고했습니다. 솜사탕처럼 부푼 분홍 구름, 보랏빛 하늘, 초승달과 창밖을 바라보는 검은 고양이를 단순한 2D 셀 채색으로 표현했습니다. 밤과 아침은 같은 그림의 구도를 공유합니다. 같은 캐릭터의 책, 쿠션, 노트 장식은 투명 WebP로 최적화했습니다. GitHub 링크에는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다.
 
 
+## 언어 관리
+
+기존 경로는 한국어로 정적 내보내기됩니다. 헤더의 언어 선택은 브라우저에 저장되며, 현재 경로를 유지한 채 화면 문구, `html lang`, 페이지 제목·설명 및 Open Graph 언어를 갱신합니다.
+
+공통 UI 문구는 `lib/i18n/messages.ts`, 프로젝트·프로필·다이어그램의 영어 번역은 `lib/i18n/content.en.json`에서 관리합니다. 기존 한국어 문구가 바뀌면 사전의 해당 키와 번역도 함께 수정합니다.
+
 ## Dev Journal
 
 ```sh
@@ -81,6 +87,8 @@ npm run journal:new
 ```
 
 제목, 카테고리, 슬러그와 태그를 입력하면 `content/journal/<category>/`에 MDX 초안이 생깁니다. 카테고리 이름은 `content/journal/categories.json`에서 관리합니다. 새 카테고리에 글을 작성하면 같은 이름의 디렉터리에 파일을 둡니다. 작성일과 수정일은 `"YYYY-MM-DD"` 문자열을 쓰고, `coverImage`와 `updatedAt`은 필요할 때만 추가합니다. `relatedProjects`에 프로젝트 슬러그를 넣으면 공개 글과 프로젝트가 서로 연결됩니다.
+
+원문의 `lang` 기본값은 `ko`입니다. 실제 번역본이 있으면 같은 카테고리 폴더에 `<slug>.en.mdx` 또는 `<slug>.ko.mdx`를 추가하고, 파일명 접미사와 동일한 `lang` 및 원문과 같은 `slug`, `category`를 지정합니다. 번역본에는 번역한 제목, 설명, 본문을 넣습니다. 사이트는 원문 경로 하나로 두 버전을 제공하며, 선택한 언어의 글이 없으면 원문과 원문 언어를 표시합니다. RSS에는 원문만 들어갑니다.
 
 Markdown과 MDX를 지원합니다. GFM 표, 코드 블록, 인용, 이미지, `mermaid` 코드 블록, `$...$`와 `$$...$$` 수식을 사용할 수 있습니다. 글에 직접 JSX를 작성할 수 있으므로 신뢰할 수 있는 작성자의 MDX만 빌드합니다.
 

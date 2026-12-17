@@ -1,0 +1,34 @@
+"use client";
+
+import { CaseNav } from "@/components/case-nav";
+import { LocaleMetadata, useLocale, useT } from "@/components/locale";
+import type { JournalLanguage } from "@/lib/content/journal-shared";
+import type { ReactNode } from "react";
+
+export type Reading = JournalLanguage & { headings: { id: string; title: string }[]; rendered: ReactNode };
+
+export function JournalReading({ original, translation, date, updatedAt, children, afterMeta }: {
+  original: Reading; translation?: Reading; date: string; updatedAt?: string; children: ReactNode; afterMeta?: ReactNode;
+}) {
+  const locale = useLocale();
+  const t = useT();
+  const article = translation?.lang === locale ? translation : original;
+  return <>
+    <LocaleMetadata title={`${article.title} | ${t("개발 기록")}`} description={article.description} verbatim />
+    <header className="journal-header">
+      {children}
+      <h1 className="display-title" lang={article.lang}>{article.title}</h1>
+      <p lang={article.lang}>{article.description}</p>
+      <p className="journal-meta"><time dateTime={date}>{date}</time>
+        {updatedAt && <span>{t("수정")} <time dateTime={updatedAt}>{updatedAt}</time></span>}
+        <span>{locale === "ko" ? `약 ${article.minutes}분` : `About ${article.minutes} min read`}</span>
+        {article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}
+      </p>
+      {afterMeta}
+    </header>
+    <div className={`case-layout journal-layout${article.headings.length ? "" : " journal-no-toc"}`}>
+      {article.headings.length > 0 && <CaseNav sections={article.headings} label="게시글 목차" contentLang={article.lang} />}
+      <article className="journal-prose" lang={article.lang}>{article.rendered}</article>
+    </div>
+  </>;
+}

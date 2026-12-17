@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
+import { useT } from "@/components/locale";
 import { useActiveSection } from "@/components/use-active-section";
 
-export function CaseNav({ sections, label = "케이스 스터디 목차" }: { sections: { id: string; title: string }[]; label?: string }) {
+export function CaseNav({ sections, label = "케이스 스터디 목차", contentLang }: { sections: { id: string; title: string }[]; label?: string; contentLang?: "ko" | "en" }) {
+  const t = useT();
   const ids = useMemo(() => sections.map(({ id }) => id), [sections]);
   const active = useActiveSection(ids);
   const nav = useRef<HTMLElement>(null);
@@ -18,8 +20,8 @@ export function CaseNav({ sections, label = "케이스 스터디 목차" }: { se
     if (item.right > bounds.right) rail.scrollLeft += item.right - bounds.right + 6;
   }, [active]);
 
-  return <nav ref={nav} className="case-nav" aria-label={label}>
-    <p className="eyebrow">ON THIS PAGE</p>
-    <ol>{sections.map(({ id, title }) => <li key={id}><Link href={`#${id}`} aria-current={active === id ? "location" : undefined}>{title}</Link></li>)}</ol>
+  return <nav ref={nav} className="case-nav" aria-label={t(label)}>
+    <p className="eyebrow">{t("이 페이지의 목차")}</p>
+    <ol>{sections.map(({ id, title }) => <li key={id}><Link href={`#${id}`} aria-current={active === id ? "location" : undefined} lang={contentLang}>{contentLang ? title : t(title)}</Link></li>)}</ol>
   </nav>;
 }

@@ -1,15 +1,17 @@
 "use client";
 
+import { Text, useT } from "@/components/locale";
 import { ActionLink, GitHubLink } from "@/components/ui-links";
 import { usePathname } from "next/navigation";
 import { FooterArtwork } from "@/components/workspace-art";
 import { site } from "@/lib/site";
 
 function BackToTop() {
-  return <ActionLink className="footer-top-link" href="#top" arrow="up">Back to top</ActionLink>;
+  return <ActionLink className="footer-top-link" href="#top" arrow="up"><Text value="맨 위로 이동" /></ActionLink>;
 }
 
 export function Footer() {
+  const t = useT();
   const home = usePathname() === "/";
 
   if (home) {
@@ -17,12 +19,12 @@ export function Footer() {
       <div className="shell">
         <div className="footer-layout">
           <div className="footer-copy">
-            <p lang="en">{site.tagline}</p>
-            <small lang="en">{site.motto}</small>
+            <p >{t(site.tagline)}</p>
+            <small >{t(site.motto)}</small>
           </div>
           <FooterArtwork />
         </div>
-        <div className="footer-bottom"><span>© ZIAN · 김선아</span><BackToTop /></div>
+        <div className="footer-bottom"><span>© ZIAN · {t("김선아")}</span><BackToTop /></div>
       </div>
     </footer>;
   }
@@ -31,14 +33,14 @@ export function Footer() {
     <div className="shell">
       <div className="footer-compact-identity">
         <span className="footer-monogram" aria-hidden="true">Z.</span>
-        <p lang="en">{site.tagline}</p>
+        <p >{t(site.tagline)}</p>
       </div>
       <div className="footer-bottom">
-        <span>© ZIAN · 김선아</span>
-        <nav className="footer-nav" aria-label="하단 메뉴">
-          <ActionLink href="/">Home</ActionLink>
-          <ActionLink href="/projects/">Projects</ActionLink>
-          <ActionLink href="/journal/">Journal</ActionLink>
+        <span>© ZIAN · {t("김선아")}</span>
+        <nav className="footer-nav" aria-label={t("하단 메뉴")}>
+          <ActionLink href="/">{t("홈")}</ActionLink>
+          <ActionLink href="/projects/">{t("프로젝트")}</ActionLink>
+          <ActionLink href="/journal/">{t("개발 일지")}</ActionLink>
           <GitHubLink href={site.github} />
         </nav>
         <BackToTop />

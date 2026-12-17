@@ -13,12 +13,11 @@ export const site = {
 export const contact: { email?: string; resumePdf?: string; portfolioPdf?: string } = {};
 
 export const navigation = [
-  { id: "about", label: "About" },
-  { id: "archive", label: "Projects" },
-  { id: "journal", label: "Journal" },
-  { id: "stack", label: "Tech Stack" },
-  { id: "journey", label: "Journey" },
-  { id: "contact", label: "Contact" },
+  { id: "about", label: "소개" },
+  { id: "archive", label: "프로젝트" },
+  { id: "stack", label: "기술 스택" },
+  { id: "journey", label: "성장 과정" },
+  { id: "contact", label: "연락처" },
 ] as const;
 
 export function deployedUrl(path: string) {
@@ -30,7 +29,7 @@ export function pageMetadata(title: string, description: string, path: string, i
   return {
     title, description,
     alternates: { canonical: deployedUrl(path), types: { "application/rss+xml": "/journal/rss.xml" } },
-    openGraph: { type: "website", title, description, url: deployedUrl(path), images, locale: "ko_KR", siteName: site.title },
+    openGraph: { type: "website", title, description, url: deployedUrl(path), images, locale: "ko_KR", alternateLocale: "en_US", siteName: site.title },
     twitter: { card: "summary_large_image", title, description, images },
   };
 }

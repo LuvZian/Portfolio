@@ -3,6 +3,7 @@
 
 import { useAnimate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useT } from "@/components/locale";
 import { Sparkle } from "lucide-react";
 import { CatMascot, HeroArtwork } from "@/components/workspace-art";
 
@@ -22,6 +23,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
 const quips = ["Still curious?", "One more commit?", "Welcome to my workspace."];
 
 export function HeroScene({ children }: { children: ReactNode }) {
+  const t = useT();
   const [greeting, setGreeting] = useState(0);
 
   return <section className="hero" aria-labelledby="hero-name">
@@ -31,13 +33,13 @@ export function HeroScene({ children }: { children: ReactNode }) {
         <HeroArtwork />
         <span className="hero-sky" aria-hidden="true"><i /><i /><i /></span>
         <span className="cat-eye" aria-hidden="true" />
-        <button type="button" className="cat-button" aria-label="검은 고양이에게 인사하기"
+        <button type="button" className="cat-button" aria-label={t("검은 고양이에게 인사하기")}
           onClick={() => setGreeting(count => count + 1)} />
         {greeting > 0 && <Sparkle className="cat-spark" key={greeting} size={19} aria-hidden="true" />}
       </div>
       <div className="cat-note" role="status">{greeting > 0 && <span>
         <CatMascot />
-        {quips[(greeting - 1) % quips.length]}
+        {t(quips[(greeting - 1) % quips.length])}
       </span>}</div>
     </div>
   </section>;

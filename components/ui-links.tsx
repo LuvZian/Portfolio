@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, FileText } from "lucide-react";
+import { Text } from "@/components/locale";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
@@ -38,5 +39,5 @@ export function GitHubLink({ children = "GitHub", ...props }: Omit<ExternalLinkP
 }
 
 export function ResumeLink() {
-  return <ActionLink href="/resume/" variant="secondary" icon={<FileText size={16} aria-hidden="true" />}>Resume</ActionLink>;
+  return <ActionLink href="/resume/" variant="secondary" icon={<FileText size={16} aria-hidden="true" />}><Text value="이력서" /></ActionLink>;
 }

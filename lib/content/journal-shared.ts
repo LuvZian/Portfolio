@@ -1,19 +1,25 @@
+import type { Locale } from "@/lib/i18n/messages";
 import categories from "@/content/journal/categories.json";
 
 export { categories };
 export type JournalCategory = keyof typeof categories;
 
-export interface JournalEntry {
+export interface JournalLanguage {
+  lang: Locale;
   title: string;
-  slug: string;
   description: string;
+  minutes: number;
+}
+
+export interface JournalEntry extends JournalLanguage {
+  slug: string;
+  translation?: JournalLanguage;
   date: string;
   updatedAt?: string;
   category: JournalCategory;
   tags: string[];
   coverImage?: string;
   relatedProjects: string[];
-  minutes: number;
 }
 
 export function tagSlug(value: string) {

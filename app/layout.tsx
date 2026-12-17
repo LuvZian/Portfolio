@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header, Providers } from "@/components/site-client";
+import { DocumentLocale, Text } from "@/components/locale";
 import { Footer } from "@/components/footer";
 import { RouteScrollHistory } from "@/components/route-scroll-history";
 import { journalEntries } from "@/lib/content/journal";
@@ -23,8 +24,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body id="top">
         <Providers>
+          <DocumentLocale />
           <RouteScrollHistory />
-          <a className="skip-link" href="#main">본문으로 건너뛰기</a>
+          <a className="skip-link" href="#main"><Text value="본문으로 건너뛰기" /></a>
           <Header noteCommands={journalEntries().map(note => ({ name: note.title, hint: `Journal · ${note.description}`, href: `/journal/${note.slug}/` }))} />
           <div className="site-content">{children}</div>
           <Footer />

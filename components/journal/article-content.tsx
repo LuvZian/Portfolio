@@ -11,7 +11,7 @@ import rehypeSlug from "rehype-slug";
 import { visit } from "unist-util-visit";
 import { toString } from "hast-util-to-string";
 import { Viewer } from "@/components/viewer";
-import type { JournalArticle } from "@/lib/content/journal";
+import type { JournalBody } from "@/lib/content/journal";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
 
 type Heading = { id: string; title: string };
@@ -39,7 +39,7 @@ function anchor({ href, ...props }: ComponentProps<"a">) {
     rel={external ? "noopener noreferrer" : undefined} />;
 }
 
-export async function compileJournal(article: JournalArticle) {
+export async function compileJournal(article: JournalBody) {
   const headings: Heading[] = [];
   function journalStructure() {
     return (tree: Root) => {

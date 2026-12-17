@@ -2,11 +2,13 @@
 
 
 import { ThemeProvider, useTheme } from "next-themes";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { BookOpen, Menu, Moon, Search, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { CatMascot } from "@/components/workspace-art";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { LanguageSwitch, useT } from "@/components/locale";
+import { translate } from "@/lib/i18n/messages";
 import { useActiveSection } from "@/components/use-active-section";
 import { GitHubLink } from "@/components/ui-links";
 import { contact, navigation, site } from "@/lib/site";
@@ -15,16 +17,16 @@ export function Providers({ children }: { children: ReactNode }) {
   return <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem storageKey="zian-theme">{children}</ThemeProvider>;
 }
 
-const homeIds = navigation.map(({ id }) => id === "journal" ? "latest-notes" : id);
+const homeIds = navigation.map(({ id }) => id);
 const noSections: string[] = [];
 const noSubscription = () => () => {};
 const isMacPlatform = () => /Mac/.test(navigator.platform);
 const serverPlatform = () => false;
 
 const commands = [
-  { name: "Open Dev Journal", hint: "개발 일지", href: "/journal/" },
-  { name: "Search Journal", hint: "게시글 검색", href: "/journal/#journal-search" },
-  { name: "View Latest Notes", hint: "최신 개발 일지", href: "/#latest-notes" },
+  { name: "Open Dev Journal", hint: "개발 기록", href: "/journal/" },
+  { name: "Search Journal", hint: "검색으로 이동", href: "/journal/#journal-search" },
+  { name: "View Latest Notes", hint: "최신 글 둘러보기", href: "/#latest-notes" },
   { name: "Go to About", hint: "소개", href: "/#about" },
   { name: "Open Project Archive", hint: "프로젝트 전체", href: "/projects/" },
   { name: "Open PawMento", hint: "포멘토", href: "/projects/pawmento/" },
@@ -33,15 +35,17 @@ const commands = [
   { name: "View Journey", hint: "교육 및 경험", href: "/#journey" },
   { name: "Open GitHub", hint: "GitHub 프로필", href: site.github },
   { name: "View Resume", hint: "웹 이력서", href: "/resume/" },
-  ...(contact.resumePdf ? [{ name: "Download Resume", hint: "PDF 다운로드", href: contact.resumePdf, download: true }] : []),
-  { name: "Toggle Theme", hint: "테마 변경" },
+  ...(contact.resumePdf ? [{ name: "Download Resume", hint: "PDF 파일", href: contact.resumePdf, download: true }] : []),
+  { name: "Toggle Theme", hint: "전환하기" },
   { name: "Back to Top", hint: "맨 위로" },
 ] satisfies { name: string; hint: string; href?: string; download?: boolean }[];
 
 type CommandItem = { name: string; hint: string; href?: string; download?: boolean };
 
 export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
+  const t = useT();
   const path = usePathname();
+  const journalActive = path.startsWith("/journal");
   const router = useRouter();
   const active = useActiveSection(path === "/" ? homeIds : noSections);
   const { resolvedTheme, setTheme } = useTheme();
@@ -54,7 +58,8 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState(0);
   const results: CommandItem[] = [...commands, ...noteCommands].filter(command =>
-    `${command.name} ${command.hint}`.toLowerCase().includes(query.trim().toLowerCase()),
+    [command.name, command.hint, translate("ko", command.name), translate("en", command.hint)]
+      .join(" ").normalize("NFKC").toLocaleLowerCase().includes(query.trim().normalize("NFKC").toLocaleLowerCase()),
   );
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
@@ -131,22 +136,29 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
 
   const sectionLinks = (mobile: boolean) => <>
     <Link href="/" aria-current={path === "/" && !active ? "page" : undefined}
-      onClick={mobile ? closeMobileMenu : undefined}>Home</Link>
+      onClick={mobile ? closeMobileMenu : undefined}>{t("홈")}</Link>
     {navigation.map(({ id, label }) => {
-      const current = (path === "/" && active === (id === "journal" ? "latest-notes" : id)) || (path.startsWith("/projects") && id === "archive") || (path.startsWith("/journal") && id === "journal");
-      return <Link key={id} href={id === "journal" ? "/journal/" : `/#${id}`} aria-current={current ? "location" : undefined}
-        onClick={mobile ? closeMobileMenu : undefined}>{label}</Link>;
+      const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive");
+      return <Link key={id} href={`/#${id}`} aria-current={current ? "location" : undefined}
+        onClick={mobile ? closeMobileMenu : undefined}>{t(label)}</Link>;
     })}
   </>;
+
+  const journalLink = (mobile = false) => <Link className="header-journal" href="/journal/"
+    aria-current={journalActive ? "page" : undefined} onClick={mobile ? closeMobileMenu : undefined}>
+    <BookOpen size={16} aria-hidden="true" />{t("개발 일지")}
+  </Link>;
 
   return (
     <header className="site-header">
       <div className="shell topbar">
         <Link className="brand" href="/"><CatMascot /><span>{site.title}</span></Link>
-        <nav aria-label="주 메뉴" className="desktop-nav">{sectionLinks(false)}</nav>
+        <nav aria-label={t("주 메뉴")} className="desktop-nav">{sectionLinks(false)}</nav>
         <div className="header-actions">
+          {journalLink()}
           <GitHubLink className="header-github" href={site.github} />
-          <button type="button" className="icon-button theme-button" aria-label="테마 전환"
+          <LanguageSwitch />
+          <button type="button" className="icon-button theme-button" aria-label={t("테마 전환")}
             onMouseDown={event => {
               if (event.button !== 0) return;
               // Focusing a sticky control must not scroll the document below it.
@@ -159,11 +171,13 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
           <button type="button" ref={paletteTrigger} className="icon-button command-launch"
             aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onClick={event => openPalette(event.currentTarget)}>
             <span>{mac ? "⌘ K" : "Ctrl K"}</span>
-            <span className="sr-only">커맨드 팔레트 열기</span>
+            <span className="sr-only">{t("커맨드 팔레트 열기")}</span>
           </button>
           <details className="mobile-menu" ref={mobileMenu}>
-            <summary className="icon-button" aria-label="메뉴"><Menu size={19} /></summary>
-            <nav aria-label="모바일 메뉴">{sectionLinks(true)}<GitHubLink href={site.github} /></nav>
+            <summary className="icon-button" aria-label={t("메뉴")}><Menu size={19} /></summary>
+            <nav aria-label={t("모바일 메뉴")}>{sectionLinks(true)}
+              <div className="mobile-journal-group" role="group" aria-label={t("개발 기록")}>{journalLink(true)}<GitHubLink href={site.github} /></div>
+            </nav>
           </details>
         </div>
       </div>
@@ -175,23 +189,23 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="dialog-content">
           <div className="palette-top">
-            <Search size={18} aria-hidden="true" /><h2 className="sr-only" id="palette-title">커맨드 팔레트</h2>
-            <input ref={input} id="command-input" type="text" value={query} placeholder="명령 검색…"
-              aria-label="명령 검색" role="combobox" aria-expanded="true" aria-controls="command-results"
+            <Search size={18} aria-hidden="true" /><h2 className="sr-only" id="palette-title">{t("커맨드 팔레트")}</h2>
+            <input ref={input} id="command-input" type="text" value={query} placeholder={t("명령 검색…")}
+              aria-label={t("명령 검색")} role="combobox" aria-expanded="true" aria-controls="command-results"
               aria-activedescendant={results.length ? `command-${selection}` : undefined} autoComplete="off"
               onChange={event => { setQuery(event.target.value); setSelection(0); }} onKeyDown={handleKeys} />
-            <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="커맨드 팔레트 닫기"><X size={18} /></button>
+            <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label={t("커맨드 팔레트 닫기")}><X size={18} /></button>
           </div>
-          <ul className="palette-results" id="command-results" role="listbox" aria-label="검색 결과">
+          <ul className="palette-results" id="command-results" role="listbox" aria-label={t("검색 결과")}>
             {results.map((command, index) => (
               <li id={`command-${index}`} key={command.name} role="option" aria-selected={selection === index}
                 onMouseDown={event => event.preventDefault()} onClick={() => run(command)}>
-                <span>{command.name}</span><small>{command.hint}</small>
+                <span>{t(command.name)}</span><small>{t(command.hint)}</small>
               </li>
             ))}
           </ul>
-          {!results.length && <p className="palette-empty" role="status">일치하는 명령이 없습니다.</p>}
-          <div className="palette-hints" aria-hidden="true"><span>↑ ↓ 이동</span><span>↵ 실행</span><span>Esc 닫기</span></div>
+          {!results.length && <p className="palette-empty" role="status">{t("일치하는 명령이 없습니다.")}</p>}
+          <div className="palette-hints" aria-hidden="true"><span>↑ ↓ {t("이동")}</span><span>↵ {t("실행")}</span><span>Esc {t("닫기")}</span></div>
         </div>
       </dialog>
     </header>
