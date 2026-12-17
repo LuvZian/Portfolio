@@ -48,6 +48,8 @@ export const education: {
 export type Award = {
   id: string;
   title: string;
+  shortTitle: string;
+  distinction: string;
   relatedProjectId: string;
   context: string;
 };
@@ -56,6 +58,8 @@ export const awards: Award[] = [
   {
     id: "sw-talent-development-gold",
     title: "SW 인재양성 프로젝트 금상",
+    shortTitle: "SW 인재양성 프로젝트",
+    distinction: "금상",
     relatedProjectId: "hotspot",
     context: "대학교 4학년 2학기",
   },

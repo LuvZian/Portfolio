@@ -46,7 +46,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   const path = usePathname();
   const journalActive = path.startsWith("/journal");
   const router = useRouter();
-  const active = useActiveSection(path === "/" ? homeIds : noSections);
+  const { active, selectSection } = useActiveSection(path === "/" ? homeIds : noSections);
   const { resolvedTheme, setTheme } = useTheme();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -100,6 +100,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
     } else if (command.href?.startsWith("https://")) {
       window.open(command.href, "_blank", "noopener,noreferrer");
     } else if (command.href) {
+      if (path === "/" && command.href.startsWith("/#")) selectSection(command.href.slice(2));
       router.push(command.href);
     } else if (command.name === "Toggle Theme") {
       toggleTheme();
@@ -135,11 +136,17 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
 
   const sectionLinks = (mobile: boolean) => <>
     <Link href="/" aria-current={path === "/" && !active ? "page" : undefined}
-      onClick={mobile ? closeMobileMenu : undefined}>{t("홈")}</Link>
+      onNavigate={() => {
+        if (mobile) closeMobileMenu();
+        if (path === "/") selectSection("");
+      }}>{t("홈")}</Link>
     {navigation.map(({ id, label }) => {
       const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive");
       return <Link key={id} href={`/#${id}`} aria-current={current ? "location" : undefined}
-        onClick={mobile ? closeMobileMenu : undefined}>{t(label)}</Link>;
+        onNavigate={() => {
+          if (mobile) closeMobileMenu();
+          if (path === "/") selectSection(id);
+        }}>{t(label)}</Link>;
     })}
     <Link href="/journal/" aria-current={journalActive ? "page" : undefined}
       onClick={mobile ? closeMobileMenu : undefined}>{t("개발일지")}</Link>

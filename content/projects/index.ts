@@ -67,7 +67,7 @@ const pawmentoPhases: readonly [ProjectPhase, ...ProjectPhase[]] = [
     journeyTitle: "PawMento 서비스 고도화",
     period: { start: "2026-12-11" },
     status: "ongoing",
-    description: "부트캠프 교육 과정 종료 이후에도 서비스의 완성도를 높이기 위한 후속 개발을 지속하고 있습니다.",
+    description: "부트캠프 수료 후에도 서비스 개선을 이어갑니다.",
   },
 ];
 

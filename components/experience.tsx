@@ -26,7 +26,7 @@ export function EducationList({ type }: { type: "education" | "training" }) {
   </ul>;
 }
 
-export function AwardDetails({ award }: { award: Award }) {
+function AwardDetails({ award }: { award: Award }) {
   const project = findAwardProject(award.relatedProjectId);
   return <>
     {project && <dl className="award-details">

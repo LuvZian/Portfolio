@@ -1,11 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState("");
   const pathname = usePathname();
+  const pending = useRef(false);
+  const settle = useRef<(() => void) | null>(null);
+
+  function selectSection(id: string) {
+    pending.current = true;
+    setActive(id);
+    settle.current?.();
+  }
   useEffect(() => {
     if (!ids.length) return;
     const sections = ids.flatMap(id => {
@@ -13,10 +21,12 @@ export function useActiveSection(ids: readonly string[]) {
       return element ? [element] : [];
     });
     let frame = 0;
+    let idle = 0;
     function update() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
+        if (pending.current) return;
         const root = document.documentElement;
         const header = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
         const reached = sections.findLast(section => {
@@ -28,17 +38,40 @@ export function useActiveSection(ids: readonly string[]) {
       });
     }
 
+    function releaseSelection() {
+      window.clearTimeout(idle);
+      pending.current = false;
+      update();
+    }
+
+    // Keep the chosen link active while smooth scrolling passes other sections.
+    function waitForScroll() {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(releaseSelection, 180);
+    }
+
+    function onScroll() {
+      if (pending.current) waitForScroll();
+      else update();
+    }
+
+    settle.current = waitForScroll;
     const resize = new ResizeObserver(update);
     resize.observe(document.body);
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("popstate", releaseSelection);
     window.addEventListener("resize", update);
     update();
     return () => {
+      settle.current = null;
+      pending.current = false;
+      window.clearTimeout(idle);
       cancelAnimationFrame(frame);
       resize.disconnect();
-      window.removeEventListener("scroll", update);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", releaseSelection);
       window.removeEventListener("resize", update);
     };
   }, [ids, pathname]);
-  return active;
+  return { active, selectSection };
 }

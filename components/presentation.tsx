@@ -27,16 +27,20 @@ export function Tags({ items }: { items: string[] }) {
   return <ul className="tags" aria-label={t("기술 스택")}>{items.map(item => <li key={item}>{item}</li>)}</ul>;
 }
 
-export function ProjectActions({ project }: { project: Project }) {
+export function ProjectActions({ project, detailHref }: { project: Project; detailHref?: string }) {
   const t = useT();
-  return <div className="project-links">
-    <GitHubLink href={project.github} variant="secondary" />
-    {project.deployment !== "ended" && project.service && <ExternalLink href={project.service} variant="secondary"
-      icon={<Globe size={16} aria-hidden="true" />}>{t("서비스 데모")}</ExternalLink>}
+  return <div className={detailHref ? "project-actions showcase-actions" : "project-actions"}>
+    <div className="project-links">
+      {detailHref && <ActionLink href={detailHref} variant="primary" arrow="right">{t("상세 보기")}</ActionLink>}
+      <GitHubLink href={project.github} variant="secondary" />
+      {project.deployment !== "ended" && project.service && <ExternalLink href={project.service} variant="secondary"
+        icon={<Globe size={16} aria-hidden="true" />}>{t("서비스 데모")}</ExternalLink>}
+    </div>
+    <div className="project-deployment"><DeploymentStatus project={project} /></div>
   </div>;
 }
 
-function DeploymentStatus({ project }: { project: Project }) {
+export function DeploymentStatus({ project }: { project: Project }) {
   const t = useT();
   return <span className="deployment-status" data-deployment={project.deployment}>
     {t(project.deployment === "development" ? "개발 서버 운영 중" : "배포 종료")}
@@ -50,12 +54,9 @@ export function DevelopmentBadge({ status }: { status: DevelopmentStatus }) {
   </span>;
 }
 
-export function ProjectStatuses({ project }: { project: Project }) {
+export function ProjectDevelopment({ project }: { project: Project }) {
   const development = project.phases?.at(-1)?.status;
-  return <span className="project-statuses">
-    {development && <DevelopmentBadge status={development} />}
-    <DeploymentStatus project={project} />
-  </span>;
+  return development ? <DevelopmentBadge status={development} /> : null;
 }
 
 export function ProjectPeriod({ period }: { period: Project["period"] }) {
@@ -83,14 +84,11 @@ export function Showcase({ project, as: Heading = "h3" }: { project: Project; as
         sizes="(max-width: 700px) 100vw, (max-width: 1250px) 48vw, 540px" />
     </Link>
     <div className="showcase-copy">
-      <div className="project-title"><Heading id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</Heading><ProjectStatuses project={project} /></div>
+      <div className="project-title"><Heading id={`title-${project.slug}`}>{project.name}{locale === "ko" && <span>{project.korean}</span>}</Heading><ProjectDevelopment project={project} /></div>
       <p>{t(project.summary)}</p>
       <ProjectMeta project={project} compact />
       <Tags items={project.stack} />
-      <div className="showcase-actions">
-        <ActionLink href={href} variant="primary" arrow="right">{t("상세 보기")}</ActionLink>
-        <ProjectActions project={project} />
-      </div>
+      <ProjectActions project={project} detailHref={href} />
     </div>
   </article>;
 }

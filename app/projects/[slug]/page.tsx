@@ -3,7 +3,7 @@ import { ActionLink, ExternalLink } from "@/components/ui-links";
 import { notFound } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
-import { ProjectActions, ProjectMeta, ProjectStatuses, Tags } from "@/components/presentation";
+import { ProjectActions, ProjectMeta, ProjectDevelopment, Tags } from "@/components/presentation";
 import { Viewer } from "@/components/viewer";
 import { ProjectPhases } from "@/components/project-phases";
 import { caseStudies } from "@/content/projects/case-studies";
@@ -77,7 +77,7 @@ export default async function ProjectDetail({ params }: Props) {
     <DetailLayout headings={headings} index={{ href: "/projects/", label: "프로젝트 아카이브" }}>
       <header className="detail-header case-header">
         <p className="eyebrow ornament"><Text value="케이스 스터디" /> · <Text value={project.field} /></p>
-        <div className="project-title"><h1 className="display-title">{project.name}</h1><ProjectStatuses project={project} /></div>
+        <div className="project-title"><h1 className="display-title">{project.name}</h1><ProjectDevelopment project={project} /></div>
         <p className="case-summary"><Text value={project.summary} /></p>
         <ProjectMeta project={project} />
         <Tags items={project.stack} />

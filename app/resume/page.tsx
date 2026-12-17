@@ -4,7 +4,7 @@ import { AwardsList, EducationList, ExperienceList } from "@/components/experien
 import { ProjectPhases } from "@/components/project-phases";
 import { PreviousProjectList } from "@/components/previous-projects";
 import { ActionLink, GitHubLink } from "@/components/ui-links";
-import { ContactLinks, ProjectMeta, ProjectStatuses, ResumePrintButton, SectionHeading, Tags } from "@/components/presentation";
+import { ContactLinks, DeploymentStatus, ProjectMeta, ProjectDevelopment, ResumePrintButton, SectionHeading, Tags } from "@/components/presentation";
 import { about, stack } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { contact, pageMetadata, site } from "@/lib/site";
@@ -34,9 +34,10 @@ export default function Resume() {
       {projects.map(project => <article className="resume-project" key={project.slug}>
         <div className="project-title">
           <h3><ActionLink href={`/projects/${project.slug}/`} arrow="right">{project.name}</ActionLink></h3>
-          <ProjectStatuses project={project} />
+          <ProjectDevelopment project={project} />
         </div>
         <ProjectMeta project={project} compact />
+        <p><DeploymentStatus project={project} /></p>
         <p><Text value={project.summary} /></p>
         <Tags items={project.stack} />
         <ul className="case-list">{project.contributions.map(text => <li key={text}><Text value={text} /></li>)}</ul>

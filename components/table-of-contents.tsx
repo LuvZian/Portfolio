@@ -15,7 +15,7 @@ export function TableOfContents({ headings, index, contentLang }: {
 }) {
   const t = useT();
   const ids = useMemo(() => headings.map(heading => heading.id), [headings]);
-  const active = useActiveSection(ids);
+  const { active } = useActiveSection(ids);
   const container = useRef<HTMLDivElement>(null);
   const mobile = useRef<HTMLDetailsElement>(null);
   const [groupChoices, setGroupChoices] = useState<Record<string, { expanded: boolean; active: string }>>({});

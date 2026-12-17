@@ -11,7 +11,6 @@ type JourneyProject = {
   description: string;
   href?: string;
   trainingId?: string;
-  projectType?: string;
   role?: string;
   status?: DevelopmentStatus;
 };
@@ -20,7 +19,7 @@ const previous = Object.entries(previousProjects);
 const projectEntries: JourneyProject[] = [
   ...previous.map(([id, project]): JourneyProject => ({
     id, projectId: id, kind: "project", title: project.name, period: project.period,
-    description: project.summary, projectType: project.type, trainingId: project.trainingId,
+    description: project.journeySummary, trainingId: project.trainingId,
   })),
   ...projects.flatMap<JourneyProject>(project => {
     const details = {
