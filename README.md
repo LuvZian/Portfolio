@@ -66,12 +66,12 @@ PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 �
 
 | 에셋 | 적용 |
 | --- | --- |
-| `public/images/dreamcore/workspace-night.webp`, `workspace-morning.webp` | 같은 작업실의 밤과 새벽 |
-| `workspace-night-small.webp`, `workspace-morning-small.webp` | 모바일용으로 축소한 동일 구도 |
+| `public/images/dreamcore/hero-dark.webp`, `hero-light.webp` | 같은 작업실의 밤과 새벽 |
+| `hero-dark-small.webp`, `hero-light-small.webp` | 모바일용으로 축소한 동일 구도 |
 | `reading-cat.webp`, `sleeping-cat.webp`, `journal.webp`, `cat.webp` | 자기소개, 홈 푸터, Dev Journal, 브랜드와 고양이 인사 |
-| `public/images/branding/dreamcore-cat.png`, `dreamcore-og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
+| `public/images/branding/dreamcore-cat.png`, `workspace-og.jpg` | 탭 아이콘과 소셜 공유 이미지 |
 
-기본 ImageGen 도구로 사용자가 첨부한 최신 창가 그림을 참고했습니다. 솜사탕처럼 부푼 분홍 구름, 보랏빛 하늘, 초승달과 창밖을 바라보는 검은 고양이를 단순한 2D 셀 채색으로 표현했습니다. 밤과 아침은 같은 그림의 구도를 공유합니다. 같은 캐릭터의 책, 쿠션, 노트 장식은 투명 WebP로 최적화했습니다. GitHub 링크에는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다.
+Hero 일러스트 두 장은 기존 외부 일러스트를 대체할 개인 포트폴리오 에셋으로 사용자가 제공한 ChatGPT ImageGen 신규 제작본입니다. 첫 번째 원본을 다크 모드, 두 번째 원본을 라이트 모드에 사용합니다. 1672×941 원본의 색과 구도를 유지한 무손실 WebP이며, 모바일용 파생본은 너비만 900px로 줄였습니다. 소셜 공유 이미지는 다크 모드 원본을 동일한 비율로 JPEG 변환했습니다. GitHub 링크에는 [공식 브랜드 툴킷](https://brand.github.com/foundations/logo)의 Invertocat SVG를 사용합니다.
 
 
 ## 언어 관리

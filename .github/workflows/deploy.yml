@@ -47,9 +47,11 @@ jobs:
           test -s out/sitemap.xml
           test -s out/robots.txt
           test -d out/_next/static
-          test -s out/images/branding/dreamcore-og.jpg
-          test -s out/images/dreamcore/workspace-night.webp
-          test -s out/images/dreamcore/workspace-morning.webp
+          test -s out/images/branding/workspace-og.jpg
+          test -s out/images/dreamcore/hero-dark.webp
+          test -s out/images/dreamcore/hero-light.webp
+          test -s out/images/dreamcore/hero-dark-small.webp
+          test -s out/images/dreamcore/hero-light-small.webp
           test ! -e out/studio
           test ! -e out/journal/static-empty
           touch out/.nojekyll

@@ -58,7 +58,7 @@ const ui = {
   "확대된 이미지 영역": "Zoomable image area", "배율 초기화": "Reset zoom",
   "검은 고양이에게 인사하기": "Say hello to the black cat",
   "아직 궁금한 게 있나요?": "Still curious?", "커밋 하나 더?": "One more commit?", "제 작업실에 오신 걸 환영해요.": "Welcome to my workspace.",
-  "솜사탕처럼 부푼 구름과 초승달이 보이는 창가에서, 검은 고양이가 라벤더색 쿠션에 누워 있습니다.": "A black cat rests on a lavender cushion beside a window overlooking fluffy clouds and a crescent moon.",
+  "분홍 구름과 초승달이 보이는 창가에 검은 고양이, 코드를 띄운 노트북, 책과 머그컵이 있습니다.": "A black cat sits by a window with pink clouds and a crescent moon, beside a laptop displaying code, books, and a mug.",
   "라벤더색 쿠션에 몸을 말고 잠든 검은 고양이": "A black cat asleep on a lavender cushion",
   "배움과 고민, 시행착오를 기록하는 개발일지.": "Notes on what I learn, the problems I work through, and the experiments along the way.",
   "아직 공개된 글이 없습니다.": "No posts have been published yet.",

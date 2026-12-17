@@ -25,7 +25,7 @@ export function deployedUrl(path: string) {
 }
 
 export function pageMetadata(title: string, description: string, path: string, image?: string): Metadata {
-  const images = image ? [deployedUrl(image)] : [{ url: deployedUrl("/images/branding/dreamcore-og.jpg"), width: 1200, height: 630, alt: site.title }];
+  const images = image ? [deployedUrl(image)] : [{ url: deployedUrl("/images/branding/workspace-og.jpg"), width: 1672, height: 941, alt: site.title }];
   return {
     title, description,
     alternates: { canonical: deployedUrl(path), types: { "application/rss+xml": "/journal/rss.xml" } },

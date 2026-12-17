@@ -32,7 +32,6 @@ export function HeroScene({ children }: { children: ReactNode }) {
       <div className="art-layer">
         <HeroArtwork />
         <span className="hero-sky" aria-hidden="true"><i /><i /><i /></span>
-        <span className="cat-eye" aria-hidden="true" />
         <button type="button" className="cat-button" aria-label={t("검은 고양이에게 인사하기")}
           onClick={() => setGreeting(count => count + 1)} />
         {greeting > 0 && <Sparkle className="cat-spark" key={greeting} size={19} aria-hidden="true" />}
