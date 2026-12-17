@@ -1,6 +1,14 @@
-export const experience = [
+export const experience: {
+  id: string;
+  type: "internship" | "experience";
+  company: string;
+  role: string;
+  period: { start: string; end?: string };
+  responsibilities: string[];
+}[] = [
   {
     id: "data-labeling-intern",
+    type: "internship",
     company: "이투온",
     role: "데이터 라벨링 인턴",
     period: { start: "2023-12-27", end: "2024-02-23" },

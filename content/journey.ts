@@ -1,4 +1,4 @@
-import { awards, education, experience, type Award } from "@/content/experience";
+import { awards, education, experience } from "@/content/experience";
 import { projects, type DevelopmentStatus, type Project } from "@/content/projects";
 import { previousProjects } from "@/content/projects/previous";
 
@@ -31,7 +31,7 @@ const projectEntries: JourneyProject[] = [
     return project.phases?.map(phase => ({
       ...details,
       id: `${project.slug}-${phase.id}`,
-      title: phase.journeyTitle,
+      title: phase.trainingId ? project.name : phase.journeyTitle,
       period: phase.period,
       description: phase.description ?? details.description,
       role: phase.trainingId ? details.role : undefined,
@@ -55,26 +55,41 @@ const byStart = (a: { period: Project["period"] }, b: { period: Project["period"
 
 const datedEntries = [
   ...education.map(record => ({ ...record, kind: record.type })),
-  ...experience.map(record => ({ ...record, kind: "internship" as const, title: record.company })),
+  ...experience.map(record => ({ ...record, kind: record.type, title: record.company })),
   ...projectEntries.filter(entry => !entry.trainingId || !trainings.has(entry.trainingId)),
-].sort(byStart);
+];
 
-type JourneyAward = Award & { kind: "award" };
-export type JourneyEntry = (typeof datedEntries)[number] | JourneyAward;
+export type JourneyEntry = (typeof datedEntries)[number];
 
-function awardsFor(projectIds: string[]): JourneyAward[] {
-  return awards.filter(award => projectIds.includes(award.relatedProjectId))
-    .map(award => ({ ...award, kind: "award" }));
+function projectAwards(project: JourneyProject) {
+  const versions = projectEntries.filter(entry => entry.projectId === project.projectId);
+  const primary = versions.find(entry => entry.trainingId && trainings.has(entry.trainingId)) ?? versions[0];
+  return primary === project ? awards.filter(award => award.relatedProjectId === project.projectId) : [];
 }
 
-export const journey = datedEntries.map(entry => {
-  let children: JourneyEntry[] = [];
-  if (entry.kind === "training") {
-    const trainingProjects = projectEntries.filter(project => project.trainingId === entry.id).sort(byStart);
-    children = [...trainingProjects, ...awardsFor(trainingProjects.map(project => project.projectId))];
-  } else if (entry.kind === "project" && !projectEntries.some(project =>
-    project.projectId === entry.projectId && project.trainingId && trainings.has(project.trainingId))) {
-    children = awardsFor([entry.projectId]);
-  }
-  return { entry, children };
-});
+function archiveEntry(entry: JourneyEntry) {
+  const relatedProjects = entry.kind === "training"
+    ? projectEntries.filter(project => project.trainingId === entry.id)
+      .sort(byStart)
+      .map(project => ({ project, awards: projectAwards(project) }))
+    : [];
+  return {
+    entry,
+    relatedProjects,
+    awards: entry.kind === "project" ? projectAwards(entry) : [],
+  };
+}
+
+type ArchiveGroup = { label: string; year: string; entries: ReturnType<typeof archiveEntry>[] };
+const groups = new Map<string, ArchiveGroup>();
+for (const entry of [...datedEntries].sort((a, b) => byStart(b, a))) {
+  const startYear = entry.period.start.slice(0, 4);
+  const endYear = entry.period.end?.slice(0, 4) ?? startYear;
+  const year = entry.kind === "internship" ? endYear : startYear;
+  const label = entry.kind === "education" && endYear !== startYear ? `${startYear}–${endYear.slice(2)}` : year;
+  const group = groups.get(label) ?? { label, year, entries: [] };
+  group.entries.push(archiveEntry(entry));
+  groups.set(label, group);
+}
+
+export const archiveYears = [...groups.values()].sort((a, b) => b.year.localeCompare(a.year));

@@ -1,7 +1,7 @@
 import { CodeXml, Compass, Database, Layers3, PanelTop, Server, Terminal } from "lucide-react";
 import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
-import { JourneyTimeline } from "@/components/journey-timeline";
+import { JourneyArchive } from "@/components/journey-archive";
 import { PreviousProjectList } from "@/components/previous-projects";
 import { AboutArtwork } from "@/components/workspace-art";
 import { HeroScene, Reveal } from "@/components/motion";
@@ -84,7 +84,7 @@ export default function Home() {
       <section className="shell section" id="experience" aria-labelledby="journey-title">
         <span id="journey" className="section-anchor" aria-hidden="true" />
         <Reveal><SectionHeading id="journey-title" title={{ ko: "성장 과정", en: "My Journey" }} /></Reveal>
-        <JourneyTimeline />
+        <JourneyArchive />
       </section>
 
       <Labelled className="contact-section" id="contact" label="Contact">
