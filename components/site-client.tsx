@@ -2,11 +2,12 @@
 
 
 import { ThemeProvider, useTheme } from "next-themes";
-import { Command, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { CatMascot } from "@/components/workspace-art";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useActiveSection } from "@/components/use-active-section";
 import { GitHubLink } from "@/components/ui-links";
 import { contact, navigation, site } from "@/lib/site";
 
@@ -14,38 +15,11 @@ export function Providers({ children }: { children: ReactNode }) {
   return <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem storageKey="zian-theme">{children}</ThemeProvider>;
 }
 
-export function useActiveSection(ids: readonly string[]) {
-  const [active, setActive] = useState("");
-  const pathname = usePathname();
-  useEffect(() => {
-    const sections = ids.flatMap(id => {
-      const element = document.getElementById(id);
-      return element ? [element] : [];
-    });
-    let frame = 0;
-    const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const threshold = Math.min(180, window.innerHeight * 0.32);
-        const reached = sections.findLast(section => section.getBoundingClientRect().top <= threshold);
-        const atEnd = window.scrollY > 0 &&
-          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-        setActive((atEnd ? sections.at(-1) : reached)?.id ?? "");
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [ids, pathname]);
-  return active;
-}
-
-const homeIds = navigation.filter(section => section.id !== "journal").map(section => section.id);
+const homeIds = navigation.map(({ id }) => id === "journal" ? "latest-notes" : id);
+const noSections: string[] = [];
+const noSubscription = () => () => {};
+const isMacPlatform = () => /Mac/.test(navigator.platform);
+const serverPlatform = () => false;
 
 const commands = [
   { name: "Open Dev Journal", hint: "개발 일지", href: "/journal/" },
@@ -69,10 +43,13 @@ type CommandItem = { name: string; hint: string; href?: string; download?: boole
 export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   const path = usePathname();
   const router = useRouter();
-  const active = useActiveSection(homeIds);
+  const active = useActiveSection(path === "/" ? homeIds : noSections);
   const { resolvedTheme, setTheme } = useTheme();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const paletteTrigger = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const mac = useSyncExternalStore(noSubscription, isMacPlatform, serverPlatform);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState(0);
@@ -81,33 +58,35 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
   );
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
-  useEffect(() => {
+  const openPalette = useCallback((opener: HTMLElement | null) => {
     const palette = dialog.current;
+    if (!palette || palette.open || document.querySelector("dialog[open]")) return;
+    if (mobileMenu.current) mobileMenu.current.open = false;
+    returnFocus.current = opener;
+    setQuery("");
+    setSelection(0);
+    palette.showModal();
+    input.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
     function openFromKeyboard(event: globalThis.KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
-      if (document.querySelector("dialog[open]") && !palette?.open) return;
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k") return;
+      const palette = dialog.current;
+      if (!palette?.open && document.querySelector("dialog[open]")) return;
       event.preventDefault();
       if (palette?.open) palette.close();
-      else {
-        setQuery("");
-        setSelection(0);
-        palette?.showModal();
-        input.current?.focus({ preventScroll: true });
+      else if (!event.repeat) {
+        const focused = document.activeElement;
+        openPalette(focused instanceof HTMLElement && focused !== document.body ? focused : paletteTrigger.current);
       }
     }
     window.addEventListener("keydown", openFromKeyboard);
     return () => window.removeEventListener("keydown", openFromKeyboard);
-  }, []);
-
-  function openPalette() {
-    if (mobileMenu.current) mobileMenu.current.open = false;
-    setQuery("");
-    setSelection(0);
-    dialog.current?.showModal();
-    input.current?.focus({ preventScroll: true });
-  }
+  }, [openPalette]);
 
   function run(command: CommandItem) {
+    if (command.href?.startsWith("/") && !command.download) returnFocus.current = null;
     dialog.current?.close();
     if (command.download && command.href) {
       const link = document.createElement("a");
@@ -154,7 +133,7 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
     <Link href="/" aria-current={path === "/" && !active ? "page" : undefined}
       onClick={mobile ? closeMobileMenu : undefined}>Home</Link>
     {navigation.map(({ id, label }) => {
-      const current = (path === "/" && active === id) || (path.startsWith("/projects") && id === "archive") || (path.startsWith("/journal") && id === "journal");
+      const current = (path === "/" && active === (id === "journal" ? "latest-notes" : id)) || (path.startsWith("/projects") && id === "archive") || (path.startsWith("/journal") && id === "journal");
       return <Link key={id} href={id === "journal" ? "/journal/" : `/#${id}`} aria-current={current ? "location" : undefined}
         onClick={mobile ? closeMobileMenu : undefined}>{label}</Link>;
     })}
@@ -177,8 +156,10 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
             onClick={toggleTheme}>
             <Sun className="light-icon" size={17} aria-hidden="true" /><Moon className="dark-icon" size={17} aria-hidden="true" />
           </button>
-          <button type="button" className="icon-button command-launch" aria-label="커맨드 팔레트 열기" aria-keyshortcuts="Control+k Meta+k" onClick={openPalette}>
-            <Command size={15} /><span aria-hidden="true">K</span>
+          <button type="button" ref={paletteTrigger} className="icon-button command-launch"
+            aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onClick={event => openPalette(event.currentTarget)}>
+            <span>{mac ? "⌘ K" : "Ctrl K"}</span>
+            <span className="sr-only">커맨드 팔레트 열기</span>
           </button>
           <details className="mobile-menu" ref={mobileMenu}>
             <summary className="icon-button" aria-label="메뉴"><Menu size={19} /></summary>
@@ -187,6 +168,10 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
         </div>
       </div>
       <dialog ref={dialog} className="palette dialog-shell" aria-labelledby="palette-title"
+        onClose={() => {
+          if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true });
+          returnFocus.current = null;
+        }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="dialog-content">
           <div className="palette-top">

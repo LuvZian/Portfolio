@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
+import { EmailCopy } from "@/components/email-copy";
 import { contact, site } from "@/lib/site";
 
 export function SectionHeading({ label, title, as: Tag = "h2" }: { label?: string; title: string; as?: "h1" | "h2" }) {
@@ -53,7 +54,10 @@ export function ContactLinks({ includeResume = true }: { includeResume?: boolean
   return <div className="contact-links">
     <GitHubLink href={site.github} variant="secondary" />
     {includeResume && <ResumeLink />}
-    {contact.email && <ActionLink href={`mailto:${contact.email}`} variant="secondary" icon={<Mail size={16} aria-hidden="true" />}>이메일</ActionLink>}
+    {contact.email && <>
+      <ActionLink href={`mailto:${contact.email}`} variant="secondary" icon={<Mail size={16} aria-hidden="true" />}>이메일</ActionLink>
+      <EmailCopy address={contact.email} />
+    </>}
     {contact.resumePdf && <ActionLink href={contact.resumePdf} variant="secondary" download arrow="down" icon={<FileText size={16} aria-hidden="true" />}>이력서 PDF</ActionLink>}
     {contact.portfolioPdf && <ActionLink href={contact.portfolioPdf} variant="secondary" icon={<FileText size={16} aria-hidden="true" />}>포트폴리오 PDF</ActionLink>}
   </div>;

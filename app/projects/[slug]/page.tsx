@@ -119,10 +119,10 @@ export default async function ProjectDetail({ params }: Props) {
           {study.cases.map((item, index) => <article key={item.title}>
             <h3>{String(index + 1).padStart(2, "0")} · {item.title}</h3>
             <p>{item.summary}</p>
-            <details><summary>기술적 판단과 검증 보기</summary>
+            <details open={index === 0}><summary>기술적 판단과 검증</summary>
               <dl className="troubleshooting">{[
-                ["문제 상황", item.problem], ["원인", item.cause], ["검토한 방법", item.options], ["선택 이유", item.decision],
-                ["구현", item.implementation], ["검증", item.verification], ["한계와 후속 개선", item.limits],
+                ["문제 상황", item.problem], ["원인 분석", item.cause], ["검토한 방법", item.options], ["선택 이유", item.decision],
+                ["해결 과정", item.implementation], ["검증 결과", item.verification], ["한계와 후속 개선", item.limits],
               ].map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
               <div className="project-links">{item.prs.map(pr => <ExternalLink key={pr} href={`${project.github}/pull/${pr}`}>PR #{pr}</ExternalLink>)}</div>
             </details>

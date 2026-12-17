@@ -3,7 +3,7 @@
 
 import { ArrowLeft, ArrowRight, Maximize, Minus, Plus, X } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState, type PointerEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { ArchiveImage } from "@/content/projects";
 import type { Diagram } from "@/lib/diagrams";
 import { DiagramArt } from "@/components/diagram";
@@ -16,6 +16,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const hintsId = useId();
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -28,7 +29,7 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
     setZoom(1);
     setOpen(true);
     dialog.current?.showModal();
-    close.current?.focus();
+    close.current?.focus({ preventScroll: true });
   }
 
   function changeIndex(offset: number) {
@@ -93,7 +94,9 @@ export function Viewer({ images, diagram, featured }: ViewerProps) {
             <button type="button" ref={close} className="icon-button" onClick={() => dialog.current?.close()} aria-label="뷰어 닫기"><X size={19} /></button>
           </div>
         </div>
-        <div ref={viewport} className="viewer-viewport" tabIndex={0} aria-label="확대된 이미지 영역"
+        {diagram && <p className="viewer-hint" id={hintsId}>확대 후 이미지 영역을 밀거나 방향키로 이동할 수 있습니다.</p>}
+        <div ref={viewport} className="viewer-viewport" tabIndex={0} role="region" aria-label="확대된 이미지 영역" aria-describedby={diagram ? hintsId : undefined}
+          style={diagram ? { "--diagram-min-width": `${zoom * 350}px` } as CSSProperties : undefined}
           data-zoomed={zoom > 1 ? "" : undefined} onPointerDown={beginDrag} onPointerMove={moveDrag}
           onLostPointerCapture={() => { drag.current = null; }}>
           {open && <div className="viewer-media" style={{

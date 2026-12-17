@@ -58,7 +58,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory out
 
 프로젝트를 추가할 때 `content/projects/index.ts`에 자료와 근거 링크를 추가하고 `lib/diagrams.ts`에 해당 프로젝트의 다이어그램을 연결합니다. 해당 슬러그는 프로젝트 목록, 정적 상세 경로와 sitemap에 포함됩니다. 메인에는 목록의 첫 두 프로젝트가 표시됩니다. 프로젝트 이미지는 실제 화면이나 발표 자료의 원본을 WebP로 압축해 저장합니다.
 
-공개 가능한 이메일이나 PDF가 생기면 `lib/site.ts`의 `contact`에 값을 추가합니다. PDF를 `public/documents/`에 넣고 `/documents/resume.pdf`와 같이 작성하면 열람·다운로드 기능이 나타납니다. 웹 이력서는 브라우저 인쇄를 지원합니다.
+공개 가능한 이메일이나 PDF가 생기면 `lib/site.ts`의 `contact`에 값을 추가합니다. `email`을 설정하면 이메일 보내기와 주소 복사 버튼이 표시됩니다. PDF를 `public/documents/`에 넣고 `resumePdf`에 `/documents/resume.pdf`와 같은 경로를 설정하면 Contact와 웹 이력서에 다운로드 링크가 표시됩니다. 웹 이력서는 브라우저 인쇄를 지원합니다.
 
 PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 원본 에셋](https://github.com/LuvZian/LuvZian/tree/main/assets) 및 [DevMozip 배포 캡처](https://github.com/likelion-backendschool-9th/DevMozip/tree/develop/docs/assets/readme)를 사용합니다.
 
