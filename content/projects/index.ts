@@ -15,6 +15,7 @@ export interface Project {
   period: { start: string; end?: string };
   team: string;
   role: string;
+  journey?: { summary: string; role: string };
   stack: string[];
   github: string;
   service?: string;
@@ -47,6 +48,10 @@ export const projects: Project[] = [
     period: { start: "2026-11-12" },
     team: "5인 팀",
     role: "팀 리더 · 서비스 기획 · UI/UX · 풀스택 개발",
+    journey: {
+      summary: "AI 기반 반려동물 기록 및 추모 플랫폼",
+      role: "팀 리더 · 서비스 기획 · UI/UX 설계 · 풀스택 개발",
+    },
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript", "PWA"],
     github: `${organization}/pawmento`,
     service: "https://pawmento.newlecture.com/",
@@ -95,6 +100,10 @@ export const projects: Project[] = [
     period: { start: "2026-10-29", end: "2026-11-11" },
     team: "4인 팀",
     role: "초기 기획 · UI/UX · 풀스택 개발",
+    journey: {
+      summary: "AI 기반 개발자 매칭 및 협업 플랫폼",
+      role: "서비스 기획 · UI/UX 설계 · 풀스택 개발",
+    },
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript"],
     github: `${organization}/DevMozip`,
     deployment: "ended",

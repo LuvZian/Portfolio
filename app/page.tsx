@@ -1,7 +1,7 @@
 import { CodeXml, Compass, Database, Layers3, PanelTop, Server, Terminal } from "lucide-react";
 import { ActionLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { Labelled, LocaleMetadata, Text } from "@/components/locale";
-import { AwardsList, EducationList, ExperienceList } from "@/components/experience";
+import { JourneyTimeline } from "@/components/journey-timeline";
 import { PreviousProjectList } from "@/components/previous-projects";
 import { AboutArtwork } from "@/components/workspace-art";
 import { HeroScene, Reveal } from "@/components/motion";
@@ -81,32 +81,11 @@ export default function Home() {
         </div>
       </Labelled>
 
-      <Labelled className="shell section" id="experience" label="경험 및 성과">
+      <section className="shell section" id="experience" aria-labelledby="journey-title">
         <span id="journey" className="section-anchor" aria-hidden="true" />
-        <Reveal><SectionHeading title="경험 및 성과" /></Reveal>
-        <div className="background-grid">
-          <div className="background-primary">
-            <section aria-labelledby="experience-heading">
-              <Reveal>
-                <h3 id="experience-heading" className="background-heading"><Text value="경험" /></h3>
-                <ExperienceList />
-              </Reveal>
-            </section>
-            <section aria-labelledby="education-heading">
-              <Reveal delay={0.05}>
-                <h3 id="education-heading" className="background-heading"><Text value="학력" /></h3>
-                <EducationList />
-              </Reveal>
-            </section>
-          </div>
-          <section aria-labelledby="awards-heading">
-            <Reveal delay={0.1}>
-              <h3 id="awards-heading" className="background-heading"><Text value="수상" /></h3>
-              <AwardsList />
-            </Reveal>
-          </section>
-        </div>
-      </Labelled>
+        <Reveal><SectionHeading id="journey-title" title={{ ko: "성장 과정", en: "My Journey" }} /></Reveal>
+        <JourneyTimeline />
+      </section>
 
       <Labelled className="contact-section" id="contact" label="Contact">
         <div className="shell section contact-layout">

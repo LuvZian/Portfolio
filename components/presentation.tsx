@@ -8,13 +8,16 @@ import type { Project } from "@/content/projects";
 import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { EmailCopy } from "@/components/email-copy";
 import { formatProjectPeriod } from "@/lib/i18n/public-date";
+import { translate, type Locale } from "@/lib/i18n/messages";
 import { contact, site } from "@/lib/site";
 
-export function SectionHeading({ label, title, as: Tag = "h2" }: { label?: string; title: string; as?: "h1" | "h2" }) {
-  const t = useT();
+export function SectionHeading({ label, title, id, as: Tag = "h2" }: {
+  label?: string; title: string | Record<Locale, string>; id?: string; as?: "h1" | "h2";
+}) {
+  const locale = useLocale();
   return <div className="section-heading">
-    {label && <p className="eyebrow ornament">{t(label)}</p>}
-    <Tag>{t(title)}</Tag>
+    {label && <p className="eyebrow ornament">{translate(locale, label)}</p>}
+    <Tag id={id}>{typeof title === "string" ? translate(locale, title) : title[locale]}</Tag>
     <span className="section-heading-line" aria-hidden="true" />
   </div>;
 }

@@ -12,8 +12,8 @@ const ui = {
 
   "홈": "Home", "소개": "About", "프로젝트": "Projects", "기술 스택": "Tech Stack", "성장 과정": "Journey",
   "대표 프로젝트": "Featured Projects", "이전 프로젝트": "Previous Projects",
-  "경험": "Experience", "경험 및 성과": "Experience & Achievements",
-  "경험 및 성과 보기": "View Experience & Achievements", "수상": "Awards",
+  "경험": "Experience", "인턴": "Internship", "교육": "Training",
+  "수상": "Award", "수상 이력": "Awards", "진행 중": "In progress", "수료": "Completed",
   "수상 프로젝트": "Awarded project", "프로젝트 진행 기간": "Project period",
   "연락처": "Contact", "개발일지": "Journal", "주 메뉴": "Main navigation", "모바일 메뉴": "Mobile navigation",
   "메뉴": "Menu", "언어 선택": "Language", "테마 전환": "Toggle theme", "하단 메뉴": "Footer navigation",
@@ -96,7 +96,10 @@ const ui = {
   "개발자 작업실": "Developer workspace",
 } satisfies Record<string, string>;
 
-const ko: Record<string, string> = Object.fromEntries(Object.entries(ui).map(([key, value]) => [value, key]));
+const ko: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(ui).map(([key, value]) => [value, key])),
+  Project: "프로젝트",
+};
 const en: Record<string, string> = { ...content, ...ui };
 
 export function translate(locale: Locale, value: string): string {

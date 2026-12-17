@@ -44,7 +44,7 @@ export default function Resume() {
     <section className="resume-block"><h2><Text value="이전 프로젝트" /></h2><PreviousProjectList /></section>
     <section className="resume-block"><h2><Text value="경험" /></h2><ExperienceList /></section>
     <section className="resume-block"><h2><Text value="교육 이력" /></h2><EducationList /></section>
-    <section className="resume-block"><h2><Text value="수상" /></h2><AwardsList /></section>
+    <section className="resume-block"><h2><Text value="수상 이력" /></h2><AwardsList /></section>
     <section id="resume-contact" className="resume-block">
       <h2><Text value="연락" /></h2>
       <div className="resume-screen-links"><ContactLinks includeResume={false} /></div>

@@ -15,7 +15,7 @@ export const contact: { email?: string; resumePdf?: string; portfolioPdf?: strin
 export const navigation = [
   { id: "about", label: "소개" },
   { id: "archive", label: "프로젝트" },
-  { id: "experience", label: "경험" },
+  { id: "experience", label: "성장 과정" },
   { id: "contact", label: "연락처" },
 ] as const;
 
