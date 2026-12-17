@@ -4,7 +4,7 @@ import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { Activity } from "@/components/activity";
 import { AboutArtwork } from "@/components/workspace-art";
 import { HeroScene, Reveal } from "@/components/motion";
-import { ContactDirectory, SectionHeading, Showcase, Tags } from "@/components/presentation";
+import { ContactDirectory, ProjectPeriod, SectionHeading, Showcase, Tags } from "@/components/presentation";
 import { about, journey, stack, strengths } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { pageMetadata, site } from "@/lib/site";
@@ -62,7 +62,7 @@ export default function Home() {
       </Labelled>
 
       <Labelled className="shell section" id="stack" label="Tech Stack">
-        <Reveal><SectionHeading label="DEVELOPER TOOLKIT" title="Tech Stack" /></Reveal>
+        <Reveal><SectionHeading title="Tech Stack" /></Reveal>
         <div className="stack-panel">
           {stack.map(({ name, items }, index) => {
             const Icon = stackIcons[index];
@@ -83,13 +83,16 @@ export default function Home() {
 
       <Labelled className="shell section" id="journey" label="Journey">
         <div className="journey-grid">
-          <Reveal><SectionHeading label="EDUCATION & EXPERIENCE" title="Journey" /></Reveal>
+          <Reveal><SectionHeading title="Journey" /></Reveal>
           <Reveal>
             <ol className="timeline">
-              {journey.map(({ date, title, text, slug }) => <li key={title}>
-                <span className="timeline-date"><Text value={date} /></span>
-                <div><h3>{slug ? <ActionLink href={`/projects/${slug}/`} arrow="right"><Text value={title} /></ActionLink> : <Text value={title} />}</h3><p><Text value={text} /></p></div>
-              </li>)}
+              {journey.map(({ date, title, text, slug }) => {
+                const project = projects.find(item => item.slug === slug);
+                return <li key={title}>
+                  <span className="timeline-date">{project ? <ProjectPeriod period={project.period} /> : date && <Text value={date} />}</span>
+                  <div><h3>{slug ? <ActionLink href={`/projects/${slug}/`} arrow="right"><Text value={title} /></ActionLink> : <Text value={title} />}</h3><p><Text value={text} /></p></div>
+                </li>;
+              })}
             </ol>
           </Reveal>
         </div>

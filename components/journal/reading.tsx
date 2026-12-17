@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { JournalDates, JournalReadTime } from "@/components/journal/metadata";
 import { DetailLayout } from "@/components/detail-layout";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
 import { LocaleMetadata, useLocale, useT } from "@/components/locale";
@@ -21,9 +22,8 @@ export function JournalReading({ original, translation, date, updatedAt, author,
       <Link className="eyebrow" href={`/journal/category/${category.slug}/`}>{category.labels[locale]}</Link>
       <h1 className="display-title" lang={article.lang}>{article.title}</h1>
       <p lang={article.lang}>{article.description}</p>
-      <p className="journal-meta">{author && <span>{author}</span>}<time dateTime={date}>{date}</time>
-        {updatedAt && updatedAt !== date && <span>{t("수정")} <time dateTime={updatedAt}>{updatedAt}</time></span>}
-        <span>{locale === "ko" ? `약 ${article.minutes}분` : `About ${article.minutes} min read`}</span>
+      <p className="journal-meta">{author && <span>{author}</span>}<JournalDates date={date} updatedAt={updatedAt} />
+        <JournalReadTime minutes={article.minutes} />
         {article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}
       </p>
       {afterMeta}

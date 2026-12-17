@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useT } from "@/components/locale";
+import { JournalDates, JournalReadTime } from "@/components/journal/metadata";
 import { useState } from "react";
 import { ArrowRight, RotateCcw, Search } from "lucide-react";
 import Image from "next/image";
@@ -23,9 +24,8 @@ export function JournalCard({ entry }: { entry: JournalEntry }) {
     </Link>}
     <div>
       <p className="journal-meta"><Link href={`/journal/category/${entry.category}/`}>{entry.categoryLabels[locale]}</Link>
-        <time dateTime={entry.date}>{entry.date}</time>
-        {entry.updatedAt && entry.updatedAt !== entry.date && <span>{t("수정")} <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></span>}
-        <span>{locale === "ko" ? `약 ${article.minutes}분` : `${article.minutes} min read`}</span>
+        <JournalDates date={entry.date} updatedAt={entry.updatedAt} />
+        <JournalReadTime minutes={article.minutes} />
         {entry.pinned && <span className="journal-pinned">{t("상단 고정")}</span>}{article.lang !== locale && <span>{t("원문 언어")} · {t(article.lang === "ko" ? "한국어" : "영어")}</span>}</p>
       <Link className="journal-note-content" href={`/journal/${entry.slug}/`} lang={article.lang}>
         <h2>{article.title}</h2>

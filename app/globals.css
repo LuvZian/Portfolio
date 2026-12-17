@@ -353,7 +353,7 @@ section[id], main[id] { scroll-margin-top: 24px; }
   grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
   gap: clamp(22px, 4.5vw, 68px);
   align-items: center;
-  padding-bottom: clamp(14px, 2.2vw, 27px);
+  padding-bottom: clamp(24px, 2.8vw, 38px);
 }
 .contact-intro { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .contact-lead { margin-top: 17px; color: var(--text); font-size: clamp(1.12rem, 1.75vw, 1.38rem); font-weight: 700; }
@@ -391,14 +391,16 @@ section[id], main[id] { scroll-margin-top: 24px; }
 
 .site-footer { background: var(--background); }
 .site-footer-home {
-  background: radial-gradient(ellipse at 80% 92%, var(--canvas-rose), transparent 60%), linear-gradient(transparent, var(--surface));
+  background: radial-gradient(ellipse at 80% 92%, var(--canvas-rose), transparent 60%),
+    linear-gradient(transparent, color-mix(in srgb, var(--surface) 28%, var(--background)) 22%, var(--surface));
 }
+.site-footer-home > .shell { border-top: 1px solid var(--border); padding-top: clamp(7px, 1vw, 12px); }
 .footer-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  min-height: clamp(130px, 13vw, 170px);
+  min-height: clamp(122px, 12.5vw, 162px);
 }
 .footer-image { position: relative; justify-self: end; width: min(100%, 255px); height: clamp(120px, 13vw, 165px); }
 .footer-image img { object-fit: contain; object-position: right center; }

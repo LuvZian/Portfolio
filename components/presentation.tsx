@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
 import { EmailCopy } from "@/components/email-copy";
+import { formatProjectPeriod } from "@/lib/i18n/public-date";
 import { contact, site } from "@/lib/site";
 
 export function SectionHeading({ label, title, as: Tag = "h2" }: { label?: string; title: string; as?: "h1" | "h2" }) {
@@ -39,10 +40,14 @@ export function DeploymentStatus({ project }: { project: Project }) {
   </span>;
 }
 
+export function ProjectPeriod({ period }: { period: Project["period"] }) {
+  return formatProjectPeriod(period, useLocale());
+}
+
 export function ProjectMeta({ project, compact = false }: { project: Project; compact?: boolean }) {
   const t = useT();
   return <dl className="project-meta">
-    <div><dt>{t("기간")}</dt><dd>{t(project.period)}</dd></div>
+    <div><dt>{t("기간")}</dt><dd><ProjectPeriod period={project.period} /></dd></div>
     {compact ? <div><dt>{t("팀 · 역할")}</dt><dd>{t(project.team)} · {t(project.role)}</dd></div> : <>
       <div><dt>{t("팀 구성")}</dt><dd>{t(project.team)}</dd></div>
       <div><dt>{t("담당 역할")}</dt><dd>{t(project.role)}</dd></div>

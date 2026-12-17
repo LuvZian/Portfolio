@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "activity": "node scripts/update-activity.mjs",
-    "test": "node studio/tests/journal.test.mjs",
+    "test": "node --test studio/tests/journal.test.mjs lib/content/reading-time.test.mjs",
     "studio:dev": "npm run studio:assets && npx --yes wrangler@4.175.0 dev --config studio/wrangler.jsonc",
     "studio:deploy": "npm run studio:assets && npx --yes wrangler@4.175.0 deploy --config studio/wrangler.jsonc",
     "studio:assets": "node studio/prepare-assets.mjs"

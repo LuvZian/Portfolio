@@ -2,7 +2,7 @@ import { Labelled, LocaleMetadata, Text } from "@/components/locale";
 import { FileText } from "lucide-react";
 import { ActionLink, GitHubLink } from "@/components/ui-links";
 import { ContactLinks, DeploymentStatus, ProjectMeta, ResumePrintButton, SectionHeading, Tags } from "@/components/presentation";
-import { about, journey, stack } from "@/lib/profile";
+import { about, education, stack } from "@/lib/profile";
 import { projects } from "@/content/projects";
 import { contact, pageMetadata, site } from "@/lib/site";
 
@@ -40,7 +40,7 @@ export default function Resume() {
       </article>)}
     </section>
     <section className="resume-block"><h2><Text value="교육 이력" /></h2>
-      {journey.slice(0, 2).map(({ date, title, text }) => <p key={title}><strong><Text value={title} /></strong> · <Text value={date} /> · <Text value={text} /></p>)}
+      {education.map(({ date, title, text }) => <p key={title}><strong><Text value={title} /></strong> · <Text value={date} /> · <Text value={text} /></p>)}
     </section>
     <section id="resume-contact" className="resume-block">
       <h2><Text value="연락" /></h2>

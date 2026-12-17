@@ -12,7 +12,7 @@ export interface Project {
   korean: string;
   field: string;
   summary: string;
-  period: string;
+  period: { start: string; end?: string };
   team: string;
   role: string;
   stack: string[];
@@ -44,7 +44,7 @@ export const projects: Project[] = [
     korean: "포멘토",
     field: "Pet care · Digital memories",
     summary: "반려동물의 생애 전반을 기록하고 소중한 추억을 보존하는 AI 기반 반려동물 기록·추모 플랫폼",
-    period: "2026.11.12 ~ (진행 중)",
+    period: { start: "2026-11-12" },
     team: "5인 팀",
     role: "팀 리더 · 서비스 기획 · UI/UX · 풀스택 개발",
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript", "PWA"],
@@ -92,7 +92,7 @@ export const projects: Project[] = [
     korean: "데브모집",
     field: "Collaboration · Developer network",
     summary: "AI 맞춤형 개발자 매칭과 프로젝트 모집, 개발자 SNS를 결합한 통합 협업 플랫폼",
-    period: "2026.10.29–11.11",
+    period: { start: "2026-10-29", end: "2026-11-11" },
     team: "4인 팀",
     role: "초기 기획 · UI/UX · 풀스택 개발",
     stack: ["Java", "Spring Boot", "PostgreSQL", "Next.js", "TypeScript"],

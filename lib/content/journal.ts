@@ -4,6 +4,7 @@ import { cache } from "react";
 import matter from "gray-matter";
 import { categories, tagSlug, type CategoryLabels, type JournalEntry, type JournalLanguage } from "@/lib/content/journal-shared";
 import { translate } from "@/lib/i18n/messages";
+import { estimateReadingMinutes } from "@/lib/content/reading-time.mjs";
 
 export interface JournalBody extends JournalLanguage {
   body: string;
@@ -50,9 +51,8 @@ function parse(path: string, category: string, categoryLabels: CategoryLabels): 
   }
   const tags = list(data.tags);
   if (tags.some(tag => !tagSlug(tag) || tagSlug(tag) === emptyParam)) throw new Error("Invalid tag.");
-  const count = content.trim().split(/\s+/).length;
   return { lang, title, slug, description, date, updatedAt, publishedAt: typeof publishedAt === "string" ? publishedAt : undefined, author: typeof author === "string" ? author : undefined, pinned: pinned === true, category, categoryLabels, tags, coverImage, relatedProjects: list(data.relatedProjects),
-    minutes: Math.max(1, Math.ceil(count / 180)), body: content };
+    minutes: estimateReadingMinutes(content), body: content };
 }
 
 export const journalArticles = cache(() => {
