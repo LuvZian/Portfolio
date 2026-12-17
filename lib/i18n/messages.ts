@@ -35,7 +35,7 @@ const ui = {
   "호기심에서 출발해 의미 있는 경험을 만듭니다.": "From curiosity to meaningful experiences.",
   "작은 호기심, 그리고 커밋 하나 더.": "A little curiosity, one more commit.",
   "프로젝트 보기": "Explore Projects", "자기소개": "About Me", "프로젝트 아카이브": "Project Archive",
-  "전체 프로젝트": "All Projects", "개발 도구": "Developer Toolkit", "기획": "Planning", "디자인": "Design", "개발": "Development",
+  "포트폴리오": "Portfolio", "전체 프로젝트": "All Projects", "개발 도구": "Developer Toolkit", "기획": "Planning", "디자인": "Design", "개발": "Development",
   "백엔드": "Backend", "프론트엔드": "Frontend", "데이터베이스 및 인프라": "Database & Infrastructure",
   "디자인 및 협업": "Design & Collaboration", "GitHub 활동": "GitHub Activity",
   "기여 기록": "Contribution Graph", "공개 기여": "Public contributions", "최근 26주": "Last 26 weeks",

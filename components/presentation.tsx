@@ -5,7 +5,7 @@ import { FileText, Globe, Mail, Printer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { DevelopmentStatus, Project } from "@/content/projects";
-import { ActionLink, ExternalLink, GitHubLink, ResumeLink } from "@/components/ui-links";
+import { ActionLink, ExternalLink, GitHubLink } from "@/components/ui-links";
 import { EmailCopy } from "@/components/email-copy";
 import { formatProjectPeriod } from "@/lib/i18n/public-date";
 import { translate, type Locale } from "@/lib/i18n/messages";
@@ -95,23 +95,9 @@ export function Showcase({ project, as: Heading = "h3" }: { project: Project; as
 
 export function ResumePrintButton() {
   const t = useT();
-  return <button className="button button-outline" type="button" onClick={() => window.print()}>
+  return <button className="button button-primary" type="button" onClick={() => window.print()}>
     <Printer size={16} aria-hidden="true" />{t("인쇄 / PDF 저장")}
   </button>;
-}
-
-export function ContactLinks({ includeResume = true }: { includeResume?: boolean } = {}) {
-  const t = useT();
-  return <div className="contact-links">
-    <GitHubLink href={site.github} variant="secondary" />
-    {includeResume && <ResumeLink />}
-    {contact.email && <>
-      <ActionLink href={`mailto:${contact.email}`} variant="secondary" icon={<Mail size={16} aria-hidden="true" />}>{t("이메일")}</ActionLink>
-      <EmailCopy address={contact.email} />
-    </>}
-    {contact.resumePdf && <ActionLink href={contact.resumePdf} variant="secondary" download arrow="down" icon={<FileText size={16} aria-hidden="true" />}>{t("이력서 PDF")}</ActionLink>}
-    {contact.portfolioPdf && <ActionLink href={contact.portfolioPdf} variant="secondary" icon={<FileText size={16} aria-hidden="true" />}>{t("포트폴리오 PDF")}</ActionLink>}
-  </div>;
 }
 
 export function ContactDirectory() {

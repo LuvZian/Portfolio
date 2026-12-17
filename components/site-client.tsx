@@ -13,7 +13,7 @@ import { useActiveSection } from "@/components/use-active-section";
 import { contact, navigation, site } from "@/lib/site";
 
 export function Providers({ children }: { children: ReactNode }) {
-  return <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem storageKey="zian-theme">{children}</ThemeProvider>;
+  return <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="zian-theme">{children}</ThemeProvider>;
 }
 
 const homeIds = navigation.map(({ id }) => id);
