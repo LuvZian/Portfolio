@@ -1,65 +1,9 @@
-const strings = {
-  theme: ["테마 전환", "Toggle theme"], logout: ["로그아웃", "Sign out"],
-  signInDescription: ["GitHub로 로그인해 개발일지를 관리하세요.", "Sign in with GitHub to manage your journal."],
-  signIn: ["GitHub로 로그인", "Sign in with GitHub"], posts: ["개발일지", "Journal"],
-  newPost: ["새 글", "New post"], search: ["글 검색", "Search posts"], category: ["카테고리", "Category"],
-  view: ["보기", "View"], all: ["전체", "All"], private: ["비공개", "Private"], draft: ["임시 저장", "Draft"],
-  public: ["공개", "Published"], trash: ["휴지통으로 이동", "Move to trash"], trashed: ["휴지통", "Trash"],
-  restore: ["복구", "Restore"], unpublished: ["공개 삭제 요청을 보냈습니다. 배포 후 사이트에 반영됩니다.", "Removal requested. The live site updates after deployment."],
-  recovered: ["브라우저의 임시 저장 내용을 불러왔습니다.", "Recovered local changes."],
-  local: ["브라우저에 임시 저장했습니다.", "Changes saved locally."],
-  localOnly: ["GitHub에 저장하지 못했습니다. 브라우저 사본을 보관했습니다.", "GitHub save failed. The local copy is retained."],
-  localError: ["브라우저에 임시 저장할 수 없습니다. GitHub에 저장해 주세요.", "Local recovery is unavailable. Save to GitHub."],
-  restoredCopy: ["충돌 내용을 새 초안으로 복사했습니다.", "Copied your conflicting edits into a new draft."],
-  copyDraft: ["새 초안으로 복사", "Copy to new draft"], saving: ["저장 중…", "Saving…"], saved: ["GitHub에 저장했습니다.", "Saved to GitHub."],
-  latestDeployment: ["최근 배포", "Latest deployment"], refresh: ["새로고침", "Refresh"], back: ["목록으로", "Back to posts"],
-  preview: ["미리보기", "Preview"], focus: ["집중 모드", "Focus mode"], save: ["저장", "Save"],
-  publish: ["공개 발행", "Publish"], editor: ["글 편집", "Edit post"], title: ["제목", "Title"], markdown: ["Markdown 본문", "Markdown body"],
-  addTranslation: ["작성한 번역본 추가", "Add an authored translation"], translatedTitle: ["번역 제목", "Translated title"],
-  translatedSummary: ["번역 요약", "Translated summary"], translatedBody: ["번역 본문", "Translated body"],
-  summary: ["요약", "Summary"], slug: ["URL 슬러그", "URL slug"], tags: ["태그 · 쉼표로 구분", "Tags · separated by commas"],
-  originalLanguage: ["원문 언어", "Original language"], visibility: ["저장 상태", "Saved visibility"], pin: ["상단 고정", "Pin post"],
-  cover: ["대표 이미지", "Cover image"], addImage: ["이미지 추가", "Add image"], noCover: ["선택 안 함", "No cover"],
-  upload: ["이미지 저장 중…", "Saving image…"], insertImage: ["본문에 삽입", "Insert in body"], deleteImage: ["이미지 삭제", "Remove image"],
-  replaceImage: ["교체", "Replace"], unpublish: ["공개 내리기", "Unpublish"], untitled: ["제목 없는 글", "Untitled post"],
-  empty: ["표시할 글이 없습니다.", "No posts to show."], cancel: ["취소", "Cancel"], tools: ["Markdown 편집 도구", "Markdown formatting"],
-  publishConfirm: ["이 버전의 본문, 번역본과 사용한 이미지가 공개 Git 저장소와 사이트에 올라갑니다. 공개 기록은 이후에도 남을 수 있습니다.",
-    "This version, its translation, and its referenced images will enter the public repository and site. Public copies and commit history can remain."],
-  removalConfirm: ["이미 공개된 내용은 Git 기록, 검색엔진 캐시나 복제본에 남을 수 있습니다.", "Previously published content can remain in Git history, search caches, and clones."],
-  imageConfirm: ["현재 초안의 저장소에서 이 이미지를 제거합니다.", "Remove this image from the draft repository."],
-  requested: ["발행 요청 완료", "Publication requested"], building: ["빌드 중", "Building"], deploying: ["배포 중", "Deploying"],
-  deployed: ["배포 완료", "Deployed"], "deploy-failed": ["배포 실패", "Deployment failed"], none: ["배포 기록 없음", "No deployment yet"],
-  ready: ["발행 준비", "Ready to publish"], actions: ["Actions 실행 보기", "View Actions run"], openPost: ["공개 글 보기", "Open live post"],
-  retry: ["저장한 내용으로 재발행", "Republish saved draft"], "publish-required": ["제목, 요약, 슬러그와 본문을 채워 주세요. 번역을 선택했다면 번역 필드도 채워 주세요.",
-    "Add a title, summary, slug, and body. Complete all translation fields if you enable a translation."],
-  "slug-taken": ["이미 공개된 글에서 사용하는 슬러그입니다.", "This slug is used by another published post."],
-  "image-reference": ["본문과 대표 이미지에는 이 글에 업로드한 이미지를 사용해 주세요.", "Use images uploaded to this post for its body and cover."],
-  "image-used": ["본문과 대표 이미지에서 먼저 제거한 뒤 저장해 주세요.", "Remove all references and save the draft first."],
-  "image-limit": ["글당 최대 6개의 이미지를 저장할 수 있습니다.", "A post can contain up to six images."],
-  "image-type": ["PNG, JPEG 또는 WebP 이미지를 선택해 주세요.", "Select a PNG, JPEG, or WebP image."],
-  "save-first": ["먼저 글을 저장해 주세요.", "Save the post first."], conflict: ["다른 편집이나 커밋과 충돌했습니다. 원본은 유지했습니다. 다시 열거나 새 초안으로 복사하세요.",
-    "Another edit or commit conflicted. The original was preserved. Reopen it or copy your changes to a new draft."],
-  expired: ["세션이 끝났습니다. 다시 로그인해 주세요.", "Your session ended. Sign in again."],
-  forbidden: ["관리 권한이 없습니다.", "This account is not authorized."], oauth: ["GitHub 인증을 완료하지 못했습니다. 다시 시도해 주세요.", "GitHub sign-in could not finish. Try again."],
-  repository: ["GitHub App 설치 및 저장소 접근 권한을 확인해 주세요.", "Check the GitHub App installation and repository access."],
-  rate: ["요청이 많습니다. 잠시 뒤 다시 시도하세요.", "Too many requests. Try again shortly."],
-  "github-rate": ["GitHub API 한도에 도달했습니다. 잠시 뒤 다시 시도하세요.", "GitHub rate limit reached. Try again shortly."],
-  github: ["GitHub에 연결할 수 없습니다. 다시 시도해 주세요.", "GitHub is unavailable. Try again."],
-  invalid: ["입력 형식과 길이를 확인해 주세요.", "Check the format and length of your inputs."],
-  large: ["업로드 크기 제한을 초과했습니다.", "The upload exceeds the size limit."],
-  missing: ["글을 찾을 수 없습니다.", "Post not found."], confirmation: ["확인이 필요합니다.", "Confirmation is required."],
-  configuration: ["운영 설정을 확인해 주세요.", "Check the Studio configuration."],
-  trashPending: ["글을 휴지통에 보관했습니다. 공개본 삭제는 다시 시도해 주세요.", "The draft is in Trash. Retry removing the public copy."],
-  retryRemoval: ["공개본 삭제 재시도", "Retry public removal"], logoutEnd: ["로그아웃했습니다.", "Signed out."],
-  backend: ["백엔드", "Backend"], frontend: ["프론트엔드", "Frontend"], database: ["데이터베이스", "Database"],
-  infrastructure: ["인프라", "Infrastructure"], architecture: ["아키텍처", "Architecture"], troubleshooting: ["트러블슈팅", "Troubleshooting"],
-  til: ["오늘 배운 것", "TIL"], project: ["프로젝트", "Project"], retrospective: ["회고", "Retrospective"],
-  heading: ["제목", "Heading"], bold: ["굵게", "Bold"], italic: ["기울임", "Italic"], quote: ["인용", "Quote"],
-  rule: ["구분선", "Rule"], list: ["목록", "List"], check: ["체크리스트", "Checklist"], table: ["표", "Table"],
-  link: ["링크", "Link"], image: ["이미지", "Image"], code: ["코드 블록", "Code block"], inline: ["인라인 코드", "Inline code"],
-  imageAlt: ["이미지 설명", "Image description"], modified: ["수정", "Updated"], created: ["작성", "Created"],
-};
-const categories = ["backend", "frontend", "database", "infrastructure", "architecture", "troubleshooting", "til", "project", "retrospective"];
+import { availableSlug, hasContent, reservedSlugs, slugBase, slugPattern } from "./editor-model.mjs";
+import { icon } from "./icons.mjs";
+
+import { strings } from "./messages.mjs";
+let categories = {};
+let tags = [];
 const $ = id => document.getElementById(id);
 const mainFields = ["title", "body", "summary", "slug", "category", "tags", "language", "visibility", "pinned", "cover", "translation-enabled",
   "translated-title", "translated-summary", "translated-body"];
@@ -68,6 +12,7 @@ let language = read("zian-locale") === "en" ? "en" : "ko";
 let theme = read("zian-theme") ?? "system";
 let csrf, post, publicPost, images = [], items = [], dirty = false, working = false, conflict = false;
 let message = "", warning = null, dashboardDeployment = null, articleDeployment = null;
+let saveState = "", toastTimer, retrySave = false, slugAutomatic = false;
 let localTimer, previewTimer, previewGeneration = 0, previewTarget = "body", routeGeneration = 0, autosaveAfter = 0;
 const t = key => strings[key]?.[language === "en" ? 1 : 0] ?? key;
 
@@ -86,37 +31,66 @@ function element(tag, text, attributes = {}) {
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 }
-function say(key, setWarning = null) {
+function setSaveState(key) {
+  saveState = key;
+  $("save-state").textContent = t(key);
+  $("save-state").dataset.state = key;
+}
+function say(key, setWarning = null, canRetry = false) {
+  clearTimeout(toastTimer);
   message = key;
   warning = setWarning;
+  retrySave = canRetry;
   $("status").textContent = [message, warning].filter(Boolean).map(t).join(" ");
+  $("retry-save").hidden = !canRetry;
+  $("toast").hidden = !key;
+  if (key && !canRetry) toastTimer = setTimeout(() => say(""), setWarning || key === "conflict" ? 8500 : 4200);
 }
-function selected(id, options) {
+const categoryLabel = (label, key) => typeof label === "object" && label ? label[language] : t(key);
+function categoryOptions() {
+  return Object.entries(categories).map(([key, label]) => [key, categoryLabel(label, key)])
+    .sort((a, b) => a[1].localeCompare(b[1], language));
+}
+function refreshCategoryOptions() {
+  const options = categoryOptions();
+  selected("category", options, true);
+  selected("category-filter", [["", t("all")], ...options], true);
+  selected("category-choice", [["", t("newCategory")], ...options], true);
+}
+function selected(id, options, literal = false) {
   const select = $(id);
   const current = select.value;
-  select.replaceChildren(...options.map(([value, label]) => element("option", t(label), { value })));
+  select.replaceChildren(...options.map(([value, label]) => element("option", literal ? label : t(label), { value })));
   if (options.some(([value]) => value === current)) select.value = current;
 }
 function applyTheme() {
   document.documentElement.dataset.theme = theme === "system"
     ? matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark" : theme;
+  $("theme").replaceChildren(icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon"));
 }
 function applyLanguage() {
   document.documentElement.lang = language;
   $("ko").setAttribute("aria-pressed", String(language === "ko"));
   $("en").setAttribute("aria-pressed", String(language === "en"));
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
-  for (const node of document.querySelectorAll("[data-label]")) node.setAttribute("aria-label", t(node.dataset.label));
-  selected("category", categories.map(key => [key, key]));
-  selected("category-filter", [["", "all"], ...categories.map(key => [key, key])]);
+  for (const node of document.querySelectorAll("[data-label]")) {
+    node.setAttribute("aria-label", t(node.dataset.label));
+    if (node.matches("button")) node.title = t(node.dataset.label);
+  }
+  for (const node of document.querySelectorAll("[data-placeholder]")) node.placeholder = t(node.dataset.placeholder);
+  refreshCategoryOptions();
+  selected("version", [["body", "original"], ["translated-body", "translation"]]);
   selected("view-filter", [["", "all"], ...["draft", "private", "public", "trashed"].map(key => [key, key])]);
   selected("visibility", [["draft", "draft"], ["private", "private"]]);
   renderToolbar();
-  renderList();
+  if (csrf) renderList();
   renderImages();
+  renderTags();
+  countWords();
+  setSaveState(saveState);
   renderDeployment("deployment", dashboardDeployment);
   renderDeployment("post-deployment", articleDeployment);
-  say(message, warning);
+  say(message, warning, retrySave);
 }
 
 async function api(path, { method = "GET", data, file, anonymous = false } = {}) {
@@ -132,7 +106,7 @@ async function api(path, { method = "GET", data, file, anonymous = false } = {})
       csrf = null;
       resetSession();
     }
-    throw new Error(value.error ?? "github");
+    throw new Error(value.error === "slug" ? "slugInvalid" : value.error ?? "github");
   }
   return value;
 }
@@ -145,18 +119,24 @@ function resetSession() {
   publicPost = null;
   images = [];
   items = [];
+  categories = {};
+  tags = [];
+  $("categories-dialog").close();
+  setFocusMode(false);
   dirty = false;
   conflict = false;
   routeGeneration++;
   previewGeneration++;
   for (const id of ["title", "body", "summary", "slug", "tags", "translated-title", "translated-summary", "translated-body"]) $(id).value = "";
-  for (const id of ["preview", "images", "posts", "counts", "post-deployment", "deployment"]) $(id).replaceChildren();
+  for (const id of ["preview", "images", "posts", "counts", "tag-chips", "post-deployment", "deployment"]) $(id).replaceChildren();
   show("login");
+  setSaveState("");
 }
 function protectEditor() {
   const trashed = !!post?.deletedAt;
-  for (const id of [...mainFields, "file", "save", "publish"]) $(id).disabled = working || trashed;
+  for (const id of [...mainFields, "file", "save", "publish", "add-tag", "upload-button", "edit-category"]) $(id).disabled = working || trashed;
   for (const id of ["back", "logout", "unpublish", "trash", "restore"]) $(id).disabled = working;
+  renderTags();
   $("trash").hidden = trashed;
   $("restore").hidden = !trashed;
   $("unpublish").hidden = !publicPost;
@@ -171,11 +151,12 @@ async function work(task) {
   } catch (error) {
     if (error.message === "conflict") conflict = true;
     if (error.message === "conflict" || dirty) persist();
-    say(strings[error.message] ? error.message : "github", dirty && error.message !== "expired" ? "localOnly" : null);
+    if (saveState !== "saveError") say(strings[error.message] ? error.message : "github");
   } finally {
     working = false;
     protectEditor();
     renderImages();
+    renderTags();
     renderDeployment("post-deployment", articleDeployment);
   }
 }
@@ -191,7 +172,7 @@ function recoveries() {
 }
 function readForm() {
   return { ...post, title: $("title").value, body: $("body").value, summary: $("summary").value, slug: $("slug").value,
-    category: $("category").value, tags: $("tags").value.split(",").map(tag => tag.trim()).filter(Boolean),
+    category: $("category").value, tags, slugAutomatic,
     language: $("language").value, status: $("visibility").value, pinned: $("pinned").checked, coverImage: $("cover").value,
     translation: $("translation-enabled").checked ? {
       title: $("translated-title").value, summary: $("translated-summary").value, body: $("translated-body").value,
@@ -199,13 +180,23 @@ function readForm() {
 }
 function persist() {
   clearTimeout(localTimer);
-  if (post && dirty && !post.deletedAt) return store(localPrefix + post.id, JSON.stringify(readForm()));
+  if (post && dirty && !post.deletedAt) {
+    const value = readForm();
+    if (!post.revision && !hasContent(value)) { clear(localPrefix + post.id); return true; }
+    return store(localPrefix + post.id, JSON.stringify(value));
+  }
   return true;
 }
 function changed() {
   dirty = true;
   clearTimeout(localTimer);
-  localTimer = setTimeout(() => say(persist() ? "local" : "localError", conflict ? "conflict" : null), 350);
+  setSaveState("modifiedLocally");
+  localTimer = setTimeout(() => {
+    const local = persist();
+    if (!working && saveState !== "saveError") setSaveState(local ? "local" : "modifiedLocally");
+    if (!local) say("localError");
+  }, 350);
+  countWords();
   if (!$("preview").hidden) queuePreview();
   renderDeployment("post-deployment", articleDeployment);
 }
@@ -216,12 +207,15 @@ function newPost() {
 function populate(value) {
   for (const id of ["title", "body", "summary", "slug", "category", "language"]) $(id).value = value[id];
   $("visibility").value = value.status;
-  $("tags").value = value.tags.join(", ");
+  tags = [...value.tags];
+  $("tags").value = "";
+  renderTags();
   $("pinned").checked = value.pinned;
   $("translation-enabled").checked = !!value.translation;
-  $("translation-fields").hidden = !value.translation;
+  updateVersion();
   for (const id of ["title", "summary", "body"]) $("translated-" + id).value = value.translation?.[id] ?? "";
   renderImages(value.coverImage);
+  countWords();
 }
 function edit(value, remote = null, attachments = [], pending = false) {
   post = value;
@@ -229,10 +223,13 @@ function edit(value, remote = null, attachments = [], pending = false) {
   images = attachments;
   dirty = pending;
   conflict = false;
+  slugAutomatic = value.slugAutomatic ?? (!value.revision && !value.slug);
   autosaveAfter = Date.now() + 60000;
   previewTarget = "body";
-  $("preview").hidden = true;
-  $("preview-toggle").setAttribute("aria-pressed", "false");
+  setMode("write");
+  setSettings(false);
+  setFocusMode(false);
+  setSaveState(pending ? "local" : value.revision ? "saved" : "");
   articleDeployment = null;
   routeGeneration++;
   show("editor");
@@ -256,71 +253,151 @@ async function openPost(item) {
   say(conflict ? "conflict" : dirty ? "recovered" : "");
 }
 async function save(force = false) {
-  if ((!dirty && !force) || post?.deletedAt) return;
+  if (!post || post.deletedAt || (!dirty && !force)) return;
+  if (!dirty && post.revision) { setSaveState("saved"); return; }
   if (conflict) throw new Error("conflict");
-  persist();
-  say("saving");
   const data = readForm();
-  post = await api(`posts/${post.id}`, { method: "PUT", data });
+  if (!hasContent(data)) {
+    if (force) say("empty-post");
+    return;
+  }
+  persist();
+  setSaveState("saving");
+  try {
+    post = await api(`posts/${post.id}`, { method: "PUT", data });
+  } catch (error) {
+    if (error.message === "conflict") conflict = true;
+    if (post) {
+      setSaveState("saveError");
+      const hasLocal = persist();
+      say(strings[error.message] ? error.message : "github", hasLocal ? "local" : "localError", !conflict);
+    }
+    throw error;
+  }
+  slugAutomatic = false;
   dirty = false;
   autosaveAfter = Date.now() + 60000;
   clear(localPrefix + post.id);
-  if (data.title !== post.title) $("title").value = post.title;
-  say("saved");
+  $("title").value = post.title;
+  $("slug").value = post.slug;
+  setSaveState("saved");
+  if (force) say("saved");
+}
+function stateBadge(label, state) {
+  return element("span", label, { class: "badge", "data-state": state });
+}
+function displayDate(value, clock = false) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return new Intl.DateTimeFormat(language, { dateStyle: "medium", ...(clock ? { timeStyle: "short" } : {}) }).format(date);
+}
+function setFilter(value) {
+  $("view-filter").value = value;
+  renderList();
+}
+function labeledIcon(name, label, tag = "button") {
+  const node = element(tag, "", { class: "icon-button quiet",
+    "aria-label": label, title: label, ...(tag === "button" ? { type: "button" } : {}) });
+  node.append(icon(name));
+  return node;
 }
 function renderList() {
-  const local = recoveries().filter(item => !items.some(saved => saved.id === item.id)).map(item => ({ ...item, local: true }));
+  const local = recoveries().filter(item => hasContent(item) && !items.some(saved => saved.id === item.id)).map(item => ({ ...item, local: true }));
   const entries = [...items, ...local];
   const status = item => item.deletedAt ? "trashed" : item.public ? "public" : item.status;
+  const view = $("view-filter").value;
+  $("trash-filter").setAttribute("aria-pressed", String(view === "trashed"));
   const counts = ["all", "public", "private", "draft"].map(label => {
-    const group = element("div");
-    group.append(element("dt", t(label)), element("dd", entries.filter(item => label === "all" ? !item.deletedAt : status(item) === label).length));
-    return group;
+    const value = label === "all" ? "" : label;
+    const button = element("button", "", { type: "button", "aria-pressed": String(view === value) });
+    button.append(element("span", t(label)), element("strong", entries.filter(item => label === "all" ? !item.deletedAt : status(item) === label).length));
+    button.onclick = () => setFilter(value);
+    return button;
   });
   $("counts").replaceChildren(...counts);
   const query = $("search").value.trim().toLowerCase().normalize("NFKC");
   const category = $("category-filter").value;
-  const view = $("view-filter").value;
   const visible = entries.filter(item => (view ? status(item) === view : !item.deletedAt) &&
     (!category || item.category === category) &&
     [item.title, item.slug, ...item.tags].join(" ").normalize("NFKC").toLowerCase().includes(query));
   const rows = visible.map(item => {
-    const row = element("li");
-    const button = element("button", item.title || t("untitled"), { type: "button" });
-    button.onclick = () => work(() => openPost(item));
-    const renderDate = value => new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(new Date(value));
-    const details = [t(status(item)), t(item.category)];
-    if (item.createdAt) details.push(`${t("created")} ${renderDate(item.createdAt)}`);
-    if (item.updatedAt) details.push(`${t("modified")} ${renderDate(item.updatedAt)}`);
-    row.append(button, element("small", details.join(" · ")));
+    const row = element("li", "", { class: "post-row" });
+    const title = item.title || t("untitled");
+    const open = () => work(() => openPost(item));
+    const titleButton = element("button", title, { type: "button", class: "row-title quiet" });
+    titleButton.onclick = open;
+    row.onclick = event => { if (!event.target.closest("button, summary, details")) open(); };
+
+    const actions = element("div", "", { class: "post-actions" });
+    const editButton = labeledIcon("edit", `${t("editor")} · ${title}`);
+    editButton.onclick = open;
+    const menu = element("details", "", { class: "row-menu" });
+    const summary = labeledIcon("more", `${t("more")} · ${title}`, "summary");
+    const options = element("div", "", { class: "menu-window" });
+    const actionName = item.deletedAt ? "restore" : "trash";
+    const action = element("button", t(actionName), { type: "button", class: "quiet" });
+    action.prepend(icon(actionName));
+    action.onclick = async () => {
+      menu.open = false;
+      if (actionName === "trash" && !await confirm(actionName, "removalConfirm")) return;
+      work(() => changeVisibility(item, actionName));
+    };
+    options.append(action);
+    if (item.public) {
+      const unpublish = element("button", t("unpublish"), { type: "button", class: "quiet" });
+      unpublish.onclick = async () => {
+        menu.open = false;
+        if (await confirm("unpublish", "removalConfirm")) work(() => changeVisibility(item, "unpublish"));
+      };
+      options.append(unpublish);
+    }
+    menu.append(summary, options);
+    actions.append(editButton, menu);
+    const modified = item.updatedAt ?? "";
+    row.append(titleButton, element("span", categoryLabel(categories[item.category], item.category), { class: "post-category" }),
+      stateBadge(t(status(item)), status(item)), element("time", displayDate(modified), { class: "post-date", datetime: modified, title: t("modified") }), actions);
     return row;
   });
-  $("posts").replaceChildren(...(rows.length ? rows : [element("li", t("empty"))]));
+  $("posts").replaceChildren(...(rows.length ? rows : [element("li", t("empty"), { class: "empty" })]));
 }
 async function dashboard() {
   persist();
   post = null;
+  setFocusMode(false);
   routeGeneration++;
   show("dashboard");
-  items = await api("posts");
+  [items, categories] = await Promise.all([api("posts"), api("categories")]);
+  refreshCategoryOptions();
   renderList();
   reportDeployment();
 }
 function renderDeployment(id, result) {
   const box = $(id);
+  const article = id === "post-deployment";
   box.replaceChildren();
-  if (result) {
-    box.append(element("p", t(result.state)));
-    if (result.url) box.append(element("a", t("actions"), { href: result.url, target: "_blank", rel: "noopener noreferrer" }));
-    if (result.state === "deployed" && result.postUrl) box.append(" · ", element("a", t("openPost"), { href: result.postUrl }));
-    if (result.state === "deploy-failed" && post && id === "post-deployment" && !post.deletedAt) {
-      const retry = element("button", t("retry"), { type: "button" });
-      retry.onclick = publish;
-      box.append(" ", retry);
+  if (article) $("post-refresh").hidden = !publicPost;
+  if (result && result.state !== "none") {
+    const previous = article && post && (dirty || !result.revision || result.revision !== post.revision);
+    const label = article && result.state === "deployed" && !previous ? t("publicationComplete") : t(result.state);
+    if (previous) box.append(element("span", t("previousPublication")));
+    box.append(stateBadge(label, result.state));
+    if (result.updatedAt) box.append(element("time", displayDate(result.updatedAt, true), { datetime: result.updatedAt }));
+    if (result.url) {
+      const link = element("a", t(result.state === "deploy-failed" ? "reviewRun" : "actions"),
+        { href: result.url, target: "_blank", rel: "noopener noreferrer" });
+      link.append(icon("external"));
+      box.append(link);
     }
+    if (result.state === "deployed" && result.postUrl && article) box.append(element("a", t("openPost"), { href: result.postUrl }));
+    if (result.state === "deploy-failed" && article && post && !post.deletedAt) {
+      const retry = element("button", t("retry"), { type: "button", class: "quiet" });
+      retry.onclick = publish;
+      box.append(retry);
+    }
+  } else {
+    const ready = article && post && !post.deletedAt && ["title", "body", "summary", "slug"].every(id => $(id).value.trim());
+    box.append(element("span", t(article ? ready ? "ready" : "noPublication" : "none")));
   }
-  if (id === "post-deployment" && post && !post.deletedAt && !result && $("title").value && $("body").value &&
-      $("summary").value && $("slug").value) box.append(element("p", t("ready")));
   if (id === "post-deployment" && post && conflict) {
     const copy = element("button", t("copyDraft"), { type: "button" });
     copy.onclick = () => {
@@ -356,7 +433,21 @@ function confirm(title, detail) {
   return new Promise(resolve => dialog.addEventListener("close", () => resolve(dialog.returnValue === "approve"), { once: true }));
 }
 async function publish() {
-  if (working || !await confirm("publish", "publishConfirm")) return;
+  if (working || !post) return;
+  const data = readForm();
+  if (!data.title.trim() || !data.body.trim() || !data.summary.trim() || !data.slug.trim() ||
+      data.translation && !Object.values(data.translation).every(value => value.trim())) {
+    setSettings(true);
+    say("publish-required");
+    return;
+  }
+  if (!slugPattern.test(data.slug) || reservedSlugs.has(data.slug)) {
+    setSettings(true);
+    $("slug").focus();
+    say("slugInvalid");
+    return;
+  }
+  if (!await confirm("publish", "publishConfirm")) return;
   work(async () => {
     await save(!post.revision);
     const result = await api(`posts/${post.id}/publish`, { method: "POST", data: { revision: post.revision, confirm: true } });
@@ -372,6 +463,7 @@ function activeBody() {
 function insert(before, after = "", fallback = "", replace = false) {
   const node = activeBody();
   if (node.disabled) return;
+  if ($("editor").dataset.mode === "preview") setMode("write");
   const value = replace ? fallback : node.value.slice(node.selectionStart, node.selectionEnd) || fallback;
   node.setRangeText(before + value + after, node.selectionStart, node.selectionEnd, "end");
   node.focus();
@@ -385,8 +477,10 @@ function renderToolbar() {
     link: ["[", "](https://example.com)", t("link")], code: ["\n```text\n", "\n```\n", ""], inline: ["`", "`", "code"],
   };
   $("toolbar").replaceChildren(...Object.keys({ ...formats, image: [] }).map(key => {
-    const button = element("button", t(key), { type: "button" });
-    button.onclick = () => key === "image" ? $("file").click() : insert(...formats[key]);
+    const button = labeledIcon(key, t(key));
+    button.dataset.tooltip = t(key);
+    button.removeAttribute("title");
+    button.onclick = () => key === "image" ? openFile() : insert(...formats[key]);
     return button;
   }));
 }
@@ -399,7 +493,10 @@ function queuePreview() {
     try {
       const result = await api(`posts/${id}/preview`, { method: "POST", data: { markdown: activeBody().value } });
       // The Worker drops raw HTML and unsafe URL schemes before serializing the preview.
-      if (generation === previewGeneration && post?.id === id) $("preview").innerHTML = result.html;
+      if (generation === previewGeneration && post?.id === id) {
+        if (result.html.trim()) $("preview").innerHTML = result.html;
+        else $("preview").textContent = t("emptyPreview");
+      }
     } catch (error) {
       if (generation === previewGeneration) say(strings[error.message] ? error.message : "github");
     }
@@ -425,10 +522,20 @@ async function optimize(file) {
 function imageRef(name) { return `![${t("imageAlt")}](studio-image:${name})`; }
 function upload(file, replacing = "") {
   if (!file || !post || post.deletedAt) return;
+  let inserted = false;
   work(async () => {
-    await save(!post.revision);
     say("upload");
-    const result = await api(`images/${post.id}`, { method: "POST", file: await optimize(file) });
+    const optimized = await optimize(file);
+    if (!post.revision && !hasContent(readForm())) {
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await optimized.arrayBuffer()));
+      const filename = `${[...hash.slice(0, 12)].map(byte => byte.toString(16).padStart(2, "0")).join("")}.webp`;
+      activeBody().value = imageRef(filename);
+      dirty = true;
+      inserted = true;
+    }
+    await save(!post.revision);
+    if (!post.revision || dirty) return;
+    const result = await api(`images/${post.id}`, { method: "POST", file: optimized });
     images = [...new Set([...images, result.name])];
     const cover = $("cover").value;
     if (replacing) {
@@ -444,7 +551,8 @@ function upload(file, replacing = "") {
     say("saved");
     return result.name;
   }).then(name => {
-    if (name && !replacing) insert("\n", "\n", imageRef(name), true);
+    if (name && !replacing && !inserted) insert("\n", "\n", imageRef(name), true);
+    if (name && inserted) countWords();
     queuePreview();
   });
 }
@@ -459,10 +567,7 @@ function renderImages(cover = $("cover").value) {
     const add = element("button", t("insertImage"), { type: "button" });
     add.onclick = () => insert("\n", "\n", imageRef(name), true);
     const replace = element("button", t("replaceImage"), { type: "button" });
-    replace.onclick = () => {
-      $("file").dataset.replace = name;
-      $("file").click();
-    };
+    replace.onclick = () => openFile(name);
     const remove = element("button", t("deleteImage"), { type: "button" });
     remove.onclick = async () => {
       if (!await confirm("deleteImage", "imageConfirm")) return;
@@ -479,6 +584,135 @@ function renderImages(cover = $("cover").value) {
   }));
 }
 
+function countWords() {
+  const body = activeBody().value.trim();
+  const characters = body.length;
+  const words = body ? body.split(/\s+/u).length : 0;
+  const minutes = body ? Math.max(1, Math.ceil(words / 180)) : 0;
+  const count = new Intl.NumberFormat(language).format(characters);
+  $("word-count").textContent = language === "ko" ? `${count}자 · 약 ${minutes}분 읽기` : `${count} characters · ~${minutes} min read`;
+}
+function updateVersion() {
+  const hasTranslation = $("translation-enabled").checked;
+  if (!hasTranslation) previewTarget = "body";
+  $("version-label").hidden = !hasTranslation;
+  $("version").value = previewTarget;
+  $("translation-settings").hidden = !hasTranslation;
+  $("translation-fields").hidden = previewTarget !== "translated-body";
+  $("body-field").hidden = previewTarget !== "body";
+  countWords();
+}
+function setMode(mode) {
+  $("editor").dataset.mode = mode;
+  $("preview").hidden = mode === "write";
+  if (mode !== "write") $("preview").textContent = activeBody().value.trim() ? "" : t("emptyPreview");
+  for (const button of document.querySelectorAll("[data-mode-button]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.modeButton === mode));
+  }
+  queuePreview();
+}
+function setSettings(open, moveFocus = false) {
+  $("settings-toggle").setAttribute("aria-expanded", String(open));
+  $("settings").hidden = !open;
+  if (moveFocus) $(open ? "settings-title" : "settings-toggle").focus();
+}
+function setFocusMode(focus) {
+  document.body.classList.toggle("focus-mode", focus);
+  $("focus").setAttribute("aria-pressed", String(focus));
+  if (focus) setSettings(false);
+}
+function renderTags() {
+  $("tag-chips").replaceChildren(...tags.map((tag, index) => {
+    const row = element("li");
+    const button = element("button", tag, { type: "button", "aria-label": `${t("removeTag")} · ${tag}` });
+    button.append(icon("close"));
+    button.disabled = working || !!post?.deletedAt;
+    button.onclick = () => {
+      tags = tags.filter((_, i) => i !== index);
+      renderTags();
+      $("tags").focus();
+      changed();
+    };
+    row.append(button);
+    return row;
+  }));
+}
+function addTags() {
+  const additions = $("tags").value.split(",").map(value => value.trim()).filter(Boolean);
+  const next = [...new Set([...tags, ...additions])];
+  if (next.length > 12 || additions.some(tag => tag.length > 40 || !/[\p{L}\p{N}]/u.test(tag))) {
+    say("tagLimit");
+    return;
+  }
+  $("tags").value = "";
+  if (!additions.length) return;
+  tags = next;
+  renderTags();
+  changed();
+}
+function suggestSlug() {
+  if (!post || !slugAutomatic) return;
+  const title = $("title").value.trim();
+  const taken = new Set(items.filter(item => item.id !== post.id).map(item => item.slug));
+  $("slug").value = title ? availableSlug(slugBase(title, `post-${post.id.slice(0, 8)}`), taken) : "";
+}
+function categoryDetails() {
+  const key = $("category-choice").value;
+  const label = categories[key];
+  $("category-key").value = key;
+  $("category-key").readOnly = !!key;
+  $("category-ko").value = typeof label === "object" ? label.ko : strings[key]?.[0] ?? "";
+  $("category-en").value = typeof label === "object" ? label.en : strings[key]?.[1] ?? "";
+  $("category-error").textContent = "";
+}
+function manageCategories(inEditor) {
+  $("category-choice").value = inEditor ? $("category").value : "";
+  categoryDetails();
+  $("categories-dialog").showModal();
+}
+async function changeVisibility(item, action) {
+  if (post?.id === item.id && !post.deletedAt && dirty && hasContent(readForm())) {
+    await save();
+    item = post;
+    if (dirty) return;
+  }
+  if (!item.revision) {
+    clear(localPrefix + item.id);
+    if (post?.id === item.id) dirty = false;
+  } else {
+    const result = await api(`posts/${item.id}/${action}`, { method: "POST", data: { revision: item.revision, confirm: true } });
+    if (post?.id === item.id && result.post) post = result.post;
+    if (result.removalError) {
+      await dashboard();
+      say("trashPending", result.removalError);
+      return;
+    }
+    say(action === "restore" ? "saved" : action === "unpublish" || item.public ? "unpublished" : "trashed");
+  }
+  await dashboard();
+}
+function openFile(replacing = "") {
+  if ($("file").disabled) return;
+  $("file").value = "";
+  $("file").dataset.replace = replacing;
+  $("file").click();
+}
+function bindDrop(node, onDrop) {
+  node.addEventListener("dragover", event => {
+    if (event.dataTransfer.types.includes("Files")) {
+      event.preventDefault();
+      node.dataset.drag = "";
+    }
+  });
+  node.addEventListener("dragleave", event => { if (!node.contains(event.relatedTarget)) delete node.dataset.drag; });
+  node.addEventListener("drop", event => {
+    delete node.dataset.drag;
+    const [file] = event.dataTransfer.files;
+    if (file) { event.preventDefault(); onDrop(file); }
+  });
+}
+
+for (const node of document.querySelectorAll("[data-icon]")) node.prepend(icon(node.dataset.icon));
 for (const key of ["ko", "en"]) $(key).onclick = () => {
   language = key;
   store("zian-locale", key);
@@ -498,55 +732,80 @@ $("logout").onclick = () => work(async () => {
   resetSession();
   say("logoutEnd");
 });
-$("new").onclick = () => { edit(newPost()); say(""); };
+$("new").onclick = () => { if (!working) { edit(newPost()); say(""); } };
 $("back").onclick = () => work(dashboard);
-$("save").onclick = () => work(() => save(true));
-$("publish").onclick = publish;
+$("save").onclick = () => { addTags(); work(() => save(true)); };
+$("retry-save").onclick = () => work(() => save(true));
+$("publish").onclick = () => { addTags(); void publish(); };
 $("refresh").onclick = () => reportDeployment();
-$("focus").onclick = () => {
-  const focus = document.body.classList.toggle("focus-mode");
-  $("focus").setAttribute("aria-pressed", String(focus));
-};
-$("preview-toggle").onclick = () => {
-  $("preview").hidden = !$("preview").hidden;
-  $("preview-toggle").setAttribute("aria-pressed", String(!$("preview").hidden));
+$("post-refresh").onclick = () => reportDeployment(post?.id);
+$("focus").onclick = () => setFocusMode(!document.body.classList.contains("focus-mode"));
+$("settings-toggle").onclick = () => setSettings($("settings").hidden, true);
+$("settings-close").onclick = () => setSettings(false, true);
+for (const button of document.querySelectorAll("[data-mode-button]")) button.onclick = () => setMode(button.dataset.modeButton);
+$("version").onchange = () => {
+  previewTarget = $("version").value;
+  updateVersion();
   queuePreview();
 };
+$("category-manager").onclick = () => manageCategories(false);
+$("edit-category").onclick = () => manageCategories(true);
+$("category-choice").onchange = categoryDetails;
+$("category-close").onclick = () => $("categories-dialog").close();
+$("category-form").onsubmit = async event => {
+  event.preventDefault();
+  const button = $("category-submit");
+  button.disabled = true;
+  try {
+    const data = { key: $("category-key").value, ko: $("category-ko").value, en: $("category-en").value, create: !$("category-choice").value };
+    const result = await api("categories", { method: "PUT", data });
+    categories[result.key] = result.label;
+    refreshCategoryOptions();
+    if (post && data.create) { $("category").value = result.key; changed(); }
+    if (!$("dashboard").hidden) renderList();
+    $("categories-dialog").close();
+    say("categorySaved");
+  } catch (error) {
+    $("category-error").textContent = t(strings[error.message] ? error.message : "github");
+  } finally {
+    button.disabled = false;
+  }
+};
+$("trash-filter").onclick = () => setFilter($("view-filter").value === "trashed" ? "" : "trashed");
 for (const id of ["trash", "restore", "unpublish"]) $(id).onclick = async () => {
   if (id !== "restore" && !await confirm(id, "removalConfirm")) return;
-  work(async () => {
-    if (!post.revision) {
-      clear(localPrefix + post.id);
-      dirty = false;
-      await dashboard();
-      return;
-    }
-    if (!post.deletedAt && dirty) await save();
-    const result = await api(`posts/${post.id}/${id}`, { method: "POST", data: { revision: post.revision, confirm: true } });
-    if (result.post) post = result.post;
-    await dashboard();
-    say(result.removalError ? "trashPending" : id === "restore" ? "saved" : "unpublished", result.removalError);
-  });
+  work(() => changeVisibility(post, id));
 };
+document.addEventListener("click", event => {
+  for (const menu of document.querySelectorAll(".row-menu[open]")) if (!menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  const menu = document.querySelector(".row-menu[open]");
+  if (menu) { menu.open = false; menu.querySelector("summary").focus(); }
+  else if (!$("editor").hidden && !$("settings").hidden) setSettings(false, true);
+});
+$("add-tag").onclick = addTags;
+$("tags").addEventListener("keydown", event => {
+  if (!event.isComposing && ["Enter", ","].includes(event.key)) { event.preventDefault(); addTags(); }
+});
 for (const id of ["search", "category-filter", "view-filter"]) $(id).addEventListener("input", renderList);
-for (const id of mainFields) $(id).addEventListener("input", () => {
-  $("translation-fields").hidden = !$("translation-enabled").checked;
+for (const id of mainFields.filter(id => id !== "tags")) $(id).addEventListener("input", () => {
+  if (id === "slug") slugAutomatic = !$("slug").value.trim();
+  if (id === "title" || id === "slug" && slugAutomatic) suggestSlug();
+  if (id === "translation-enabled") updateVersion();
   changed();
 });
 for (const id of ["body", "translated-body"]) {
   const node = $(id);
-  node.addEventListener("focus", () => { previewTarget = id; if (!$("preview").hidden) queuePreview(); });
-  node.addEventListener("dragover", event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); });
-  node.addEventListener("drop", event => {
-    const [file] = event.dataTransfer.files;
-    if (file) { event.preventDefault(); previewTarget = id; upload(file); }
-  });
+  bindDrop(node, file => upload(file));
   node.addEventListener("paste", event => {
     const file = [...event.clipboardData.files].find(item => item.type.startsWith("image/"));
-    if (file) { event.preventDefault(); previewTarget = id; upload(file); }
+    if (file) { event.preventDefault(); upload(file); }
   });
 }
-$("file").onclick = () => { $("file").value = ""; };
+bindDrop($("upload-zone"), file => upload(file));
+$("upload-button").onclick = () => openFile();
 $("file").onchange = () => {
   const [file] = $("file").files;
   const replacing = $("file").dataset.replace;

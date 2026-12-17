@@ -9,7 +9,7 @@ import { JournalTitle } from "@/components/journal/list";
 import { compileJournal } from "@/components/journal/article-content";
 import { projects } from "@/content/projects";
 import { journalArticles, journalEntries, paramValues } from "@/lib/content/journal";
-import { categories, tagHref } from "@/lib/content/journal-shared";
+import { tagHref } from "@/lib/content/journal-shared";
 import { pageMetadata } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -44,13 +44,12 @@ export default async function Page(props: Props) {
     <JournalReading original={{ ...original, lang: article.lang, title: article.title, description: article.description, minutes: article.minutes }}
       translation={translation && article.translation && { ...translation, lang: article.translation.lang, title: article.translation.title, description: article.translation.description, minutes: article.translation.minutes }}
       date={article.date} updatedAt={article.updatedAt} author={article.author}
+      category={{ slug: article.category, labels: article.categoryLabels }}
       afterMeta={<>
         <CopyArticleLink />
         {article.tags.length > 0 && <ul className="journal-tags">{article.tags.map(tag => <li key={tag}><Link href={tagHref(tag)}>#{tag}</Link></li>)}</ul>}
         {article.coverImage && <Image className="journal-header-cover" src={article.coverImage} alt="" width={1000} height={560} />}
-      </>}>
-      <Link className="eyebrow" href={`/journal/category/${article.category}/`}><Text value={categories[article.category]} /></Link>
-    </JournalReading>
+      </>} />
     {relatedNotes.length > 0 && <section className="case-block"><h2><Text value="관련 글" /></h2><ul className="evidence">
       {relatedNotes.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right"><JournalTitle entry={note} /></ActionLink></li>)}
     </ul></section>}

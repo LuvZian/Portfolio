@@ -91,7 +91,7 @@ PawMento와 DevMozip의 대표 이미지와 캡처는 기존 [GitHub 프로필 �
 | 별도 Private 저장소의 `journal/posts/`, `journal/index.json`, `journal/images/` | 초안·비공개 글·공개 글의 편집본, 휴지통, 비공개 이미지 |
 | `studio/` | Worker 인증·GitHub API와 Journal Studio 화면. GitHub Pages 산출물에는 이 디렉터리가 들어가지 않습니다. |
 
-공개 Frontmatter는 `id`, `title`, `slug`, `description`(요약), `category`, `tags`, `coverImage`, `lang`, `date`(작성일), `createdAt`, `updatedAt`, `publishedAt`, `pinned`, `author`를 사용합니다. 카테고리는 `content/journal/categories.json`에서 관리합니다. 렌더러는 Markdown과 GFM 표, 체크리스트, 코드 강조·복사, 이미지, 인용, Mermaid 코드 블록 및 수식을 지원합니다. 기존 `.mdx` 확장자도 Markdown으로 읽습니다. 본문 HTML과 실행 가능한 JSX는 렌더링하지 않습니다.
+공개 Frontmatter는 `id`, `title`, `slug`, `description`(요약), `category`, `tags`, `coverImage`, `lang`, `date`(작성일), `createdAt`, `updatedAt`, `publishedAt`, `pinned`, `author`를 사용합니다. 기본 카테고리는 `content/journal/categories.json`에서 관리합니다. Studio에서 카테고리 이름을 추가·편집하면 Private 저장소에 먼저 저장합니다. 해당 카테고리의 글을 공개할 때 한·영 이름을 해당 공개 카테고리의 `category.json`에 반영합니다. 생성한 카테고리의 주소는 유지됩니다. 렌더러는 Markdown과 GFM 표, 체크리스트, 코드 강조·복사, 이미지, 인용, Mermaid 코드 블록 및 수식을 지원합니다. 기존 `.mdx` 확장자도 Markdown으로 읽습니다. 본문 HTML과 실행 가능한 JSX는 렌더링하지 않습니다.
 
 실제로 작성한 번역만 추가합니다. 번역을 제공한 글도 URL은 하나이며, 번역이 없는 경우 원문 언어를 안내합니다. 공개 사이트의 언어와 테마 설정은 해당 주소의 브라우저 저장소에 보관됩니다. Studio에서도 언어와 테마를 따로 바꿀 수 있습니다.
 
@@ -128,9 +128,9 @@ npm run studio:deploy -- --secrets-file /absolute/path/to/journal-studio-secrets
 ### 작성, 발행 및 복구
 
 1. 관리자는 설정한 Worker 주소의 `/studio/`에서 GitHub로 로그인합니다. 세션은 최대 1시간입니다. 일반 방문자는 포트폴리오에서 로그인 없이 공개 글을 읽습니다.
-2. 새 글에서 Markdown을 작성하고 요약·카테고리·태그·언어·슬러그를 설정합니다. 브라우저는 입력을 짧게 지연한 뒤 해당 기기에 복구용으로 저장하고, 편집 중인 글을 최대 약 1분 간격으로 Private 저장소에 저장합니다. 수동 저장도 가능합니다. 충돌 시 다른 버전을 덮어쓰지 않으며 현재 입력을 새 초안으로 복사해 복구할 수 있습니다. 공유 기기를 사용했다면 로그아웃 후 해당 Worker의 사이트 데이터도 삭제합니다. 로그아웃은 서버 쪽에 GitHub 토큰 철회를 요청하고 브라우저 세션을 지웁니다.
+2. 새 글에서 Markdown을 작성하고 요약·카테고리·태그·언어·슬러그를 설정합니다. 글 설정에서 요약, 슬러그, 태그와 번역을 편집할 수 있습니다. 새 글의 슬러그는 제목에서 생성하며 GitHub 저장 시 중복을 다시 확인합니다. 브라우저는 입력을 짧게 지연한 뒤 해당 기기에 복구용으로 저장하고, 편집 중인 글을 최대 약 1분 간격으로 Private 저장소에 저장합니다. 수동 저장도 가능합니다. 충돌 시 다른 버전을 덮어쓰지 않으며 현재 입력을 새 초안으로 복사해 복구할 수 있습니다. 공유 기기를 사용했다면 로그아웃 후 해당 Worker의 사이트 데이터도 삭제합니다. 로그아웃은 서버 쪽에 GitHub 토큰 철회를 요청하고 브라우저 세션을 지웁니다.
 3. PNG, JPEG, WebP를 선택하거나 본문에 붙여넣고 드래그할 수 있습니다. 브라우저에서 최대 1,600px WebP로 압축하고 Worker가 실제 이미지 형식과 크기를 확인합니다. 글당 최대 6개, 이미지당 최대 650KB를 저장합니다. 현재 글에 업로드한 이미지 중 본문·번역에서 참조하거나 대표로 선택한 것만 공개됩니다. 초안 본문에서 이미지를 제거·저장한 후 저장소의 이미지도 삭제할 수 있습니다.
-4. **공개 발행** 확인 후 App 사용자 인증으로 `main`에 Markdown과 필요한 이미지를 한 커밋으로 저장합니다. `expectedHeadOid`와 저장본 버전으로 충돌을 감지합니다. 발행 요청과 완료는 구분합니다. Studio에서 GitHub Actions의 빌드·배포 상태를 확인하며, 성공한 뒤 공개 링크를 표시합니다. 실패하면 Private 원본은 그대로 남습니다. 수정하거나 저장한 초안을 다시 발행하면 새 배포가 실행됩니다. [GitHub Pages Actions](https://github.com/LuvZian/luvzian.github.io/actions/workflows/deploy.yml)
+4. **공개 발행** 확인 후 App 사용자 인증으로 `main`에 Markdown과 필요한 이미지를 한 커밋으로 저장합니다. `expectedHeadOid`와 저장본 버전으로 충돌을 감지합니다. 발행 요청과 완료는 구분합니다. Studio에서 GitHub Actions의 빌드·배포 상태를 확인하며, 성공한 뒤 공개 링크를 표시합니다. 편집본이 공개 커밋의 버전과 다르면 이전 공개본의 배포 결과로 표시합니다. 실패하면 Private 원본은 그대로 남습니다. 수정하거나 저장한 초안을 다시 발행하면 새 배포가 실행됩니다. [GitHub Pages Actions](https://github.com/LuvZian/luvzian.github.io/actions/workflows/deploy.yml)
 5. **공개 내리기**나 **휴지통으로 이동**을 선택하면 공개 브랜치에서 해당 파일을 제거하고 Pages 배포를 요청합니다. 휴지통에서 복구하면 편집본이 돌아오며 나중에 별도로 다시 발행할 수 있습니다. 이미 공개된 글 또는 이미지는 이전 Git 커밋, 캐시 및 복제본에 남을 수 있습니다.
 6. 백업에는 전용 Private 저장소를 권한이 제한된 기기에 복제해 보관합니다. 삭제·수정 실수는 휴지통을 우선 사용하고, Git을 이용해 복구할 때는 `journal/posts/`, `journal/index.json`, 연결된 이미지 경로의 같은 시점 버전을 함께 복원합니다. 공개 커밋은 이전 기록 위에 복구 커밋을 추가합니다.
 

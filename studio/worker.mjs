@@ -8,7 +8,7 @@ const oauth = "/studio/auth/";
 const api = "/studio/api/";
 const headers = {
   "Cache-Control": "private, no-store",
-  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
@@ -121,6 +121,10 @@ async function apiRequest(request, env, url) {
       await verifyAccess(session.token, env);
       return json(await store.list());
     }
+    if (path[0] === "categories" && (method === "GET" || method === "PUT")) {
+      await verifyAccess(session.token, env);
+      return json(method === "GET" ? await store.categories() : await store.category(await jsonBody(request, 2048)));
+    }
     if (path[0] === "deployment" && method === "GET") {
       const id = url.searchParams.get("id");
       return json(await store.status(id && validId(id)));
@@ -182,7 +186,7 @@ async function handle(request, env) {
     if (url.pathname === studio) return env.ASSETS.fetch(new URL("/index.html", url));
     if (url.pathname.startsWith(`${studio}assets/`)) {
       const asset = url.pathname.slice(`${studio}assets/`.length);
-      if (["studio.css", "studio.mjs", "cat.webp"].includes(asset)) return env.ASSETS.fetch(new URL(`/${asset}`, url));
+      if (["studio.css", "studio.mjs", "editor-model.mjs", "icons.mjs", "messages.mjs", "cat.webp", "fonts/pretendard.woff2", "fonts/fraunces.woff2"].includes(asset)) return env.ASSETS.fetch(new URL(`/${asset}`, url));
     }
     if (url.pathname === `${oauth}login` || url.pathname === `${oauth}callback`) {
       await limit(env.AUTH_LIMIT, request.headers.get("CF-Connecting-IP") ?? "local");

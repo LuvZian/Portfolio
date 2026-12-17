@@ -1,14 +1,15 @@
-import categories from "../content/journal/categories.json" with { type: "json" };
+import defaultCategories from "../content/journal/categories.json" with { type: "json" };
 import { PUBLIC_BRANCH, PUBLIC_REPO, SITE, deployment, repoClient } from "./github.mjs";
 import { Problem } from "./security.mjs";
+import { availableSlug, hasContent, reservedSlugs, slugBase, slugPattern } from "./assets/editor-model.mjs";
 import { mediaName, publicMarkdown, validateWebp } from "./markdown.mjs";
 
 const indexPath = "journal/index.json";
+const categoryPath = "journal/categories.json";
 const contentRoot = "content/journal";
 const encoder = new TextEncoder();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const reserved = new Set(["category", "tag", "static-empty"]);
+const articlePath = /^content\/journal\/([a-z0-9-]+)\/([a-z0-9-]+)(?:\.(?:ko|en))?\.mdx?$/;
 const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", dateStyle: "short" });
 const lockPath = id => `journal/locks/${id}.json`;
 const docPath = id => `journal/posts/${id}.json`;
@@ -37,7 +38,7 @@ function copy(data) {
   };
 }
 
-export function normalize(input, current) {
+export function normalize(input, current, categories) {
   const { id, language, category, pinned, status } = input;
   validId(id);
   if (!["ko", "en"].includes(language) || !Object.hasOwn(categories, category) ||
@@ -47,8 +48,9 @@ export function normalize(input, current) {
   if (tags.some(tag => !/[\p{L}\p{N}]/u.test(tag) || tag.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") === "static-empty")) {
     throw problem("invalid");
   }
+  if (!hasContent(input)) throw problem("empty-post");
   const slug = field(input.slug, 90).trim();
-  if (slug && (!slugPattern.test(slug) || reserved.has(slug))) throw problem("slug");
+  if (slug && (!slugPattern.test(slug) || reservedSlugs.has(slug))) throw problem("slug");
   const coverImage = field(input.coverImage, 32);
   if (coverImage && !mediaName.test(coverImage)) throw problem("image-reference");
   const now = new Date().toISOString();
@@ -87,8 +89,9 @@ export function journalStore(token, env) {
 
   async function snapshot() {
     const head = await draft.head();
-    const entries = await draft.json(indexPath, head, true) ?? {};
-    return { head, entries };
+    const [index, edits] = await Promise.all([draft.json(indexPath, head, true), draft.json(categoryPath, head, true)]);
+    const categories = { ...defaultCategories, ...edits };
+    return { head, entries: index ?? {}, categories, edits: edits ?? {} };
   }
 
   async function requireUnlocked(id, ref) {
@@ -106,7 +109,7 @@ export function journalStore(token, env) {
       [lockPath(id)]: serialize({ nonce, until: Date.now() + 180000 }),
     });
     try {
-      return await task({ head, entries: state.entries });
+      return await task({ ...state, head });
     } finally {
       // Another post can change the branch while this operation holds its article lock.
       // A failed unlock expires automatically.
@@ -135,10 +138,11 @@ export function journalStore(token, env) {
     const tree = await published.tree(head);
     const marker = markerPath(id);
     const record = tree.has(marker) ? await published.json(marker, head) : null;
-    const owned = name => name === marker || name.startsWith(publicImages(id)) ||
-      record?.id === id && name.startsWith(`${contentRoot}/`) &&
-      new RegExp(`^(?:${Object.keys(categories).join("|")})/[a-z0-9-]+(?:\\.(?:ko|en))?\\.md$`).test(name.slice(contentRoot.length + 1)) &&
-      name.split("/").at(-1)?.split(".")[0] === record.slug && name.split("/").at(-2) === record.category;
+    const owned = name => {
+      if (name === marker || name.startsWith(publicImages(id))) return true;
+      const parts = name.match(articlePath);
+      return record?.id === id && !!parts && parts[1] === record.category && parts[2] === record.slug && name.endsWith(".md");
+    };
     return { head, tree, marker, record, owned };
   }
 
@@ -149,6 +153,21 @@ export function journalStore(token, env) {
   }
 
   return {
+    async categories() {
+      return (await snapshot()).categories;
+    },
+    async category(input) {
+      const { key, create } = input;
+      if (typeof key !== "string" || key.length > 60 || !slugPattern.test(key) || reservedSlugs.has(key)) throw problem("category-key");
+      const ko = field(input.ko, 60).trim();
+      const en = field(input.en, 60).trim();
+      if (!ko || !en || typeof create !== "boolean") throw problem("category-labels");
+      const state = await snapshot();
+      if (Object.hasOwn(state.categories, key) === create) throw problem(create ? "category-taken" : "missing");
+      const edits = { ...state.edits, [key]: { ko, en } };
+      await draft.commit(state.head, `journal: update category ${key}`, { [categoryPath]: serialize(edits) });
+      return { key, label: edits[key] };
+    },
     async list() {
       const [data, publicHead] = await Promise.all([snapshot(), published.head()]);
       const tree = await published.tree(publicHead);
@@ -171,7 +190,20 @@ export function journalStore(token, env) {
       requireRevision(current, input.revision);
       await requireUnlocked(id, state.head);
       if (current?.deletedAt) throw problem("trashed");
-      return saveRecord(state, normalize(input, current), "save");
+      const post = normalize(input, current, state.categories);
+      if (input.slugAutomatic !== undefined && typeof input.slugAutomatic !== "boolean") throw problem("slug");
+      if (input.slugAutomatic || !current || current.slug !== post.slug) {
+        const publicStateForPost = await publicState(id);
+        const taken = new Set(Object.values(state.entries).filter(item => item.id !== id).map(item => item.slug));
+        for (const path of publicStateForPost.tree) {
+          const parts = path.match(articlePath);
+          if (parts && !publicStateForPost.owned(path)) taken.add(parts[2]);
+        }
+        if (input.slugAutomatic && post.title) {
+          post.slug = availableSlug(slugBase(post.title, `post-${id.slice(0, 8)}`), taken);
+        } else if (post.slug && taken.has(post.slug)) throw problem("slug-taken");
+      }
+      return saveRecord(state, post, "save");
     },
     async trash(id, revision, restore) {
       if (restore) {
@@ -230,7 +262,7 @@ export function journalStore(token, env) {
       });
     },
     async publish(id, revision) {
-      return publicOperation(id, revision, async ({ head: draftHead }) => {
+      return publicOperation(id, revision, async ({ head: draftHead, edits }) => {
         const post = await draft.json(docPath(id), draftHead, true);
         if (!post || post.deletedAt) throw problem("save-first");
         requireRevision(post, revision);
@@ -265,17 +297,21 @@ export function journalStore(token, env) {
         if (Object.values(files).reduce((size, value) => size + (typeof value === "string" ? encoder.encode(value).length : value.length), 0) > 4400000) {
           throw problem("image-limit");
         }
-        files[state.marker] = serialize({ id, slug: post.slug, category: post.category, publishedAt, requestedAt: new Date().toISOString() });
+        if (Object.hasOwn(edits, post.category)) {
+          files[`${contentRoot}/${post.category}/category.json`] = serialize(edits[post.category]);
+        }
+        const updatedAt = new Date().toISOString();
+        files[state.marker] = serialize({ id, slug: post.slug, category: post.category, publishedAt, requestedAt: updatedAt, revision });
         const deleted = [...state.tree].filter(path => state.owned(path) && !Object.hasOwn(files, path));
         const sha = await published.commit(state.head, `journal: publish ${post.slug}`, files, deleted);
-        return { state: "requested", sha, postUrl: `${SITE}/journal/${post.slug}/` };
+        return { state: "requested", sha, revision, updatedAt, postUrl: `${SITE}/journal/${post.slug}/` };
       });
     },
     async status(id) {
       if (!id) return deployment(token);
       const record = await published.json(markerPath(id), await published.head(), true);
       if (!record) return { state: "none" };
-      return { ...await deployment(token, markerPath(id)), postUrl: `${SITE}/journal/${record.slug}/` };
+      return { ...await deployment(token, markerPath(id)), revision: record.revision, postUrl: `${SITE}/journal/${record.slug}/` };
     },
   };
 }

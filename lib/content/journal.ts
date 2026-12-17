@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { cache } from "react";
 import matter from "gray-matter";
-import { categories, tagSlug, type JournalCategory, type JournalEntry, type JournalLanguage } from "@/lib/content/journal-shared";
+import { categories, tagSlug, type CategoryLabels, type JournalEntry, type JournalLanguage } from "@/lib/content/journal-shared";
+import { translate } from "@/lib/i18n/messages";
 
 export interface JournalBody extends JournalLanguage {
   body: string;
@@ -31,7 +32,7 @@ function list(value: unknown) {
   throw new Error("Expected a list of nonempty strings.");
 }
 
-function parse(path: string, category: JournalCategory): JournalArticle {
+function parse(path: string, category: string, categoryLabels: CategoryLabels): JournalArticle {
   const source = readFileSync(path, "utf8");
   if (!/^---[ \t]*\r?\n/.test(source)) throw new Error("Expected YAML frontmatter.");
   const { content, data } = matter(source);
@@ -50,7 +51,7 @@ function parse(path: string, category: JournalCategory): JournalArticle {
   const tags = list(data.tags);
   if (tags.some(tag => !tagSlug(tag) || tagSlug(tag) === emptyParam)) throw new Error("Invalid tag.");
   const count = content.trim().split(/\s+/).length;
-  return { lang, title, slug, description, date, updatedAt, publishedAt: typeof publishedAt === "string" ? publishedAt : undefined, author: typeof author === "string" ? author : undefined, pinned: pinned === true, category, tags, coverImage, relatedProjects: list(data.relatedProjects),
+  return { lang, title, slug, description, date, updatedAt, publishedAt: typeof publishedAt === "string" ? publishedAt : undefined, author: typeof author === "string" ? author : undefined, pinned: pinned === true, category, categoryLabels, tags, coverImage, relatedProjects: list(data.relatedProjects),
     minutes: Math.max(1, Math.ceil(count / 180)), body: content };
 }
 
@@ -58,16 +59,32 @@ export const journalArticles = cache(() => {
   const root = join(process.cwd(), "content", "journal");
   const bySlug = new Map<string, JournalArticle>();
   const variants = new Map<string, JournalArticle>();
-  for (const category of Object.keys(categories) as JournalCategory[]) {
+  for (const folder of readdirSync(root, { withFileTypes: true })) {
+    const category = folder.name;
+    if (!folder.isDirectory() || !slugPattern.test(category) || reserved.has(category)) continue;
     const directory = join(root, category);
-    if (!existsSync(directory)) continue;
     const files = readdirSync(directory, { withFileTypes: true });
+    const descriptor = join(directory, "category.json");
+    let categoryLabels: CategoryLabels;
+    if (existsSync(descriptor)) {
+      const value = JSON.parse(readFileSync(descriptor, "utf8"));
+      if (!value || !["ko", "en"].every(lang => typeof value[lang] === "string" && value[lang].trim().length > 0 && value[lang].length <= 60)) {
+        throw new Error(`Invalid category labels: ${category}`);
+      }
+      categoryLabels = { ko: value.ko, en: value.en };
+    } else if (Object.hasOwn(categories, category)) {
+      const label = categories[category as keyof typeof categories];
+      categoryLabels = { ko: translate("ko", label), en: translate("en", label) };
+    } else {
+      if (files.some(file => file.isFile() && /\.mdx?$/.test(file.name))) throw new Error(`Missing category labels: ${category}`);
+      continue;
+    }
     for (const file of files) {
       const extension = extname(file.name);
       if (!file.isFile() || (extension !== ".md" && extension !== ".mdx")) continue;
       const path = join(directory, file.name);
       try {
-        const article = parse(path, category);
+        const article = parse(path, category, categoryLabels);
         const languageSuffix = file.name.slice(0, -extension.length).match(/\.(ko|en)$/)?.[1];
         if (languageSuffix && languageSuffix !== article.lang) throw new Error("The filename language suffix must match lang.");
         const collection = languageSuffix ? variants : bySlug;
@@ -90,8 +107,8 @@ export const journalArticles = cache(() => {
 });
 
 export const journalEntries = cache((): JournalEntry[] => journalArticles().map(({
-  lang, title, slug, description, date, updatedAt, publishedAt, author, pinned, category, tags, coverImage, relatedProjects, minutes, translation,
-}) => ({ lang, title, slug, description, date, updatedAt, publishedAt, author, pinned, category, tags, coverImage, relatedProjects, minutes,
+  lang, title, slug, description, date, updatedAt, publishedAt, author, pinned, category, categoryLabels, tags, coverImage, relatedProjects, minutes, translation,
+}) => ({ lang, title, slug, description, date, updatedAt, publishedAt, author, pinned, category, categoryLabels, tags, coverImage, relatedProjects, minutes,
   translation: translation && { lang: translation.lang, title: translation.title, description: translation.description, minutes: translation.minutes },
 })));
 

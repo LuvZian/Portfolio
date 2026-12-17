@@ -1,12 +1,11 @@
 "use client";
 
 import { useLocale, useT } from "@/components/locale";
-import { translate } from "@/lib/i18n/messages";
 import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { categories, getJournalTags, tagHref, tagSlug, type JournalEntry } from "@/lib/content/journal-shared";
+import { getJournalTags, tagHref, tagSlug, type JournalEntry } from "@/lib/content/journal-shared";
 
 export function JournalTitle({ entry }: { entry: JournalEntry }) {
   const locale = useLocale();
@@ -23,7 +22,7 @@ export function JournalCard({ entry }: { entry: JournalEntry }) {
       <Image src={entry.coverImage} alt="" width={480} height={270} />
     </Link>}
     <div>
-      <p className="journal-meta"><Link href={`/journal/category/${entry.category}/`}>{t(categories[entry.category])}</Link>
+      <p className="journal-meta"><Link href={`/journal/category/${entry.category}/`}>{entry.categoryLabels[locale]}</Link>
         <time dateTime={entry.date}>{entry.date}</time>
         {entry.updatedAt && <span>{t("수정")} <time dateTime={entry.updatedAt}>{entry.updatedAt}</time></span>}
         <span>{locale === "ko" ? `약 ${article.minutes}분` : `${article.minutes} min read`}</span>
@@ -45,13 +44,14 @@ export function JournalFilters({ entries, initialCategory = "", initialTag = "" 
   const [category, setCategory] = useState(initialCategory);
   const [tag, setTag] = useState(initialTag);
   const [sort, setSort] = useState("new");
+  const categoryOptions = [...new Map(entries.map(entry => [entry.category, entry.categoryLabels[locale]])).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], locale));
   const terms = query.trim().normalize("NFKC").toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const results = entries.filter(entry => {
     if (category && entry.category !== category) return false;
     if (tag && !entry.tags.some(label => tagSlug(label) === tag)) return false;
-    const label = categories[entry.category];
     const text = [entry.searchText, entry.title, entry.description, entry.translation?.title,
-      entry.translation?.description, translate("ko", label), translate("en", label), ...entry.tags]
+      entry.translation?.description, entry.categoryLabels.ko, entry.categoryLabels.en, ...entry.tags]
       .join(" ").normalize("NFKC").toLocaleLowerCase();
     return terms.every(term => text.includes(term));
   });
@@ -63,8 +63,7 @@ export function JournalFilters({ entries, initialCategory = "", initialTag = "" 
         <input type="search" value={query} placeholder={t("제목, 요약 또는 본문")} onChange={event => setQuery(event.target.value)} /></span></label>
       <label>{t("카테고리")} <select value={category} onChange={event => setCategory(event.target.value)}>
         <option value="">{t("전체")}</option>
-        {Object.entries(categories).filter(([key]) => entries.some(entry => entry.category === key))
-          .map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
+        {categoryOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label>{t("태그")} <select value={tag} onChange={event => setTag(event.target.value)}>
         <option value="">{t("전체")}</option>

@@ -38,10 +38,14 @@ test("preview drops raw HTML, unsafe links and remote images, keeping GFM and co
 test("private paths and write API require an unexpired session, exact origin and a valid CSRF token", async () => {
   const session = await seal(env, "session", { uid: "123", token: "ghu_test", csrf: "test", expires: Date.now() + 5000 });
   assert.equal(await open(env, "oauth", session), null);
-  for (const path of ["posts", `posts/${id}`, `images/${id}/${"a".repeat(24)}.webp`]) {
+  for (const path of ["categories", "posts", `posts/${id}`, `images/${id}/${"a".repeat(24)}.webp`]) {
     assert.equal((await worker.fetch(request(api + path), env)).status, 401);
   }
   const cookie = `journal-session=${session}`;
+  const unauthorizedCategory = await worker.fetch(request(api + "categories", {
+    method: "PUT", headers: { Cookie: cookie, Origin: "https://luvzian.github.io", "X-Journal-CSRF": "test" },
+  }), env);
+  assert.equal(unauthorizedCategory.status, 403);
   assert.equal((await worker.fetch(request(api + `posts/${id}`, {
     method: "PUT", headers: { Cookie: cookie, Origin: "https://luvzian.github.io" },
   }), env)).status, 403);
@@ -119,6 +123,7 @@ test("publication is atomic, uses explicit content and assets, preserves drafts 
   let sequence = 0;
   let changedPublic = false;
   let failActions = true;
+  let missingArticleCommit = false;
   const update = (repo, files) => {
     const sha = (++sequence).toString(16).padStart(40, "0");
     history.set(sha, files);
@@ -154,7 +159,7 @@ test("publication is atomic, uses explicit content and assets, preserves drafts 
       const content = files[parts.slice(1).join("/")];
       return content === undefined ? new Response(null, { status: 404 }) : Response.json({ encoding: "base64", content, type: "file" });
     }
-    if (path === "commits") return Response.json([{ sha: head[repo] }]);
+    if (path === "commits") return Response.json(missingArticleCommit ? [] : [{ sha: head[repo] }]);
     if (path === "actions/workflows/deploy.yml/runs") return Response.json({
       workflow_runs: [{ status: "completed", conclusion: failActions ? "failure" : "success", head_sha: head[repo], id: 1 }],
     });
@@ -162,10 +167,20 @@ test("publication is atomic, uses explicit content and assets, preserves drafts 
   };
   try {
     const store = journalStore("ghu_test", env);
+    await assert.rejects(() => store.save({ ...post, title: "", summary: "", body: "", translation: null }), /empty-post/);
+    assert.equal(Object.keys(history.get(head[privateRepo])).length, 0);
     const saved = await store.save(post);
+    const secondId = "22222222-2222-4222-8222-222222222222";
+    await assert.rejects(() => store.save({ ...post, id: secondId }), /slug-taken/);
+    const another = await store.save({ ...post, id: secondId, slugAutomatic: true });
+    assert.equal(another.slug, "a-note-2");
+    await store.category({ key: "persistence-lab", ko: "영속성 실험실", en: "Persistence Lab", create: true });
+    await assert.rejects(() => store.category({ key: "persistence-lab", ko: "중복", en: "Duplicate", create: true }), /category-taken/);
+    await store.category({ key: "persistence-lab", ko: "DB 실험실", en: "Database Lab", create: false });
+    assert.deepEqual((await store.categories())["persistence-lab"], { ko: "DB 실험실", en: "Database Lab" });
     assert.deepEqual(history.get(head[publicRepo]), {});
     const { name } = await store.upload(id, bytes);
-    const updated = await store.save({ ...saved, coverImage: name, body: saved.body + `\n![cat](studio-image:${name})` });
+    const updated = await store.save({ ...saved, category: "persistence-lab", coverImage: name, body: saved.body + `\n![cat](studio-image:${name})` });
     await assert.rejects(() => store.save(saved), /conflict/);
     await assert.rejects(() => store.publish(id, saved.revision), /conflict/);
     changedPublic = true;
@@ -175,17 +190,22 @@ test("publication is atomic, uses explicit content and assets, preserves drafts 
     assert.equal(result.state, "requested");
     const files = history.get(head[publicRepo]);
     assert.deepEqual(Object.keys(files).sort(), [
-      `content/journal/.published/${id}.json`, "content/journal/architecture/a-note.ko.md",
-      "content/journal/architecture/a-note.md", `public/images/journal/${id}/${name}`,
+      `content/journal/.published/${id}.json`, "content/journal/persistence-lab/a-note.ko.md",
+      "content/journal/persistence-lab/a-note.md", "content/journal/persistence-lab/category.json", `public/images/journal/${id}/${name}`,
     ].sort());
-    assert.match(Buffer.from(files["content/journal/architecture/a-note.md"], "base64").toString(), /\/images\/journal\//);
+    assert.match(Buffer.from(files["content/journal/persistence-lab/a-note.md"], "base64").toString(), /\/images\/journal\//);
+    assert.deepEqual(JSON.parse(Buffer.from(files["content/journal/persistence-lab/category.json"], "base64")), { ko: "DB 실험실", en: "Database Lab" });
     assert.equal((await store.status(id)).state, "deploy-failed");
+    assert.equal((await store.status(id)).revision, updated.revision);
+    missingArticleCommit = true;
+    assert.equal((await store.status(id)).state, "requested");
+    missingArticleCommit = false;
     await store.publish(id, updated.revision);
     failActions = false;
     assert.equal((await store.status(id)).state, "deployed");
     const trashed = (await store.trash(id, updated.revision, false)).post;
     assert.ok(trashed.deletedAt);
-    assert.deepEqual(history.get(head[publicRepo]), {});
+    assert.deepEqual(Object.keys(history.get(head[publicRepo])), ["content/journal/persistence-lab/category.json"]);
     const restored = (await store.trash(id, trashed.revision, true)).post;
     assert.equal(restored.deletedAt, null);
     assert.equal(restored.body, updated.body);

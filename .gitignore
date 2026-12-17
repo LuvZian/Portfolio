@@ -16,3 +16,4 @@ DevMozip_Portfolio_final*.pdf
 .wrangler/
 .dev.vars*
 !.dev.vars.example
+studio/assets/fonts/

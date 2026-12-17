@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n/messages";
 import categories from "@/content/journal/categories.json";
 
 export { categories };
-export type JournalCategory = keyof typeof categories;
+export type CategoryLabels = Record<Locale, string>;
 
 export interface JournalLanguage {
   lang: Locale;
@@ -19,7 +19,8 @@ export interface JournalEntry extends JournalLanguage {
   publishedAt?: string;
   author?: string;
   pinned: boolean;
-  category: JournalCategory;
+  category: string;
+  categoryLabels: CategoryLabels;
   tags: string[];
   coverImage?: string;
   relatedProjects: string[];

@@ -12,8 +12,9 @@
     "lint": "eslint .",
     "activity": "node scripts/update-activity.mjs",
     "test": "node studio/tests/journal.test.mjs",
-    "studio:dev": "npx --yes wrangler@4.175.0 dev --config studio/wrangler.jsonc",
-    "studio:deploy": "npx --yes wrangler@4.175.0 deploy --config studio/wrangler.jsonc"
+    "studio:dev": "npm run studio:assets && npx --yes wrangler@4.175.0 dev --config studio/wrangler.jsonc",
+    "studio:deploy": "npm run studio:assets && npx --yes wrangler@4.175.0 deploy --config studio/wrangler.jsonc",
+    "studio:assets": "node studio/prepare-assets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.2",

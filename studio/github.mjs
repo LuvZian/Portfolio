@@ -91,6 +91,7 @@ export async function deployment(token, path) {
   const query = path ? new URLSearchParams({ path, sha: PUBLIC_BRANCH, per_page: "1" }) : null;
   const commits = query ? await github(token, `${repo}/commits?${query}`) : [];
   const sha = commits[0]?.sha;
+  if (path && !sha) return { state: "requested" };
   const params = new URLSearchParams({ branch: PUBLIC_BRANCH, per_page: "1", ...(sha ? { head_sha: sha } : {}) });
   const [run] = (await github(token, `${repo}/actions/workflows/deploy.yml/runs?${params}`)).workflow_runs;
   if (!run) return { state: sha ? "requested" : "none", sha };
@@ -100,5 +101,5 @@ export async function deployment(token, path) {
     const { jobs } = await github(token, `${repo}/actions/runs/${run.id}/jobs`);
     state = jobs.some(job => job.name === "deploy" && job.status !== "queued") ? "deploying" : "building";
   }
-  return { state, sha: run.head_sha, url: run.html_url, id: run.id };
+  return { state, sha: run.head_sha, url: run.html_url, id: run.id, updatedAt: run.updated_at };
 }

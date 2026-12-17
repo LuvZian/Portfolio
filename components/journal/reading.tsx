@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { CaseNav } from "@/components/case-nav";
 import { LocaleMetadata, useLocale, useT } from "@/components/locale";
-import type { JournalLanguage } from "@/lib/content/journal-shared";
+import type { CategoryLabels, JournalLanguage } from "@/lib/content/journal-shared";
 import type { ReactNode } from "react";
 
 export type Reading = JournalLanguage & { headings: { id: string; title: string }[]; rendered: ReactNode };
 
-export function JournalReading({ original, translation, date, updatedAt, author, children, afterMeta }: {
-  original: Reading; translation?: Reading; date: string; updatedAt?: string; author?: string; children: ReactNode; afterMeta?: ReactNode;
+export function JournalReading({ original, translation, date, updatedAt, author, category, afterMeta }: {
+  original: Reading; translation?: Reading; date: string; updatedAt?: string; author?: string; category: { slug: string; labels: CategoryLabels }; afterMeta?: ReactNode;
 }) {
   const locale = useLocale();
   const t = useT();
@@ -16,7 +17,7 @@ export function JournalReading({ original, translation, date, updatedAt, author,
   return <>
     <LocaleMetadata title={`${article.title} | ${t("개발일지")}`} description={article.description} verbatim />
     <header className="journal-header">
-      {children}
+      <Link className="eyebrow" href={`/journal/category/${category.slug}/`}>{category.labels[locale]}</Link>
       <h1 className="display-title" lang={article.lang}>{article.title}</h1>
       <p lang={article.lang}>{article.description}</p>
       <p className="journal-meta">{author && <span>{author}</span>}<time dateTime={date}>{date}</time>
