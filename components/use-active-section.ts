@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState("");
   const pathname = usePathname();
-  const pending = useRef(false);
+  const pending = useRef<{ hash: string; expires: number } | null>(null);
   const settle = useRef<(() => void) | null>(null);
 
   function selectSection(id: string) {
-    pending.current = true;
+    pending.current = { hash: id ? `#${id}` : "", expires: performance.now() + 1500 };
     setActive(id);
     settle.current?.();
   }
@@ -40,14 +40,21 @@ export function useActiveSection(ids: readonly string[]) {
 
     function releaseSelection() {
       window.clearTimeout(idle);
-      pending.current = false;
+      pending.current = null;
       update();
     }
 
     // Keep the chosen link active while smooth scrolling passes other sections.
     function waitForScroll() {
       window.clearTimeout(idle);
-      idle = window.setTimeout(releaseSelection, 180);
+      idle = window.setTimeout(() => {
+        const selection = pending.current;
+        if (selection && window.location.hash !== selection.hash && performance.now() < selection.expires) {
+          waitForScroll();
+          return;
+        }
+        releaseSelection();
+      }, 180);
     }
 
     function onScroll() {
@@ -64,7 +71,7 @@ export function useActiveSection(ids: readonly string[]) {
     update();
     return () => {
       settle.current = null;
-      pending.current = false;
+      pending.current = null;
       window.clearTimeout(idle);
       cancelAnimationFrame(frame);
       resize.disconnect();
