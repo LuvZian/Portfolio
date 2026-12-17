@@ -76,7 +76,11 @@ export function CatMascot() {
 }
 
 export function AboutArtwork() {
-  return <Image src={`${artwork}/reading-cat.webp`} width={540} height={289} alt="" />;
+  const [attempt, setAttempt] = useState(0);
+  if (attempt === 2) return null;
+
+  return <Image key={attempt} src={`${artwork}/reading-cat.webp${attempt ? "?retry=1" : ""}`} width={540} height={289} alt=""
+    onError={() => setAttempt(attempt + 1)} />;
 }
 
 export function JournalArtwork() {

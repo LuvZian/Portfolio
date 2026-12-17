@@ -81,6 +81,8 @@ export default function Home() {
         </div>
       </Labelled>
 
+      <div className="shell section-divider" aria-hidden="true" />
+
       <section className="shell section" id="experience" aria-labelledby="experience-title">
         <span id="journey" className="section-anchor" aria-hidden="true" />
         <Reveal><SectionHeading id="experience-title" title="경험 및 성과" /></Reveal>
@@ -88,6 +90,7 @@ export default function Home() {
       </section>
 
       <Labelled className="contact-section" id="contact" label="Contact">
+        <div className="shell section-divider" aria-hidden="true" />
         <div className="shell section contact-layout">
           <Reveal className="contact-intro">
             <SectionHeading title="연락처" />
