@@ -7,11 +7,12 @@ category: "architecture"
 tags: ["Next.js","GitHub Pages","GitHub Actions","Cloudflare Workers","GitHub App","Markdown"]
 lang: "ko"
 date: "2026-12-17"
-updatedAt: "2026-12-17"
+updatedAt: "2026-12-19"
 createdAt: "2026-12-17T12:24:38.669Z"
 publishedAt: "2026-12-17T12:27:16.358Z"
 pinned: false
 author: "LuvZian"
+coverImage: "/images/journal/99451ace-71d1-414e-8cef-d9b7763a5f3b/2f0dd60c006b7e37f65f0f88.webp"
 ---
 
 ## 들어가며
