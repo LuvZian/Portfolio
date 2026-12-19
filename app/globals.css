@@ -1022,3 +1022,20 @@ section[id], main[id] { scroll-margin-top: 24px; }
   content: "×"; border: 0; transform: none; top: 50%; translate: 50% -50%; color: var(--pearl);
 }
 .concept-outcome { margin-top: 8px; text-align: center; color: var(--ink); }
+
+.journal-answer-field, .journal-followups { min-width: 0; border-block-start: 1px solid var(--border); padding-block: 12px 2px; }
+.journal-answer-label { font-size: .85rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.journal-answer-field > p + p, .journal-followup-answer > * + * { margin-top: .45em; }
+.journal-followup {
+  border: 1px solid var(--border);
+  border-radius: var(--tag-radius);
+  background: color-mix(in srgb, var(--surface) 45%, var(--background));
+}
+.journal-followup + .journal-followup { margin-top: 6px; }
+.journal-followup > summary { min-height: 44px; padding: 9px 10px; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.journal-followup-answer { padding: 0 10px 10px; }
+.journal-prose ul.journal-answer-keywords:not(.journal-tags) { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; list-style: none; }
+.journal-answer-keywords li {
+  max-width: 100%; padding: 2px 7px; border: 1px solid var(--border); border-radius: var(--tag-radius);
+  background: var(--surface); color: var(--ink); font-size: .75rem; overflow-wrap: anywhere;
+}

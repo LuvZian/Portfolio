@@ -47,6 +47,21 @@ test("numbered Markdown questions keep their anchors and group the answer withou
   assert.doesNotMatch(html, /<script|<details[^>]+ open/);
 });
 
+test("structured interview answers nest closed follow-ups and preserve ordinary answers", () => {
+  const source = [
+    "### Q1. 심화 질문", "**질문 의도**", "의도 설명", "**예상 답변**", "답변 설명",
+    "**꼬리 질문 1. 첫 질문**", "첫 답변", "**꼬리 질문 2. 다음 질문**",
+    "두 번째 답변과 `TCP` 예시", "> **핵심 키워드:** 계층, 책임 분리", "### Q2. 일반 질문", "일반 답변",
+  ].join("\n\n");
+  const html = previewMarkdown(publicMarkdown(source, id, new Set(), new Set()), id);
+  assert.equal((html.match(/<details class="journal-question">/g) ?? []).length, 2);
+  assert.equal((html.match(/<details class="journal-followup">/g) ?? []).length, 2);
+  assert.match(html, /<summary>꼬리 질문 2\. 다음 질문<\/summary>[\s\S]*두 번째 답변과 <code>TCP<\/code>/);
+  assert.match(html, /class="journal-answer-keywords"><li>계층<\/li><li>책임 분리<\/li>/);
+  assert.match(html, /<div class="journal-answer">[\s\S]*<p>일반 답변<\/p>/);
+  assert.doesNotMatch(html, /<details[^>]+ open/);
+});
+
 test("private paths and write API require an unexpired session, exact origin and a valid CSRF token", async () => {
   const session = await seal(env, "session", { uid: "123", token: "ghu_test", csrf: "test", expires: Date.now() + 5000 });
   assert.equal(await open(env, "oauth", session), null);
