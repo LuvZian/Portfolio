@@ -9,6 +9,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeHighlight from "rehype-highlight";
 import rehypeStringify from "rehype-stringify";
 import { visit } from "unist-util-visit";
+import { journalQuestions } from "../lib/content/journal-questions.mjs";
 import { Problem } from "./security.mjs";
 
 const markdown = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkStringify);
@@ -59,6 +60,7 @@ export function previewMarkdown(body, id, revision = "") {
   });
   const render = unified().use(remarkRehype, { clobberPrefix: "journal-preview-" })
     .use(rehypeSlug, { prefix: "journal-preview-" })
+    .use(journalQuestions)
     .use(() => tree => visit(tree, "element", node => {
       if (node.tagName === "a" && typeof node.properties.href === "string" && /^https?:\/\//i.test(node.properties.href)) {
         node.properties.target = "_blank";

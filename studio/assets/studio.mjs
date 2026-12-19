@@ -644,10 +644,10 @@ function renderToolbar() {
 }
 function previewToc() {
   const preview = $("preview");
-  const headings = [...preview.querySelectorAll("h2[id], h3[id]")];
+  const headings = [...preview.querySelectorAll("h2[id], h3[id], .journal-question > summary[id]")];
   if (!headings.length) return;
   const nav = element("nav", "", { "aria-label": t("toc"), class: "preview-toc" });
-  const list = element("ol");
+  const list = element("ul");
   for (const heading of headings) {
     const row = element("li");
     const link = element("a", heading.textContent, { href: "#" + encodeURIComponent(heading.id) });

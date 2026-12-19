@@ -35,6 +35,18 @@ test("preview drops raw HTML, unsafe links and remote images, keeping GFM and co
   assert.throws(() => validateWebp(new TextEncoder().encode("<svg><script>bad</script>")), /image-type/);
 });
 
+test("numbered Markdown questions keep their anchors and group the answer without accepting raw HTML", () => {
+  const source = [
+    "## 면접 질문", "### Q1. 연결이 필요한 이유는?", "첫 번째 답변입니다.", "- 추가 설명",
+    "<script>alert(1)</script>", "### Q2. 답변이 없는 질문", "### 일반 소제목", "일반 문단입니다.",
+  ].join("\n\n");
+  const html = previewMarkdown(publicMarkdown(source, id, new Set(), new Set()), id);
+  assert.match(html, /<details class="journal-question"><summary id="journal-preview-q1-/);
+  assert.match(html, /첫 번째 답변입니다\.[\s\S]*<li>추가 설명<\/li>[\s\S]*<\/details>/);
+  assert.match(html, /<h3[^>]+>Q2\. 답변이 없는 질문<\/h3>[\s\S]*<h3[^>]+>일반 소제목/);
+  assert.doesNotMatch(html, /<script|<details[^>]+ open/);
+});
+
 test("private paths and write API require an unexpired session, exact origin and a valid CSRF token", async () => {
   const session = await seal(env, "session", { uid: "123", token: "ghu_test", csrf: "test", expires: Date.now() + 5000 });
   assert.equal(await open(env, "oauth", session), null);

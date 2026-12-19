@@ -27,7 +27,7 @@ export function CopyableCode({ children, language }: { children: ReactNode; lang
         {status === "복사됨" ? <Check size={16} /> : <Copy size={16} />}
       </button>
     </div>
-    <pre ref={pre} tabIndex={0}>{children}</pre>
+    <pre ref={pre} tabIndex={0} aria-label={t("코드")}>{children}</pre>
   </div>;
 }
 

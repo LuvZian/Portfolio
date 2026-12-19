@@ -38,7 +38,7 @@ function parse(path: string, category: string, categoryLabels: CategoryLabels): 
   if (!/^---[ \t]*\r?\n/.test(source)) throw new Error("Expected YAML frontmatter.");
   const { content, data } = matter(source);
   if ((data.draft !== undefined && data.draft !== false) || (data.status !== undefined && data.status !== "published")) throw new Error("Only published content belongs in this directory.");
-  const { title, slug, description, date, updatedAt, coverImage, pinned, publishedAt, author } = data;
+  const { title, slug, description, date, updatedAt, coverImage, coverAlt, pinned, publishedAt, author } = data;
   const lang = data.lang ?? "ko";
   if (lang !== "ko" && lang !== "en") throw new Error("lang must be ko or en.");
   if (typeof title !== "string" || !title.trim() || typeof description !== "string" || !description.trim() ||
@@ -49,9 +49,12 @@ function parse(path: string, category: string, categoryLabels: CategoryLabels): 
   if (coverImage !== undefined && (typeof coverImage !== "string" || !/^\/images\/[\w./-]+$/.test(coverImage) || coverImage.includes(".."))) {
     throw new Error("coverImage must point to a file inside the public /images/ directory.");
   }
+  if (coverAlt !== undefined && (typeof coverAlt !== "string" || coverAlt.length > 250)) {
+    throw new Error("coverAlt must be image description text up to 250 characters.");
+  }
   const tags = list(data.tags);
   if (tags.some(tag => !tagSlug(tag) || tagSlug(tag) === emptyParam)) throw new Error("Invalid tag.");
-  return { lang, title, slug, description, date, updatedAt, publishedAt: typeof publishedAt === "string" ? publishedAt : undefined, author: typeof author === "string" ? author : undefined, pinned: pinned === true, category, categoryLabels, tags, coverImage, relatedProjects: list(data.relatedProjects),
+  return { lang, title, slug, description, date, updatedAt, publishedAt: typeof publishedAt === "string" ? publishedAt : undefined, author: typeof author === "string" ? author : undefined, pinned: pinned === true, category, categoryLabels, tags, coverImage, coverAlt: coverAlt?.trim(), relatedProjects: list(data.relatedProjects),
     minutes: estimateReadingMinutes(content), body: content };
 }
 

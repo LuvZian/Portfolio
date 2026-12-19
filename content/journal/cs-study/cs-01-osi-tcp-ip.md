@@ -13,6 +13,7 @@ publishedAt: "2026-12-19T11:41:11.531Z"
 pinned: false
 author: "LuvZian"
 coverImage: "/images/journal/a3a3f27d-a12b-44fc-bfd0-97c8a3ceae02/cd875dafef326a0585c68456.webp"
+coverAlt: "두 컴퓨터 사이에 빛나는 일곱 개의 층이 쌓여 있는 OSI 7계층 일러스트"
 ---
 
 # 네트워크의 기초: OSI 7계층과 TCP/IP 4계층

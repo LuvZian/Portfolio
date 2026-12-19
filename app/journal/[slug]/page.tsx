@@ -45,7 +45,7 @@ export default async function Page(props: Props) {
       category={{ slug: article.category, labels: article.categoryLabels }}
       afterMeta={<>
         {article.tags.length > 0 && <ul className="journal-tags">{article.tags.map(tag => <li key={tag}><Link href={tagHref(tag)}>#{tag}</Link></li>)}</ul>}
-        {article.coverImage && <Image className="journal-header-cover" src={article.coverImage} alt="" width={1000} height={560} />}
+        {article.coverImage && <Image className="journal-header-cover" src={article.coverImage} alt={article.coverAlt ?? ""} width={1600} height={900} lang={article.lang} />}
       </>}>
       {relatedNotes.length > 0 && <section className="case-block"><h2><Text value="관련 글" /></h2><ul className="evidence">
         {relatedNotes.map(note => <li key={note.slug}><ActionLink href={`/journal/${note.slug}/`} arrow="right"><JournalTitle entry={note} /></ActionLink></li>)}

@@ -53,7 +53,7 @@ export function TableOfContents({ headings, index, contentLang }: {
 
   function menu(compact: boolean) {
     return <nav aria-label={t("이 페이지의 목차")}>
-      <ol>{groups.map(({ heading, children }) => {
+      <ul role="list">{groups.map(({ heading, children }) => {
         const activeChild = children.some(child => child.id === active);
         const choice = groupChoices[heading.id];
         const expanded = activeChild && choice?.active !== active
@@ -67,9 +67,9 @@ export function TableOfContents({ headings, index, contentLang }: {
               <ChevronDown size={16} aria-hidden="true" />
             </button>}
           </div>
-          {expanded && children.length > 0 && <ol>{children.map(child => <li key={child.id} className="detail-toc-child">{link(child, compact)}</li>)}</ol>}
+          {expanded && children.length > 0 && <ul role="list">{children.map(child => <li key={child.id} className="detail-toc-child">{link(child, compact)}</li>)}</ul>}
         </li>;
-      })}</ol>
+      })}</ul>
     </nav>;
   }
 

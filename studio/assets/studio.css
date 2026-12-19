@@ -221,7 +221,7 @@ dialog::backdrop { background: #120b29bb; }
 .editor-menu summary { border: 1px solid var(--border); }
 .editor-menu .menu-window button { width: 100%; }
 .prose .preview-toc { border-block-end: 1px solid var(--border); padding-bottom: 8px; }
-.prose .preview-toc ol { margin: 0; padding-inline-start: 22px; }
+.prose .preview-toc ul { margin: 0; padding-inline-start: 22px; }
 .prose h2 { border-block-end: 1px solid var(--border); padding-bottom: 5px; }
 .prose h3 { font-size: 1.2rem; }
 .diff { max-height: 48vh; white-space: pre-wrap; overflow: auto; padding: 9px; background: var(--background); border-radius: var(--tag-radius); }
@@ -252,3 +252,7 @@ dialog::backdrop { background: #120b29bb; }
   .settings-drawer[open] { animation: studio-drawer-in 160ms ease-out; }
   @keyframes studio-drawer-in { from { opacity: .5; transform: translateX(12px); } }
 }
+
+.prose .journal-question { border-block-end: 1px solid var(--border); }
+.prose .journal-question > summary { min-height: 44px; padding: 8px 0; color: var(--ink); font-weight: 650; cursor: pointer; }
+.prose .journal-answer > * { margin-block: 0 1em; }

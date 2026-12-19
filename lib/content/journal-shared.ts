@@ -23,6 +23,7 @@ export interface JournalEntry extends JournalLanguage {
   categoryLabels: CategoryLabels;
   tags: string[];
   coverImage?: string;
+  coverAlt?: string;
   relatedProjects: string[];
 }
 

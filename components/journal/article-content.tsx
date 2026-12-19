@@ -12,6 +12,7 @@ import rehypeSlug from "rehype-slug";
 import { visit } from "unist-util-visit";
 import { toString } from "hast-util-to-string";
 import { Viewer } from "@/components/viewer";
+import { journalQuestions } from "@/lib/content/journal-questions.mjs";
 import type { JournalBody } from "@/lib/content/journal";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
@@ -58,17 +59,29 @@ function anchor({ href, ...props }: ComponentProps<"a">) {
     rel={external ? "noopener noreferrer" : undefined} />;
 }
 
+function normalizedTitle(title: string) {
+  return title.normalize("NFKC").replace(/^\[[^\]]+\]\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
 export async function compileJournal(article: JournalBody) {
   const headings: SectionHeadingLink[] = [];
   function journalStructure() {
     return (tree: Root) => {
+      const first = tree.children.find(node => node.type === "element");
+      if (first?.tagName === "h1" && normalizedTitle(toString(first)) === normalizedTitle(article.title)) {
+        // Retain the original fragment for previously shared links.
+        first.tagName = "span";
+        first.properties.className = ["journal-title-anchor"];
+        first.children = [];
+      }
       const occupied = new Set(["main", "top"]);
       visit(tree, "element", element => {
         if (typeof element.properties.id === "string") occupied.add(element.properties.id);
       });
       let fallback = 0;
       visit(tree, "element", (element: Element, index, parent) => {
-        if (/^h[1-6]$/.test(element.tagName)) {
+        if (element.tagName === "h1") element.tagName = "h2";
+        if (/^h[2-6]$/.test(element.tagName)) {
           const original = element.properties.id;
           let id = typeof original === "string" ? original : "";
           if (!id || id === "main" || id === "top") {
@@ -94,10 +107,10 @@ export async function compileJournal(article: JournalBody) {
   const { default: Content } = await evaluate(article.body, {
     ...runtime, format: "md",
     remarkPlugins: [remarkGfm, remarkMath],
-    rehypePlugins: [rehypeSlug, journalStructure, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
+    rehypePlugins: [rehypeSlug, journalStructure, journalQuestions, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
   });
   function table(props: ComponentProps<"table">) {
-    return <div className="journal-table" tabIndex={0}><table {...props} /></div>;
+    return <div className="journal-table" tabIndex={0} role="region" aria-label={article.lang === "ko" ? "표 가로 스크롤" : "Scrollable table"}><table {...props} /></div>;
   }
   return { headings, rendered: <Content components={{ img: inlineImage, "journal-image": imageBlock, pre: codeBlock, a: anchor, table }} /> };
 }

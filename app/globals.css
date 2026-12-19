@@ -827,22 +827,22 @@ section[id], main[id] { scroll-margin-top: 24px; }
   padding: 6px 9px; border: 1px solid var(--rule); border-radius: var(--tag-radius);
   color: var(--text); background: var(--surface); font-size: .79rem;
 }
-.journal-header-cover { margin-top: 17px; }
+.journal-header-cover { display: block; width: 100%; margin-top: 17px; }
 .detail-layout { display: grid; grid-template-columns: var(--toc-width) minmax(0, var(--reading-width)); gap: var(--detail-gap); align-items: start; }
 .detail-layout-plain .detail-toc { position: static; }
 .detail-content { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-.detail-content :is(.case-block[id], h2[id], h3[id]) { scroll-margin-top: var(--detail-anchor-gap); }
+.detail-content :is(.case-block[id], h2[id], h3[id], .journal-question > summary[id], .journal-title-anchor) { scroll-margin-top: var(--detail-anchor-gap); }
 .detail-toc { position: sticky; top: calc(var(--header-height) + var(--detail-anchor-gap)); min-width: 0; }
 .detail-back { min-height: 44px; margin: 0 0 14px; }
 .detail-toc .eyebrow { margin: 0 0 8px 8px; }
 .detail-toc nav { max-height: calc(100dvh - var(--header-height) - 130px); overflow: auto; overscroll-behavior: contain; padding: 4px 5px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
-.detail-toc ol { margin: 0; padding: 0; list-style: none; }
+.detail-toc ul { margin: 0; padding: 0; list-style: none; }
 .detail-toc-row { display: flex; align-items: center; }
 .detail-toc nav a { flex: 1; min-height: 36px; display: flex; align-items: center; padding: 5px 6px 5px 8px; border-inline-start: 2px solid transparent; line-height: 1.45; font-size: .86rem; color: color-mix(in srgb, var(--text) 64%, var(--muted)); overflow-wrap: anywhere; word-break: keep-all; }
 .detail-toc nav a:hover, .detail-toc [data-active-group] > a { color: var(--ink); background: color-mix(in srgb, var(--surface) 58%, var(--background)); }
 .detail-toc [data-active-group] > a { font-weight: 650; }
 .detail-toc nav a[aria-current] { color: var(--text); font-weight: 720; border-inline-start-color: var(--rule); background: var(--surface-elevated); }
-.detail-toc nav ol ol { animation: surface-enter var(--motion-quick) var(--motion-ease) both; }
+.detail-toc nav ul ul { animation: surface-enter var(--motion-quick) var(--motion-ease) both; }
 .detail-toc .detail-toc-child { padding-inline-start: 12px; }
 .detail-toc .detail-toc-child a { font-size: .79rem; }
 .detail-toc-row button { display: grid; place-items: center; width: 38px; min-height: 38px; flex-shrink: 0; color: var(--ink); }
@@ -853,7 +853,15 @@ section[id], main[id] { scroll-margin-top: 24px; }
 .journal-prose + :is(.case-block, .project-pagination) { margin-top: var(--detail-section-gap); }
 .journal-prose > * + * { margin-top: 1em; }
 .journal-prose :is(h1, h2, h3, h4, h5, h6) { margin-top: 1.7em; font-weight: 700; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
-.journal-prose h1 { font-size: 1.85rem; }
+/* Preserve links to a leading Markdown title when the article header already shows it. */
+.journal-title-anchor { display: block; }
+.journal-title-anchor + * { margin-top: 0; }
+.journal-question { border-block: 1px solid var(--border); }
+.journal-prose > .journal-question + .journal-question { margin-top: 0; border-block-start: 0; }
+.journal-question > summary { min-height: 44px; padding: 9px 12px; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.journal-question > summary:hover { background: var(--surface); }
+.journal-answer { padding: 0 12px 13px; }
+.journal-answer > * + * { margin-top: .75em; }
 .journal-prose h2 { font-size: var(--detail-heading-size); padding-bottom: .35em; border-bottom: 1px solid var(--border); }
 .journal-prose h3 { font-size: var(--detail-subheading-size); }
 .journal-prose h4 { font-size: 1.09rem; }
@@ -863,7 +871,7 @@ section[id], main[id] { scroll-margin-top: 24px; }
 .journal-prose a { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
 .journal-prose a:hover { color: var(--text); }
 .journal-prose blockquote { padding: .55em 1em; border-left: 2px solid var(--rule); border-radius: 0 var(--panel-radius) var(--panel-radius) 0; background: color-mix(in srgb, var(--tint-surface) 66%, var(--background)); }
-.journal-table { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--tag-radius); }
+.journal-table { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--tag-radius); }
 .journal-table table { width: max-content; min-width: 100%; border-collapse: collapse; }
 .journal-table :is(th, td) { text-align: start; border-bottom: 1px solid var(--border); padding: .55em .8em; max-width: 40ch; }
 .journal-table th { color: var(--ink); background: var(--surface-elevated); }
@@ -872,8 +880,8 @@ section[id], main[id] { scroll-margin-top: 24px; }
 .journal-prose :is(pre, code) { font-family: var(--font-mono); font-size: .9em; }
 .journal-prose pre > code { font-size: inherit; }
 .journal-prose :not(pre) > code { background: var(--surface); color: var(--ink); padding: 2px 4px; border-radius: 3px; }
-.journal-prose pre { word-break: normal; overflow-wrap: normal; padding: 12px 14px; overflow: auto; line-height: 1.65; margin: 0; }
-.journal-code, .diagram-frame { background: var(--surface); border: 1px solid var(--border); border-radius: var(--panel-radius); position: relative; }
+.journal-prose pre { max-width: 100%; white-space: pre; word-break: normal; overflow-wrap: normal; padding: 12px 14px; overflow: auto; line-height: 1.65; margin: 0; }
+.journal-code, .diagram-frame { min-width: 0; max-width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--panel-radius); position: relative; }
 .journal-code-bar, .diagram-bar { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding: 5px 8px 5px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font: 500 .77rem/1.5 var(--font-mono); }
 .journal-code-bar > :first-child, .diagram-bar > :first-child { margin-inline-end: auto; }
 .diagram-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
