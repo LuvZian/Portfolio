@@ -410,5 +410,3 @@ HTTP 응답을 받을 수 있을 정도로 통신이 이루어졌지만 요청�
 * [RFC 9293 — Transmission Control Protocol](https://www.rfc-editor.org/info/rfc9293/)
 * [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/)
 * [RFC 9114 — HTTP/3](https://www.rfc-editor.org/info/rfc9114/)
-
-![이미지 설명](/images/journal/a3a3f27d-a12b-44fc-bfd0-97c8a3ceae02/cd875dafef326a0585c68456.webp)
