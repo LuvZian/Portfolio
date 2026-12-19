@@ -79,7 +79,7 @@ export function TableOfContents({ headings, index, contentLang }: {
       <div className="detail-toc-desktop">
         <p className="eyebrow">{t("이 페이지의 목차")}</p>{menu(false)}
       </div>
-      <details className="detail-toc-mobile" ref={mobile} onToggle={keepActiveVisible}>
+      <details className="detail-toc-mobile" id={contentLang ? "journal-mobile-toc" : undefined} ref={mobile} onToggle={keepActiveVisible}>
         <summary>{t("이 페이지의 목차")} <ChevronDown size={16} aria-hidden="true" /></summary>{menu(true)}
       </details>
     </>}

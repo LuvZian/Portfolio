@@ -150,6 +150,14 @@ export function Header({ noteCommands }: { noteCommands: CommandItem[] }) {
     })}
     <Link href="/journal/" aria-current={journalActive ? "page" : undefined}
       onClick={mobile ? closeMobileMenu : undefined}>{t("개발일지")}</Link>
+    {mobile && journalActive && <button type="button" className="journal-toc-jump" onClick={() => {
+      const toc = document.getElementById("journal-mobile-toc");
+      if (!(toc instanceof HTMLDetailsElement)) return;
+      closeMobileMenu();
+      toc.open = true;
+      toc.querySelector("summary")?.focus({ preventScroll: true });
+      toc.scrollIntoView({ block: "start" });
+    }}>{t("이 페이지의 목차")}</button>}
   </>;
 
   return (

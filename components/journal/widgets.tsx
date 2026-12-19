@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useT } from "@/components/locale";
+import { JournalScrollArea } from "@/components/journal/reading-controls";
 import { ZoomControls } from "@/components/zoom-controls";
 import { Check, Copy, Download, Link2, Maximize, X } from "lucide-react";
 
@@ -27,7 +28,7 @@ export function CopyableCode({ children, language }: { children: ReactNode; lang
         {status === "복사됨" ? <Check size={16} /> : <Copy size={16} />}
       </button>
     </div>
-    <pre ref={pre} tabIndex={0} aria-label={t("코드")}>{children}</pre>
+    <JournalScrollArea kind="code" codeRef={pre}>{children}</JournalScrollArea>
   </div>;
 }
 

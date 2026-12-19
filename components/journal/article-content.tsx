@@ -14,6 +14,7 @@ import { toString } from "hast-util-to-string";
 import { Viewer } from "@/components/viewer";
 import { journalQuestions } from "@/lib/content/journal-questions.mjs";
 import type { JournalBody } from "@/lib/content/journal";
+import { JournalQuestionControls, JournalScrollArea } from "@/components/journal/reading-controls";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
 
@@ -104,13 +105,34 @@ export async function compileJournal(article: JournalBody) {
       });
     };
   }
+  function questionControls() {
+    return (tree: Root) => {
+      const blocks: Root["children"] = [];
+      let controlsIndex: number | undefined;
+      let hasControls = false;
+      for (const node of tree.children) {
+        if (node.type === "element" && node.tagName === "h2") {
+          controlsIndex = blocks.length + 1;
+          hasControls = false;
+        }
+        if (node.type === "element" && node.tagName === "details" && !hasControls) {
+          blocks.splice(controlsIndex ?? blocks.length, 0, {
+            type: "element", tagName: "journal-question-controls", properties: {}, children: [],
+          });
+          hasControls = true;
+        }
+        blocks.push(node);
+      }
+      tree.children = blocks;
+    };
+  }
   const { default: Content } = await evaluate(article.body, {
     ...runtime, format: "md",
     remarkPlugins: [remarkGfm, remarkMath],
-    rehypePlugins: [rehypeSlug, journalStructure, journalQuestions, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
+    rehypePlugins: [rehypeSlug, journalStructure, journalQuestions, questionControls, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
   });
   function table(props: ComponentProps<"table">) {
-    return <div className="journal-table" tabIndex={0} role="region" aria-label={article.lang === "ko" ? "표 가로 스크롤" : "Scrollable table"}><table {...props} /></div>;
+    return <JournalScrollArea kind="table"><table {...props} /></JournalScrollArea>;
   }
-  return { headings, rendered: <Content components={{ img: inlineImage, "journal-image": imageBlock, pre: codeBlock, a: anchor, table }} /> };
+  return { headings, rendered: <Content components={{ img: inlineImage, "journal-image": imageBlock, pre: codeBlock, a: anchor, table, "journal-question-controls": JournalQuestionControls }} /> };
 }

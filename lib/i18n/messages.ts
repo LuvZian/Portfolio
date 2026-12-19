@@ -3,6 +3,9 @@ import content from "./content.en.json";
 export type Locale = "ko" | "en";
 
 const ui = {
+  "표": "Table",
+  "답변 모두 펼치기": "Expand all answers", "답변 모두 접기": "Collapse all answers",
+  "가로로 스크롤하여 전체 내용을 볼 수 있습니다.": "Scroll horizontally to see the full content.",
   "개발 서버 운영 중": "Development server online",
   "함께 만들어 나가고 싶습니다.": "I’d love to build something together.",
   "프로젝트와 새로운 협업에 관한 이야기를 환영합니다.": "I’m open to talking about projects and new ways to collaborate.",
