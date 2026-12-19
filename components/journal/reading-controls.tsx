@@ -1,7 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { useT } from "@/components/locale";
+
+export function JournalFragmentLink({ href, ...props }: ComponentProps<"a"> & { href: string }) {
+  return <a {...props} href={href} onClick={event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    let id: string;
+    try { id = decodeURIComponent(href.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    const question = target?.closest("details.journal-question");
+    if (question instanceof HTMLDetailsElement) question.open = true;
+    target?.focus({ preventScroll: true });
+  }} />;
+}
 
 export function JournalQuestionControls() {
   const t = useT();

@@ -62,6 +62,20 @@ test("structured interview answers nest closed follow-ups and preserve ordinary 
   assert.doesNotMatch(html, /<details[^>]+ open/);
 });
 
+test("review blocks retain explanations, examples and separate answer and recap styles", () => {
+  const source = [
+    "### 실무 질문", "**질문 의도**", "질문의 맥락",
+    "**면접 예상 답변**", "응용 계층을 다룹니다.",
+    "**개념 정리**", "기존 개념 설명", "**기억할 핵심**", "핵심 요약",
+    "### 면접 예시", "> **답변 예시**\n>\n> 결론부터 말합니다.",
+  ].join("\n\n");
+  const html = previewMarkdown(publicMarkdown(source, id, new Set(), new Set()), id);
+  assert.match(html, /<p><strong>질문 의도<\/strong><\/p>[\s\S]*<p>질문의 맥락<\/p>/);
+  assert.match(html, /class="journal-answer-highlight"><p class="journal-answer-label">면접 예상 답변<\/p>[\s\S]*?<p>응용 계층을 다룹니다\.<\/p>[\s\S]*?<\/div>[\s\S]*?<p><strong>개념 정리<\/strong><\/p>[\s\S]*?<p>기존 개념 설명<\/p>/);
+  assert.match(html, /class="journal-recap"><p class="journal-answer-label">기억할 핵심<\/p>[\s\S]*?<p>핵심 요약<\/p>/);
+  assert.match(html, /<blockquote class="journal-answer-highlight">[\s\S]*?<p>결론부터 말합니다\.<\/p>/);
+});
+
 test("private paths and write API require an unexpired session, exact origin and a valid CSRF token", async () => {
   const session = await seal(env, "session", { uid: "123", token: "ghu_test", csrf: "test", expires: Date.now() + 5000 });
   assert.equal(await open(env, "oauth", session), null);

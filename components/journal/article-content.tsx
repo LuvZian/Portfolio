@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import type { ComponentProps, ReactElement } from "react";
 import type { Element, Root } from "hast";
@@ -14,7 +13,7 @@ import { toString } from "hast-util-to-string";
 import { Viewer } from "@/components/viewer";
 import { journalQuestions } from "@/lib/content/journal-questions.mjs";
 import type { JournalBody } from "@/lib/content/journal";
-import { JournalQuestionControls, JournalScrollArea } from "@/components/journal/reading-controls";
+import { JournalFragmentLink, JournalQuestionControls, JournalScrollArea } from "@/components/journal/reading-controls";
 import { ConceptDiagram } from "@/components/journal/concept-diagram";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
@@ -55,7 +54,7 @@ function codeBlock({ children }: ComponentProps<"pre">) {
 function anchor({ href, ...props }: ComponentProps<"a">) {
   const safeHref = href && /^(?:\/(?!\/)|#|https?:\/\/|mailto:)/i.test(href) ? href : undefined;
   if (safeHref?.startsWith("#")) {
-    return <Link {...props} href={safeHref} />;
+    return <JournalFragmentLink {...props} href={safeHref} />;
   }
   const external = /^https?:\/\//i.test(safeHref ?? "");
   return <a {...props} href={safeHref} target={external ? "_blank" : undefined}
@@ -92,10 +91,27 @@ export async function compileJournal(article: JournalBody) {
             occupied.add(id);
             element.properties.id = id;
           }
+          const last = element.children.at(-1);
+          const explicit = last?.type === "text" && last.value.match(/\s+\{#([\p{L}\p{N}_-]+)\}$/u);
+          if (last?.type === "text" && explicit) {
+            last.value = last.value.slice(0, explicit.index);
+            if (!occupied.has(explicit[1]) || id === explicit[1]) {
+              id = explicit[1];
+              occupied.add(id);
+              element.properties.id = id;
+            }
+          }
           if (element.tagName === "h2" || element.tagName === "h3") {
             element.properties.tabIndex = -1;
             headings.push({ id, title: toString(element), level: element.tagName === "h2" ? 2 : 3 });
           }
+        }
+        if (element.tagName === "table") {
+          const header = element.children.find(child => child.type === "element" && child.tagName === "thead");
+          const labels: string[] = [];
+          if (header) visit(header, "element", cell => { if (cell.tagName === "th") labels.push(toString(cell)); });
+          if (labels.join("|") === "질문|핵심 키워드|핵심 답변") element.properties.className = ["journal-review-table"];
+          if (labels.join("|") === "피하고 싶은 표현|개선된 표현") element.properties.className = ["journal-phrase-table"];
         }
         const onlyChild = element.children[0];
         if (element.tagName === "p" && element.children.length === 1 && onlyChild?.type === "element" &&

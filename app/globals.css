@@ -1039,3 +1039,36 @@ section[id], main[id] { scroll-margin-top: 24px; }
   max-width: 100%; padding: 2px 7px; border: 1px solid var(--border); border-radius: var(--tag-radius);
   background: var(--surface); color: var(--ink); font-size: .75rem; overflow-wrap: anywhere;
 }
+
+.journal-answer-highlight, .journal-recap {
+  min-width: 0;
+  padding: 10px clamp(9px, 2vw, 15px);
+  border-radius: var(--tag-radius);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.journal-answer-highlight {
+  border-inline-start: 2px solid var(--rule);
+  background: color-mix(in srgb, var(--surface) 72%, var(--background));
+}
+.journal-recap {
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--tint-surface) 36%, var(--background));
+}
+.journal-answer-highlight > * + *, .journal-recap > * + * { margin-top: .45em; }
+.journal-recap > p:nth-child(2) { font-weight: 620; }
+.journal-prose blockquote.journal-answer-highlight {
+  background: color-mix(in srgb, var(--surface) 72%, var(--background));
+}
+.journal-table :is(.journal-review-table, .journal-phrase-table) { table-layout: fixed; width: 100%; }
+.journal-table .journal-review-table { min-width: 28rem; }
+.journal-review-table th:first-child { width: 33%; }
+.journal-review-table th:nth-child(2) { width: 24%; }
+.journal-review-table td:first-child a { display: inline-block; padding-block: 5px; font-weight: 650; }
+.journal-review-table td:first-child code { white-space: nowrap; }
+.journal-phrase-table th:first-child { width: 42%; }
+.journal-phrase-table td:first-child { color: var(--muted); }
+.journal-phrase-table td:nth-child(2) {
+  color: var(--text); font-weight: 620; background: color-mix(in srgb, var(--surface) 55%, var(--background));
+}
+.journal-prose #다음-스터디-준비-체크리스트 + ul { display: grid; gap: .35em; }
