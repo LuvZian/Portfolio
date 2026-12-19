@@ -15,6 +15,7 @@ import { Viewer } from "@/components/viewer";
 import { journalQuestions } from "@/lib/content/journal-questions.mjs";
 import type { JournalBody } from "@/lib/content/journal";
 import { JournalQuestionControls, JournalScrollArea } from "@/components/journal/reading-controls";
+import { ConceptDiagram } from "@/components/journal/concept-diagram";
 import { CopyableCode, JournalMermaid } from "@/components/journal/widgets";
 import type { SectionHeadingLink } from "@/components/table-of-contents";
 
@@ -43,10 +44,11 @@ function imageBlock({ src, alt, title }: ComponentProps<"img">) {
 
 function codeBlock({ children }: ComponentProps<"pre">) {
   const code = children as ReactElement<{ className?: string; children?: unknown }> | undefined;
-  if (code?.props?.className?.includes("language-mermaid") && typeof code.props.children === "string") {
-    return <JournalMermaid source={code.props.children} />;
-  }
   const language = code?.props?.className?.match(/(?:^|\s)language-([\w+-]+)/)?.[1];
+  if (typeof code?.props.children === "string") {
+    if (language === "mermaid") return <JournalMermaid source={code.props.children} />;
+    if (language === "diagram") return <ConceptDiagram source={code.props.children} />;
+  }
   return <CopyableCode language={language}>{children}</CopyableCode>;
 }
 
@@ -129,7 +131,7 @@ export async function compileJournal(article: JournalBody) {
   const { default: Content } = await evaluate(article.body, {
     ...runtime, format: "md",
     remarkPlugins: [remarkGfm, remarkMath],
-    rehypePlugins: [rehypeSlug, journalStructure, journalQuestions, questionControls, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid"], ignoreMissing: true }]],
+    rehypePlugins: [rehypeSlug, journalStructure, journalQuestions, questionControls, [rehypeKatex, { output: "mathml" }], [rehypeHighlight, { plainText: ["mermaid", "diagram"], ignoreMissing: true }]],
   });
   function table(props: ComponentProps<"table">) {
     return <JournalScrollArea kind="table"><table {...props} /></JournalScrollArea>;
